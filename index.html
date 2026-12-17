@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RekenAvontuur – Gamified Reken-Webapp Groep 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-indigo-200 selection:text-indigo-900">
+  <div id="root"></div>
+
+  <script id="rekenavontuur-source" type="text/plain">
+    const { useState, useEffect, useRef, useCallback, Component } = React;
+
+    // =========================================================================
+    // ERROR BOUNDARY (VOORKOMT WIT SCHERM IN PREVIEW / BROWSER)
+    // =========================================================================
+    class AppErrorBoundary extends Component {
+      constructor(props) {
+        super(props);
+        this.state = { hasError: false, message: '' };
+      }
+      static getDerivedStateFromError(error) {
+        return { hasError: true, message: error?.message || 'Onbekende fout' };
+      }
+      render() {
+        if (this.state.hasError) {
+          return (
+            <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50">
+              <div className="max-w-md w-full bg-white rounded-3xl p-7 border border-slate-200 shadow-xl text-center">
+                <div className="text-4xl mb-3">🛠️</div>
+                <h1 className="text-xl font-black text-slate-900">Even opnieuw opstarten</h1>
+                <p className="text-sm text-slate-600 mt-2">
+                  Er trad een fout op tijdens het laden van de webapp: {this.state.message}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="mt-5 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-2xl transition"
+                >
+                  Webapp opnieuw laden
+                </button>
+              </div>
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+    // =========================================================================
+    // VEILIGE OPSLAG (LOCALSTORAGE MET IN-MEMORY FALLBACK)
+    // =========================================================================
+    const STORAGE_KEY = 'rekenavontuur_webapp_v1';
+    const memoryStorage = {};
+
+    function loadSavedData() {
+      try {
+        if (window.localStorage) {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        }
+      } catch (err) {
+        // Geblokkeerde localStorage in sandboxed preview -> val terug op memoryStorage
+      }
+      try {
+        if (memoryStorage[STORAGE_KEY]) {
+          return JSON.parse(memoryStorage[STORAGE_KEY]);
+        }
+      } catch (err) {
+        // Negeer
+      }
+      return null;
+    }
+
+    function saveData(data) {
+      const serialized = JSON.stringify(data);
+      memoryStorage[STORAGE_KEY] = serialized;
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+        }
+      } catch (err) {
+        // Fallback blijft actief in memoryStorage
+      }
+    }
+
+    function clearSavedData() {
+      delete memoryStorage[STORAGE_KEY];
+      try {
+        if (window.localStorage) {
+          window.localStorage.removeItem(STORAGE_KEY);
+        }
+      } catch (err) {
+        // Negeer
+      }
+    }
+
+    // =========================================================================
+    // CONSTANTEN & STANDAARDWAARDEN
+    // =========================================================================
+    const CATEGORIES = {
+      multiply: {
+        id: 'multiply',
+        title: 'Vermenigvuldigen',
+        subtitle: 'Tientallen & splitsen',
+        emoji: '✖️',
+        gradient: 'from-blue-500 to-indigo-600',
+        badgeClass: 'bg-blue-50 border-blue-200 text-blue-800',
+      },
+      fractions_add: {
+        id: 'fractions_add',
+        title: 'Breuken +/-',
+        subtitle: 'Optellen & aftrekken',
+        emoji: '🍕',
+        gradient: 'from-emerald-500 to-teal-600',
+        badgeClass: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+      },
+      fractions_mul: {
+        id: 'fractions_mul',
+        title: 'Breuken ×',
+        subtitle: 'Teller × teller, noemer × noemer',
+        emoji: '🟩',
+        gradient: 'from-purple-500 to-fuchsia-600',
+        badgeClass: 'bg-purple-50 border-purple-200 text-purple-800',
+      },
+      word_problems: {
+        id: 'word_problems',
+        title: 'Verhaalsommen',
+        subtitle: 'Breuken in het echt',
+        emoji: '⚽',
+        gradient: 'from-amber-500 to-orange-500',
+        badgeClass: 'bg-amber-50 border-amber-200 text-amber-800',
+      },
+    };
+
+    const AVATARS = [
+      { id: 'fox', emoji: '🦊', label: 'Vos' },
+      { id: 'lion', emoji: '🦁', label: 'Leeuw' },
+      { id: 'panda', emoji: '🐼', label: 'Panda' },
+      { id: 'astronaut', emoji: '🧑‍🚀', label: 'Ruimtereiziger' },
+      { id: 'dragon', emoji: '🐲', label: 'Draak' },
+      { id: 'wolf', emoji: '🐺', label: 'Wolf' },
+    ];
+
+    const ACCESSORIES = [
+      { id: 'none', emoji: '', label: 'Geen', xpRequired: 0 },
+      { id: 'sunglasses', emoji: '😎', label: 'Coole bril', xpRequired: 100 },
+      { id: 'crown', emoji: '👑', label: 'Gouden kroon', xpRequired: 250 },
+      { id: 'lightning', emoji: '⚡', label: 'Bliksem', xpRequired: 450 },
+      { id: 'rocket', emoji: '🚀', label: 'Raket', xpRequired: 700 },
+      { id: 'diamond', emoji: '💎', label: 'Diamant', xpRequired: 1000 },
+      { id: 'trophy', emoji: '🏆', label: 'Kampioensbeker', xpRequired: 1500 },
+    ];
+
+    const BADGES = [
+      { id: 'first_mission', title: 'Eerste Missie', emoji: '🎯' },
+      { id: 'ten_correct', title: '10 Goed', emoji: '🌟' },
+      { id: 'streak_5', title: 'Streak van 5', emoji: '🔥' },
+      { id: 'streak_10', title: 'Streak van 10', emoji: '💥' },
+      { id: 'hundred_total', title: 'Echte Rekenaar', emoji: '💯' },
+      { id: 'fraction_boss', title: 'Breukenbaas', emoji: '🍕' },
+      { id: 'mul_champ', title: 'Splitskampioen', emoji: '⚡' },
+      { id: 'perseverer', title: 'Doorzetter', emoji: '💪' },
+    ];
+
+    const DEFAULT_REWARDS = [
+      { id: 'r1', title: '15 minuten extra schermtijd', price: 100, emoji: '📱', active: true },
+      { id: 'r2', title: 'Zelf het avondeten kiezen', price: 250, emoji: '🍝', active: true },
+      { id: 'r3', title: 'Een filmavond kiezen', price: 300, emoji: '🎬', active: true },
+      { id: 'r4', title: 'Vriendje uitnodigen om te gamen', price: 400, emoji: '🎮', active: true },
+      { id: 'r5', title: 'Een ijsje halen', price: 450, emoji: '🍦', active: true },
+      { id: 'r6', title: 'Pizza bestellen', price: 750, emoji: '🍕', active: true },
+      { id: 'r7', title: 'Robux-budget', price: 1000, emoji: '🟩', active: true },
+      { id: 'r8', title: 'Een uitje met papa', price: 1500, emoji: '🎡', active: true },
+      { id: 'r9', title: 'Een groter cadeau', price: 3000, emoji: '🎁', active: true },
+    ];
+
+    const POSITIVE_MESSAGES = [
+      'YES! Helemaal goed!',
+      'Lekker bezig, je streak groeit!',
+      'Superknap opgelost!',
+      'Bam! Weer een punt erbij!',
+      'Topper! Dat ging lekker!',
+    ];
+
+    const HINT_MESSAGES = [
+      'Bijna! Zullen we samen kijken?',
+      'Goed geprobeerd! Deze was best lastig.',
+      'Je komt steeds dichterbij. Probeer het nog eens!',
+      'Geen probleem! Gebruik de hint hieronder.',
+    ];
+
+    function getTodayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getLevelInfo(xp) {
+      let level = 1;
+      let threshold = 100;
+      let remaining = Math.max(0, Number(xp) || 0);
+      while (remaining >= threshold) {
+        remaining -= threshold;
+        level += 1;
+        threshold = Math.round((threshold * 1.25) / 10) * 10;
+      }
+      return {
+        level,
+        currentXp: remaining,
+        nextThreshold: threshold,
+        percent: Math.min(100, Math.round((remaining / threshold) * 100)),
+      };
+    }
+
+    function createInitialState() {
+      return {
+        profile: {
+          name: 'Daan',
+          avatar: 'fox',
+          equippedAccessory: 'none',
+          pin: '1234',
+          soundEnabled: true,
+          animationsEnabled: true,
+        },
+        xp: 0,
+        coins: 0,
+        reservedCoins: 0,
+        streak: 0,
+        longestStreak: 0,
+        missionsCompleted: 0,
+        dailyDate: getTodayKey(),
+        dailyCount: 0,
+        dailyGoal: 10,
+        mostProblemsInDay: 0,
+        sessionBestXp: 0,
+        currentSessionXp: 0,
+        dailyChallengeDate: getTodayKey(),
+        dailyChallengeProgress: 0,
+        dailyChallengeTarget: 5,
+        dailyChallengeDone: false,
+        categories: {
+          multiply: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, totalTimeMs: 0, recent: [] },
+          fractions_add: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, totalTimeMs: 0, recent: [] },
+          fractions_mul: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, totalTimeMs: 0, recent: [] },
+          word_problems: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, totalTimeMs: 0, recent: [] },
+        },
+        errorHistory: [],
+        badges: [],
+        rewards: DEFAULT_REWARDS,
+        rewardRequests: [],
+      };
+    }
+
+    // =========================================================================
+    // GELUIDSEFFECTEN (WEB AUDIO API)
+    // =========================================================================
+    function playSound(type, enabled = true) {
+      if (!enabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const tone = (freq, start, dur, vol = 0.07, wave = 'sine') => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(vol, now + start);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + dur);
+        };
+        if (type === 'correct') {
+          tone(523.25, 0, 0.12);
+          tone(659.25, 0.08, 0.18);
+        } else if (type === 'hint') {
+          tone(392, 0, 0.15, 0.05, 'triangle');
+        } else if (type === 'coin') {
+          tone(880, 0, 0.09);
+          tone(1174.66, 0.06, 0.16);
+        } else if (type === 'mission') {
+          tone(523.25, 0, 0.12);
+          tone(659.25, 0.1, 0.12);
+          tone(783.99, 0.2, 0.14);
+          tone(1046.5, 0.3, 0.3);
+        }
+      } catch (err) {
+        // Negeer audiofouten
+      }
+    }
+
+    // =========================================================================
+    // REKENENGINE
+    // =========================================================================
+    function gcd(a, b) {
+      let x = Math.abs(a);
+      let y = Math.abs(b);
+      while (y !== 0) {
+        const t = y;
+        y = x % y;
+        x = t;
+      }
+      return x || 1;
+    }
+
+    function lcm(a, b) {
+      return Math.abs(a * b) / gcd(a, b);
+    }
+
+    function simplify(n, d) {
+      const g = gcd(n, d);
+      return { n: n / g, d: d / g };
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function parseUserAnswer(raw, type) {
+      const s = (raw || '').trim().replace(',', '.').replace(/\s+/g, '');
+      if (!s) return null;
+      if (type === 'fraction') {
+        if (s.includes('/')) {
+          const parts = s.split('/');
+          if (parts.length !== 2) return null;
+          const n = Number(parts[0]);
+          const d = Number(parts[1]);
+          if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0 || !Number.isInteger(n) || !Number.isInteger(d)) {
+            return null;
+          }
+          return { kind: 'fraction', n, d };
+        }
+        const val = Number(s);
+        if (!Number.isFinite(val)) return null;
+        if (Number.isInteger(val)) return { kind: 'fraction', n: val, d: 1 };
+        return { kind: 'decimal', value: val };
+      }
+      const num = Number(s);
+      if (!Number.isFinite(num)) return null;
+      return { kind: 'number', value: num };
+    }
+
+    function checkAnswer(problem, rawInput) {
+      const parsed = parseUserAnswer(rawInput, problem.type);
+      if (!parsed) return { valid: false, correct: false, needsSimplify: false };
+
+      if (problem.type === 'number') {
+        return {
+          valid: true,
+          correct: Math.abs(parsed.value - problem.expected) < 0.0001,
+          needsSimplify: false,
+        };
+      }
+
+      const exp = simplify(problem.expected.n, problem.expected.d);
+      if (parsed.kind === 'decimal') {
+        return {
+          valid: true,
+          correct: Math.abs(parsed.value - exp.n / exp.d) < 0.001,
+          needsSimplify: false,
+        };
+      }
+      const userSimp = simplify(parsed.n, parsed.d);
+      const isCorrect = userSimp.n === exp.n && userSimp.d === exp.d;
+      const isSimplified = parsed.n === exp.n && parsed.d === exp.d;
+      return { valid: true, correct: isCorrect, needsSimplify: isCorrect && !isSimplified };
+    }
+
+    function generateMultiply(diff = 1) {
+      let a;
+      let b;
+      if (diff === 1) {
+        a = randInt(12, 19);
+        b = randInt(11, 29);
+      } else if (diff === 2) {
+        a = randInt(12, 24);
+        b = randInt(21, 49);
+      } else if (diff === 3) {
+        a = randInt(15, 32);
+        b = randInt(31, 69);
+      } else if (diff === 4) {
+        a = randInt(18, 45);
+        b = randInt(41, 89);
+      } else {
+        a = randInt(24, 68);
+        b = randInt(34, 98);
+      }
+      const tens = Math.floor(b / 10) * 10;
+      const ones = b % 10;
+      const part1 = a * tens;
+      const part2 = a * ones;
+      const ans = a * b;
+      return {
+        id: 'mul_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        category: 'multiply',
+        difficulty: diff,
+        type: 'number',
+        prompt: 'Hoeveel is ' + a + ' × ' + b + '?',
+        expected: ans,
+        answerDisplay: String(ans),
+        hint: 'Splits ' + b + ' op in ' + tens + ' en ' + ones + '. Reken eerst ' + a + ' × ' + tens + ' uit!',
+        steps: [
+          'Splits ' + b + ' in tientallen en eenheden: ' + tens + ' + ' + ones + '.',
+          'Stap 1: ' + a + ' × ' + tens + ' = ' + part1,
+          'Stap 2: ' + a + ' × ' + ones + ' = ' + part2,
+          'Tel bij elkaar op: ' + part1 + ' + ' + part2 + ' = ' + ans,
+        ],
+        visual: { type: 'split', a, tens, ones, part1, part2, ans },
+      };
+    }
+
+    function generateFractionsAdd(diff = 1) {
+      const isAdd = Math.random() > 0.35;
+      let d1;
+      let d2;
+      let n1;
+      let n2;
+
+      if (diff <= 1) {
+        d1 = pick([4, 5, 6, 8, 10]);
+        d2 = d1;
+        if (isAdd) {
+          n1 = randInt(1, Math.floor(d1 / 2));
+          n2 = randInt(1, d1 - n1);
+        } else {
+          n1 = randInt(2, d1 - 1);
+          n2 = randInt(1, n1 - 1);
+        }
+      } else if (diff === 2) {
+        const pair = pick([[2, 4], [2, 6], [3, 6], [2, 8], [4, 8], [5, 10]]);
+        d1 = pair[0];
+        d2 = pair[1];
+        if (Math.random() > 0.5) {
+          const tmp = d1;
+          d1 = d2;
+          d2 = tmp;
+        }
+        n1 = randInt(1, Math.max(1, d1 - 1));
+        n2 = randInt(1, Math.max(1, d2 - 1));
+        if (!isAdd && n1 / d1 <= n2 / d2) {
+          return generateFractionsAdd(diff);
+        }
+        if (isAdd && n1 / d1 + n2 / d2 > 1.5) {
+          n1 = 1;
+          n2 = 1;
+        }
+      } else {
+        const pair = pick([[3, 4], [2, 5], [3, 5], [2, 3], [4, 6], [3, 8], [2, 6]]);
+        d1 = pair[0];
+        d2 = pair[1];
+        n1 = randInt(1, d1 - 1);
+        n2 = randInt(1, d2 - 1);
+        if (!isAdd && n1 / d1 <= n2 / d2) {
+          const tmpN = n1;
+          const tmpD = d1;
+          n1 = n2;
+          d1 = d2;
+          n2 = tmpN;
+          d2 = tmpD;
+          if (n1 / d1 === n2 / d2) return generateFractionsAdd(diff);
+        }
+      }
+
+      const commonD = lcm(d1, d2);
+      const cn1 = n1 * (commonD / d1);
+      const cn2 = n2 * (commonD / d2);
+      const rawN = isAdd ? cn1 + cn2 : cn1 - cn2;
+      const simp = simplify(rawN, commonD);
+      const op = isAdd ? '+' : '-';
+
+      const steps =
+        d1 === d2
+          ? [
+              'De noemers zijn al gelijk (' + d1 + ')!',
+              'Reken met de tellers: ' + n1 + ' ' + op + ' ' + n2 + ' = ' + rawN,
+              'Je krijgt ' + rawN + '/' + d1 + (simp.d !== d1 ? ', vereenvoudigd is dat ' + simp.n + '/' + simp.d + '.' : '.'),
+            ]
+          : [
+              'Maak de noemers gelijk. Een handige gemeenschappelijke noemer is ' + commonD + '.',
+              n1 + '/' + d1 + ' = ' + cn1 + '/' + commonD + ' en ' + n2 + '/' + d2 + ' = ' + cn2 + '/' + commonD,
+              'Reken uit: ' + cn1 + '/' + commonD + ' ' + op + ' ' + cn2 + '/' + commonD + ' = ' + rawN + '/' + commonD,
+              simp.d !== commonD
+                ? 'Vereenvoudig: ' + rawN + '/' + commonD + ' = ' + simp.n + '/' + simp.d
+                : 'Dat is al zo eenvoudig mogelijk: ' + simp.n + '/' + simp.d + '!',
+            ];
+
+      return {
+        id: 'fadd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        category: 'fractions_add',
+        difficulty: diff,
+        type: 'fraction',
+        prompt: 'Hoeveel is ' + n1 + '/' + d1 + ' ' + op + ' ' + n2 + '/' + d2 + '?',
+        expected: simp,
+        answerDisplay: simp.d === 1 ? String(simp.n) : simp.n + '/' + simp.d,
+        hint:
+          d1 === d2
+            ? 'De noemers zijn gelijk! Tel alleen de tellers ' + (op === '+' ? 'bij elkaar op' : 'van elkaar af') + '.'
+            : 'Maak eerst de noemers gelijk! Beide passen in noemer ' + commonD + '.',
+        steps,
+        visual: { type: 'fraction_bars', n1, d1, n2, d2, commonD, cn1, cn2, op, rawN, simp },
+      };
+    }
+
+    function generateFractionsMul(diff = 1) {
+      let n1;
+      let d1;
+      let n2;
+      let d2;
+      if (diff <= 2) {
+        d1 = pick([2, 3, 4, 5]);
+        d2 = pick([2, 3, 4]);
+        n1 = randInt(1, Math.min(2, d1 - 1));
+        n2 = randInt(1, Math.min(2, d2 - 1));
+      } else {
+        d1 = pick([3, 4, 5, 6]);
+        d2 = pick([3, 4, 5, 6]);
+        n1 = randInt(1, d1 - 1);
+        n2 = randInt(1, d2 - 1);
+      }
+      const rawN = n1 * n2;
+      const rawD = d1 * d2;
+      const simp = simplify(rawN, rawD);
+
+      return {
+        id: 'fmul_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        category: 'fractions_mul',
+        difficulty: diff,
+        type: 'fraction',
+        prompt: 'Hoeveel is ' + n1 + '/' + d1 + ' × ' + n2 + '/' + d2 + '?',
+        expected: simp,
+        answerDisplay: simp.d === 1 ? String(simp.n) : simp.n + '/' + simp.d,
+        hint: 'Bij breuken vermenigvuldigen doe je: teller × teller en noemer × noemer.',
+        steps: [
+          'Teller × teller: ' + n1 + ' × ' + n2 + ' = ' + rawN,
+          'Noemer × noemer: ' + d1 + ' × ' + d2 + ' = ' + rawD,
+          'Je krijgt ' + rawN + '/' + rawD + (simp.d !== rawD ? '. Vereenvoudigd is dat ' + simp.n + '/' + simp.d + '!' : '.'),
+        ],
+        visual: { type: 'area_model', n1, d1, n2, d2, rawN, rawD, simp },
+      };
+    }
+
+    function generateWordProblem() {
+      const templates = [
+        () => {
+          const total = pick([8, 10, 12, 16, 20]);
+          const lost = randInt(1, Math.floor(total / 2));
+          const left = total - lost;
+          const simp = simplify(left, total);
+          return {
+            type: 'fraction',
+            prompt: 'Jan heeft ' + total + ' appels. Hij laat er ' + lost + ' vallen. Welk deel van zijn appels heeft hij nog over?',
+            expected: simp,
+            answerDisplay: simp.n + '/' + simp.d,
+            hint: 'Er blijven ' + left + ' van de ' + total + ' appels over. Schrijf dat als een breuk!',
+            steps: [
+              'Totaal aantal appels: ' + total + '.',
+              'Er blijven over: ' + total + ' - ' + lost + ' = ' + left + ' appels.',
+              'Als breuk is dat ' + left + '/' + total + '.',
+              simp.d !== total ? 'Vereenvoudigd is dat ' + simp.n + '/' + simp.d + '.' : 'Dat is al vereenvoudigd!',
+            ],
+            visual: { type: 'fraction_circle', n: simp.n, d: simp.d, label: left + ' van de ' + total + ' appels' },
+          };
+        },
+        () => {
+          const slices = 8;
+          const a = randInt(1, 3);
+          const b = randInt(1, 3);
+          const left = slices - a - b;
+          const simp = simplify(left, slices);
+          return {
+            type: 'fraction',
+            prompt: 'Lisa heeft een pizza van ' + slices + ' stukken. Ze eet ' + a + '/' + slices + ' op. Haar broer eet ' + b + '/' + slices + ' op. Welk deel van de pizza is nog over?',
+            expected: simp,
+            answerDisplay: simp.n + '/' + simp.d,
+            hint: 'Tel eerst op hoeveel er is opgegeten: ' + a + '/' + slices + ' + ' + b + '/' + slices + '.',
+            steps: [
+              'Samen opgegeten: ' + a + '/' + slices + ' + ' + b + '/' + slices + ' = ' + (a + b) + '/' + slices + '.',
+              'Er is nog over: ' + slices + '/' + slices + ' - ' + (a + b) + '/' + slices + ' = ' + left + '/' + slices + '.',
+              simp.d !== slices ? 'Vereenvoudigd: ' + simp.n + '/' + simp.d + '.' : 'Helemaal goed!',
+            ],
+            visual: { type: 'fraction_circle', n: left, d: slices, label: left + '/' + slices + ' pizza over' },
+          };
+        },
+        () => {
+          const d = pick([3, 4, 5, 6]);
+          const n = randInt(1, d - 1);
+          const mult = pick([4, 5, 6, 8, 10]);
+          const total = d * mult;
+          const ans = n * mult;
+          return {
+            type: 'number',
+            prompt: 'Er zitten ' + total + ' snoepjes in een zak. ' + n + '/' + d + ' deel wordt opgegeten. Hoeveel snoepjes zijn dat?',
+            expected: ans,
+            answerDisplay: String(ans),
+            hint: 'Reken eerst uit hoeveel 1/' + d + ' deel is: ' + total + ' ÷ ' + d + '.',
+            steps: [
+              '1/' + d + ' deel van ' + total + ' = ' + total + ' ÷ ' + d + ' = ' + mult + ' snoepjes.',
+              n + '/' + d + ' deel = ' + n + ' × ' + mult + ' = ' + ans + ' snoepjes.',
+            ],
+            visual: { type: 'fraction_circle', n, d, label: n + '/' + d + ' van ' + total },
+          };
+        },
+        () => {
+          const mins = pick([60, 90, 120]);
+          const d = pick([3, 4, 5, 6]);
+          const n = randInt(1, d - 1);
+          const ans = (mins / d) * n;
+          return {
+            type: 'number',
+            prompt: 'Een voetbalwedstrijd duurt ' + mins + ' minuten. Je hebt al ' + n + '/' + d + ' van de tijd gespeeld. Hoeveel minuten zijn er voorbij?',
+            expected: ans,
+            answerDisplay: String(ans),
+            hint: 'Deel ' + mins + ' eerst door ' + d + ' om 1/' + d + ' deel te vinden.',
+            steps: [
+              '1/' + d + ' van ' + mins + ' minuten = ' + mins + ' ÷ ' + d + ' = ' + (mins / d) + ' minuten.',
+              n + '/' + d + ' van ' + mins + ' minuten = ' + n + ' × ' + (mins / d) + ' = ' + ans + ' minuten.',
+            ],
+            visual: { type: 'fraction_circle', n, d, label: n + '/' + d + ' van ' + mins + ' min' },
+          };
+        },
+      ];
+      const data = pick(templates)();
+      return {
+        id: 'word_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        category: 'word_problems',
+        difficulty: 1,
+        ...data,
+      };
+    }
+
+    function generateProblem(category, diff = 1) {
+      if (category === 'multiply') return generateMultiply(diff);
+      if (category === 'fractions_add') return generateFractionsAdd(diff);
+      if (category === 'fractions_mul') return generateFractionsMul(diff);
+      return generateWordProblem(diff);
+    }
+
+    // =========================================================================
+    // VISUELE ONDERSTEUNING (SVG & HTML)
+    // =========================================================================
+    function FractionCircleSVG({ n, d, size = 104, color = '#10b981', label }) {
+      const r = size / 2 - 8;
+      const cx = size / 2;
+      const cy = size / 2;
+      const slices = [];
+      for (let i = 0; i < d; i++) {
+        const startAngle = (i / d) * 2 * Math.PI - Math.PI / 2;
+        const endAngle = ((i + 1) / d) * 2 * Math.PI - Math.PI / 2;
+        const x1 = cx + r * Math.cos(startAngle);
+        const y1 = cy + r * Math.sin(startAngle);
+        const x2 = cx + r * Math.cos(endAngle);
+        const y2 = cy + r * Math.sin(endAngle);
+        const largeArc = 1 / d > 0.5 ? 1 : 0;
+        const path =
+          d === 1
+            ? 'M ' + cx + ' ' + (cy - r) + ' A ' + r + ' ' + r + ' 0 1 0 ' + cx + ' ' + (cy + r) + ' A ' + r + ' ' + r + ' 0 1 0 ' + cx + ' ' + (cy - r)
+            : 'M ' + cx + ' ' + cy + ' L ' + x1 + ' ' + y1 + ' A ' + r + ' ' + r + ' 0 ' + largeArc + ' 1 ' + x2 + ' ' + y2 + ' Z';
+        slices.push(
+          <path key={i} d={path} fill={i < n ? color : '#f1f5f9'} stroke="#ffffff" strokeWidth="2.5" />
+        );
+      }
+      return (
+        <div className="flex flex-col items-center">
+          <svg width={size} height={size} viewBox={'0 0 ' + size + ' ' + size} className="drop-shadow-sm">
+            {slices}
+          </svg>
+          {label && <span className="text-xs font-semibold text-slate-600 mt-1">{label}</span>}
+        </div>
+      );
+    }
+
+    function VisualModel({ visual }) {
+      if (!visual) return null;
+
+      if (visual.type === 'split') {
+        return (
+          <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 my-3">
+            <div className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-3">Visueel Splitsmodel</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
+              <div className="bg-white rounded-xl p-3 border border-blue-100 shadow-sm">
+                <div className="text-xs text-slate-500 font-semibold">Tientallen</div>
+                <div className="text-lg font-extrabold text-blue-700">
+                  {visual.a} × {visual.tens} = {visual.part1}
+                </div>
+              </div>
+              <div className="bg-white rounded-xl p-3 border border-indigo-100 shadow-sm">
+                <div className="text-xs text-slate-500 font-semibold">Eenheden</div>
+                <div className="text-lg font-extrabold text-indigo-700">
+                  {visual.a} × {visual.ones} = {visual.part2}
+                </div>
+              </div>
+            </div>
+            <div className="mt-3 text-center text-sm font-bold text-slate-700 bg-white/70 rounded-xl py-2">
+              Samen: {visual.part1} + {visual.part2} = <span className="text-blue-700 text-base">{visual.ans}</span>
+            </div>
+          </div>
+        );
+      }
+
+      if (visual.type === 'fraction_bars') {
+        return (
+          <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 my-3">
+            <div className="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-3">Breukencirkels</div>
+            <div className="flex flex-wrap items-center justify-center gap-6">
+              <FractionCircleSVG n={visual.n1} d={visual.d1} size={96} color="#10b981" label={visual.n1 + '/' + visual.d1} />
+              <span className="text-2xl font-black text-emerald-700">{visual.op}</span>
+              <FractionCircleSVG n={visual.n2} d={visual.d2} size={96} color="#0ea5e9" label={visual.n2 + '/' + visual.d2} />
+            </div>
+          </div>
+        );
+      }
+
+      if (visual.type === 'area_model') {
+        const cells = [];
+        for (let r = 0; r < visual.d1; r++) {
+          for (let c = 0; c < visual.d2; c++) {
+            const inA = r < visual.n1;
+            const inB = c < visual.n2;
+            let bg = 'bg-slate-100';
+            if (inA && inB) bg = 'bg-purple-600';
+            else if (inA) bg = 'bg-purple-200';
+            else if (inB) bg = 'bg-blue-200';
+            cells.push(
+              <div key={r + '-' + c} className={bg + ' border border-white rounded-sm'} style={{ height: 28 }} />
+            );
+          }
+        }
+        return (
+          <div className="bg-purple-50/80 border border-purple-200 rounded-2xl p-4 my-3">
+            <div className="text-xs font-bold text-purple-700 uppercase tracking-wide mb-2">
+              Rechthoekmodel ({visual.rawN} van de {visual.rawD} donkerpaarse vakjes)
+            </div>
+            <div
+              className="grid max-w-xs mx-auto gap-0.5 bg-white p-1.5 rounded-xl border border-purple-100 shadow-sm"
+              style={{ gridTemplateColumns: 'repeat(' + visual.d2 + ', minmax(0, 1fr))' }}
+            >
+              {cells}
+            </div>
+          </div>
+        );
+      }
+
+      if (visual.type === 'fraction_circle') {
+        return (
+          <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 my-3 flex justify-center">
+            <FractionCircleSVG n={visual.n} d={visual.d} size={108} color="#f59e0b" label={visual.label} />
+          </div>
+        );
+      }
+
+      return null;
+    }
+
+    // =========================================================================
+    // CONFETTI
+    // =========================================================================
+    function ConfettiOverlay({ active }) {
+      if (!active) return null;
+      const pieces = Array.from({ length: 28 }, (_, i) => ({
+        id: i,
+        left: ((i * 3.7) % 100) + '%',
+        color: ['#f59e0b', '#10b981', '#6366f1', '#ec4899', '#3b82f6'][i % 5],
+        delay: ((i % 7) * 0.08) + 's',
+        dur: (1.8 + (i % 5) * 0.25) + 's',
+      }));
+      return (
+        <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
+          <style>{`
+            @keyframes rekenVal {
+              0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+              100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+            }
+          `}</style>
+          {pieces.map((p) => (
+            <div
+              key={p.id}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: p.left,
+                width: 10,
+                height: 14,
+                borderRadius: 3,
+                backgroundColor: p.color,
+                animation: 'rekenVal ' + p.dur + ' ease-in ' + p.delay + ' forwards',
+              }}
+            />
+          ))}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // HOOFD-WEBAPP
+    // =========================================================================
+    function RekenAvontuurWebApp() {
+      const [state, setState] = useState(() => {
+        const saved = loadSavedData();
+        if (saved) {
+          const today = getTodayKey();
+          if (saved.dailyDate !== today) {
+            saved.dailyDate = today;
+            saved.dailyCount = 0;
+          }
+          if (saved.dailyChallengeDate !== today) {
+            saved.dailyChallengeDate = today;
+            saved.dailyChallengeProgress = 0;
+            saved.dailyChallengeDone = false;
+          }
+          return { ...createInitialState(), ...saved };
+        }
+        return createInitialState();
+      });
+
+      const [screen, setScreen] = useState('dashboard');
+      const [confetti, setConfetti] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      const [session, setSession] = useState(null);
+      const [inputVal, setInputVal] = useState('');
+      const [attempt, setAttempt] = useState(1);
+      const [feedback, setFeedback] = useState(null);
+      const problemStartRef = useRef(Date.now());
+
+      const [pinInput, setPinInput] = useState('');
+      const [pinError, setPinError] = useState('');
+      const [showPin, setShowPin] = useState(false);
+      const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+
+      const [shopTab, setShopTab] = useState('rewards');
+      const [newRewardTitle, setNewRewardTitle] = useState('');
+      const [newRewardPrice, setNewRewardPrice] = useState(200);
+
+      useEffect(() => {
+        saveData(state);
+      }, [state]);
+
+      const showToast = useCallback((msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3000);
+      }, []);
+
+      const triggerConfetti = useCallback(() => {
+        if (!state.profile.animationsEnabled) return;
+        setConfetti(true);
+        setTimeout(() => setConfetti(false), 2600);
+      }, [state.profile.animationsEnabled]);
+
+      const levelInfo = getLevelInfo(state.xp);
+      const availableCoins = Math.max(0, state.coins - state.reservedCoins);
+      const currentAvatar = AVATARS.find((a) => a.id === state.profile.avatar) || AVATARS[0];
+      const currentAccessory = ACCESSORIES.find((a) => a.id === state.profile.equippedAccessory) || ACCESSORIES[0];
+
+      function computeNewBadges(draft) {
+        const unlocked = new Set(draft.badges);
+        const totalAttempted = Object.values(draft.categories).reduce((s, c) => s + c.attempted, 0);
+        const totalCorrect = Object.values(draft.categories).reduce((s, c) => s + c.correctIndependent + c.correctWithHint, 0);
+        const fracCorrect =
+          draft.categories.fractions_add.correctIndependent +
+          draft.categories.fractions_add.correctWithHint +
+          draft.categories.fractions_mul.correctIndependent +
+          draft.categories.fractions_mul.correctWithHint;
+        const mulCorrect = draft.categories.multiply.correctIndependent + draft.categories.multiply.correctWithHint;
+        const hintsImproved = Object.values(draft.categories).reduce((s, c) => s + c.correctWithHint, 0);
+
+        if (draft.missionsCompleted >= 1) unlocked.add('first_mission');
+        if (totalCorrect >= 10) unlocked.add('ten_correct');
+        if (draft.longestStreak >= 5) unlocked.add('streak_5');
+        if (draft.longestStreak >= 10) unlocked.add('streak_10');
+        if (totalAttempted >= 100) unlocked.add('hundred_total');
+        if (fracCorrect >= 15) unlocked.add('fraction_boss');
+        if (mulCorrect >= 15) unlocked.add('mul_champ');
+        if (hintsImproved >= 5) unlocked.add('perseverer');
+
+        const arr = Array.from(unlocked);
+        const newly = arr.filter((id) => !draft.badges.includes(id));
+        draft.badges = arr;
+        return newly;
+      }
+
+      function startSession(mode, category = null) {
+        let queue = [];
+        if (mode === 'mission') {
+          const catIds = Object.keys(CATEGORIES);
+          for (let i = 0; i < 8; i++) {
+            const cid = catIds[i % catIds.length];
+            queue.push(generateProblem(cid, state.categories[cid].level));
+          }
+        } else if (mode === 'category' && category) {
+          for (let i = 0; i < 6; i++) {
+            queue.push(generateProblem(category, state.categories[category].level));
+          }
+        } else if (mode === 'challenge') {
+          for (let i = 0; i < state.dailyChallengeTarget; i++) {
+            const cid = pick(['fractions_add', 'fractions_mul', 'word_problems']);
+            queue.push(generateProblem(cid, Math.min(5, state.categories[cid].level + 1)));
+          }
+        } else if (mode === 'review') {
+          queue = state.errorHistory.slice(0, 6);
+        }
+
+        if (queue.length === 0) {
+          showToast('Geen sommen in de herhaalmodus. Lekker bezig!');
+          return;
+        }
+
+        setSession({
+          mode,
+          category,
+          queue,
+          index: 0,
+          earnedXp: 0,
+          earnedCoins: 0,
+          finished: false,
+        });
+        setInputVal('');
+        setAttempt(1);
+        setFeedback(null);
+        problemStartRef.current = Date.now();
+        setScreen('practice');
+      }
+
+      function recordOutcome(problem, outcomeType, usedHint) {
+        const elapsed = Date.now() - problemStartRef.current;
+        const prevLevel = getLevelInfo(state.xp).level;
+        let gainedXp = 0;
+        let gainedCoins = 0;
+        let bonusMsg = '';
+
+        setState((prev) => {
+          const next = JSON.parse(JSON.stringify(prev));
+          const cat = next.categories[problem.category];
+          cat.attempted += 1;
+          cat.totalTimeMs += elapsed;
+          if (usedHint) cat.hintsUsed += 1;
+
+          if (outcomeType === 'independent') {
+            cat.correctIndependent += 1;
+            cat.recent = cat.recent.slice(-4).concat(1);
+            next.streak += 1;
+            gainedXp = 20 + problem.difficulty * 5;
+            gainedCoins = 10 + problem.difficulty * 2;
+          } else if (outcomeType === 'hint') {
+            cat.correctWithHint += 1;
+            cat.recent = cat.recent.slice(-4).concat(0.7);
+            next.streak += 1;
+            gainedXp = 12 + problem.difficulty * 3;
+            gainedCoins = 6;
+          } else {
+            cat.wrongAfterExplain += 1;
+            cat.recent = cat.recent.slice(-4).concat(0);
+            gainedXp = 5;
+            gainedCoins = 2;
+            if (!next.errorHistory.some((e) => e.prompt === problem.prompt)) {
+              next.errorHistory = [problem].concat(next.errorHistory).slice(0, 30);
+            }
+          }
+
+          if (outcomeType !== 'wrong') {
+            next.errorHistory = next.errorHistory.filter((e) => e.prompt !== problem.prompt);
+          }
+
+          if (outcomeType !== 'wrong' && [5, 10, 20].includes(next.streak)) {
+            gainedXp += 30;
+            gainedCoins += 15;
+            bonusMsg = ' 🔥 Streak-bonus (' + next.streak + ' op rij): +30 XP!';
+          }
+
+          next.longestStreak = Math.max(next.longestStreak, next.streak);
+          next.dailyCount += 1;
+          next.mostProblemsInDay = Math.max(next.mostProblemsInDay, next.dailyCount);
+          next.xp += gainedXp;
+          next.coins += gainedCoins;
+          next.currentSessionXp += gainedXp;
+          next.sessionBestXp = Math.max(next.sessionBestXp, next.currentSessionXp);
+
+          if (session && session.mode === 'challenge' && outcomeType !== 'wrong') {
+            next.dailyChallengeProgress = Math.min(next.dailyChallengeTarget, next.dailyChallengeProgress + 1);
+          }
+
+          if (cat.recent.length >= 4) {
+            const avg = cat.recent.reduce((a, b) => a + b, 0) / cat.recent.length;
+            if (avg >= 0.9 && cat.level < 5) {
+              cat.level += 1;
+              cat.recent = [];
+            } else if (avg <= 0.4 && cat.level > 1) {
+              cat.level -= 1;
+              cat.recent = [];
+            }
+          }
+
+          const newBadges = computeNewBadges(next);
+          if (newBadges.length > 0) {
+            setTimeout(() => {
+              triggerConfetti();
+              playSound('mission', next.profile.soundEnabled);
+              showToast('Nieuwe badge ontgrendeld!');
+            }, 250);
+          }
+
+          const nextLevel = getLevelInfo(next.xp).level;
+          if (nextLevel > prevLevel) {
+            setTimeout(() => {
+              triggerConfetti();
+              playSound('mission', next.profile.soundEnabled);
+              showToast('LEVEL UP! Je bent nu level ' + nextLevel + '!');
+            }, 150);
+          }
+
+          return next;
+        });
+
+        setSession((s) =>
+          s
+            ? {
+                ...s,
+                earnedXp: s.earnedXp + gainedXp,
+                earnedCoins: s.earnedCoins + gainedCoins,
+              }
+            : s
+        );
+
+        return { gainedXp, gainedCoins, bonusMsg };
+      }
+
+      function handleCheck(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (!session || session.finished || attempt === 'explained') return;
+        const problem = session.queue[session.index];
+        const res = checkAnswer(problem, inputVal);
+        if (!res.valid) {
+          setFeedback({
+            tone: 'warn',
+            text: 'Typ eerst een geldig getal of breuk (bijvoorbeeld 3/4 of 1494).',
+          });
+          return;
+        }
+
+        if (res.correct) {
+          const outcomeType = attempt === 1 ? 'independent' : 'hint';
+          const out = recordOutcome(problem, outcomeType, attempt > 1);
+          playSound('correct', state.profile.soundEnabled);
+          const simplifyNote = res.needsSimplify
+            ? ' Tip: vereenvoudigd schrijf je dit als ' + problem.answerDisplay + '.'
+            : '';
+          setFeedback({
+            tone: 'success',
+            text: pick(POSITIVE_MESSAGES) + ' +' + out.gainedXp + ' XP, +' + out.gainedCoins + ' munten.' + out.bonusMsg + simplifyNote,
+            done: true,
+          });
+        } else if (attempt === 1) {
+          playSound('hint', state.profile.soundEnabled);
+          setAttempt(2);
+          setFeedback({
+            tone: 'hint',
+            text: pick(HINT_MESSAGES) + ' Hint: ' + problem.hint,
+          });
+        } else {
+          playSound('hint', state.profile.soundEnabled);
+          const out = recordOutcome(problem, 'wrong', true);
+          setAttempt('explained');
+          setFeedback({
+            tone: 'explain',
+            text: 'Goed geprobeerd! Je krijgt +' + out.gainedXp + ' XP en +' + out.gainedCoins + ' munten voor je inzet. Bekijk de stappen hieronder:',
+            done: true,
+          });
+        }
+      }
+
+      function handleNext() {
+        if (!session) return;
+        if (session.index + 1 >= session.queue.length) {
+          const bonusXp = session.mode === 'mission' ? 60 : session.mode === 'challenge' ? 80 : 30;
+          const bonusCoins = session.mode === 'mission' ? 30 : session.mode === 'challenge' ? 40 : 15;
+          setState((prev) => {
+            const next = JSON.parse(JSON.stringify(prev));
+            next.xp += bonusXp;
+            next.coins += bonusCoins;
+            if (session.mode === 'mission') next.missionsCompleted += 1;
+            if (session.mode === 'challenge') next.dailyChallengeDone = true;
+            computeNewBadges(next);
+            return next;
+          });
+          setSession((s) =>
+            s
+              ? {
+                  ...s,
+                  earnedXp: s.earnedXp + bonusXp,
+                  earnedCoins: s.earnedCoins + bonusCoins,
+                  finished: true,
+                }
+              : s
+          );
+          triggerConfetti();
+          playSound('mission', state.profile.soundEnabled);
+        } else {
+          setSession((s) => (s ? { ...s, index: s.index + 1 } : s));
+          setInputVal('');
+          setAttempt(1);
+          setFeedback(null);
+          problemStartRef.current = Date.now();
+        }
+      }
+
+      function buyReward(reward) {
+        if (availableCoins < reward.price) {
+          showToast('Nog niet genoeg beschikbare munten.');
+          return;
+        }
+        playSound('coin', state.profile.soundEnabled);
+        const req = {
+          id: 'req_' + Date.now(),
+          rewardId: reward.id,
+          title: reward.title,
+          emoji: reward.emoji,
+          price: reward.price,
+          status: 'pending',
+          createdAt: new Date().toLocaleDateString('nl-NL'),
+        };
+        setState((prev) => ({
+          ...prev,
+          reservedCoins: prev.reservedCoins + reward.price,
+          rewardRequests: [req].concat(prev.rewardRequests),
+        }));
+        showToast('Aanvraag verstuurd! Wacht op ouder.');
+      }
+
+      function handleParentRequestAction(reqId, action) {
+        setState((prev) => {
+          const next = JSON.parse(JSON.stringify(prev));
+          const req = next.rewardRequests.find((r) => r.id === reqId);
+          if (!req) return prev;
+          if (action === 'approve' && req.status === 'pending') {
+            req.status = 'approved';
+            next.reservedCoins = Math.max(0, next.reservedCoins - req.price);
+            next.coins = Math.max(0, next.coins - req.price);
+          } else if (action === 'reject' && req.status === 'pending') {
+            req.status = 'rejected';
+            next.reservedCoins = Math.max(0, next.reservedCoins - req.price);
+          } else if (action === 'fulfill' && req.status === 'approved') {
+            req.status = 'fulfilled';
+          }
+          return next;
+        });
+      }
+
+      function unlockPin(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (pinInput === state.profile.pin) {
+          setPinError('');
+          setPinInput('');
+          setScreen('parent');
+        } else {
+          setPinError('Verkeerde pincode. Probeer het opnieuw.');
+        }
+      }
+
+      function addNewReward() {
+        if (!newRewardTitle.trim()) return;
+        setState((prev) => ({
+          ...prev,
+          rewards: prev.rewards.concat({
+            id: 'r_' + Date.now(),
+            title: newRewardTitle.trim(),
+            price: Number(newRewardPrice) || 100,
+            emoji: '🎁',
+            active: true,
+          }),
+        }));
+        setNewRewardTitle('');
+        setNewRewardPrice(200);
+      }
+
+      const dailyPct = Math.min(100, Math.round((state.dailyCount / state.dailyGoal) * 100));
+
+      return (
+        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+          <ConfettiOverlay active={confetti} />
+
+          {toast && (
+            <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold">
+              {toast}
+            </div>
+          )}
+
+          {/* TOP HEADER */}
+          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+            <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setScreen('dashboard')}
+                className="flex items-center gap-2.5 text-left"
+              >
+                <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-xl shadow-sm">
+                  🚀
+                </span>
+                <span>
+                  <span className="block font-black text-slate-900 leading-none text-lg">RekenAvontuur</span>
+                  <span className="block text-xs font-semibold text-slate-500">Groep 7 Webapp</span>
+                </span>
+              </button>
+
+              <div className="flex items-center gap-2">
+                <div className="hidden sm:flex items-center gap-1 bg-orange-50 border border-orange-200 text-orange-700 px-3 py-1.5 rounded-full text-sm font-bold">
+                  <span>🔥</span>
+                  <span>{state.streak}</span>
+                </div>
+                <div className="flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-full text-sm font-bold">
+                  <span>🪙</span>
+                  <span>{availableCoins}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setScreen('shop')}
+                  className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-full text-sm font-bold transition"
+                >
+                  🛍️ <span className="hidden sm:inline">Winkel</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScreen('parent_pin')}
+                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full text-sm font-bold transition"
+                >
+                  🔒 <span className="hidden md:inline">Ouders</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* DASHBOARD */}
+          {screen === 'dashboard' && (
+            <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+              <section className="bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                <div className="flex items-center gap-4">
+                  <div className="relative w-20 h-20 rounded-3xl bg-white/20 border-2 border-white/30 flex items-center justify-center text-5xl">
+                    {currentAvatar.emoji}
+                    {currentAccessory.emoji && (
+                      <span className="absolute -top-2 -right-2 text-2xl">{currentAccessory.emoji}</span>
+                    )}
+                  </div>
+                  <div>
+                    <h1 className="text-2xl sm:text-3xl font-black">Hoi {state.profile.name}! 👋</h1>
+                    <p className="text-indigo-100 font-medium text-sm mt-0.5">
+                      Level {levelInfo.level} • {state.missionsCompleted} missies voltooid
+                    </p>
+                    <div className="mt-3 w-56 sm:w-72">
+                      <div className="flex justify-between text-xs font-bold text-indigo-100 mb-1">
+                        <span>XP: {state.xp}</span>
+                        <span>{levelInfo.currentXp}/{levelInfo.nextThreshold} tot Lv {levelInfo.level + 1}</span>
+                      </div>
+                      <div className="h-3 bg-black/25 rounded-full overflow-hidden">
+                        <div className="h-full bg-amber-300 rounded-full transition-all duration-500" style={{ width: levelInfo.percent + '%' }} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => startSession('mission')}
+                  className="w-full lg:w-auto bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 font-black text-lg px-8 py-4 rounded-2xl shadow-lg transition"
+                >
+                  ▶ Start mijn missie!
+                </button>
+              </section>
+
+              <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                  <div className="text-xs font-bold text-slate-500 uppercase">Streak</div>
+                  <div className="text-2xl font-black text-slate-900 mt-1">🔥 {state.streak}</div>
+                  <div className="text-[11px] text-slate-400 font-medium">Reset nooit bij fout</div>
+                </div>
+                <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                  <div className="text-xs font-bold text-slate-500 uppercase">Beschikbare munten</div>
+                  <div className="text-2xl font-black text-slate-900 mt-1">🪙 {availableCoins}</div>
+                  {state.reservedCoins > 0 && (
+                    <div className="text-[11px] text-amber-600 font-semibold">{state.reservedCoins} gereserveerd</div>
+                  )}
+                </div>
+                <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                  <div className="text-xs font-bold text-slate-500 uppercase">Missies</div>
+                  <div className="text-2xl font-black text-slate-900 mt-1">🏆 {state.missionsCompleted}</div>
+                </div>
+                <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                  <div className="text-xs font-bold text-slate-500 uppercase">Dagdoel ({state.dailyCount}/{state.dailyGoal})</div>
+                  <div className="h-3 bg-slate-100 rounded-full overflow-hidden mt-3">
+                    <div className="h-full bg-emerald-500 rounded-full" style={{ width: dailyPct + '%' }} />
+                  </div>
+                  <div className="text-[11px] text-slate-500 font-semibold mt-1">{dailyPct}% vandaag</div>
+                </div>
+              </section>
+
+              <section>
+                <h2 className="text-xl font-black text-slate-900 mb-3">Kies een rekenonderdeel</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {Object.values(CATEGORIES).map((cat) => {
+                    const stats = state.categories[cat.id];
+                    const acc =
+                      stats.attempted > 0
+                        ? Math.round(((stats.correctIndependent + stats.correctWithHint) / stats.attempted) * 100)
+                        : 0;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => startSession('category', cat.id)}
+                        className="text-left bg-white rounded-3xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between"
+                      >
+                        <div>
+                          <div className={'w-12 h-12 rounded-2xl bg-gradient-to-br ' + cat.gradient + ' text-white text-2xl flex items-center justify-center mb-3'}>
+                            {cat.emoji}
+                          </div>
+                          <h3 className="font-black text-slate-900 text-lg">{cat.title}</h3>
+                          <p className="text-xs font-medium text-slate-500 mt-0.5">{cat.subtitle}</p>
+                        </div>
+                        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+                          <span className="text-slate-600">Niveau {stats.level}/5</span>
+                          <span className="text-emerald-600">{stats.attempted > 0 ? acc + '% goed' : 'Start!'}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button
+                  type="button"
+                  onClick={() => startSession('challenge')}
+                  className="text-left bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-3xl p-5 hover:shadow-md transition"
+                >
+                  <div className="text-xs font-black text-amber-700 uppercase">⚡ Uitdaging van de dag</div>
+                  <div className="text-lg font-black text-slate-900 mt-1">
+                    {state.dailyChallengeDone ? 'Vandaag gehaald!' : 'Los ' + state.dailyChallengeTarget + ' breuksommen op'}
+                  </div>
+                  <div className="text-xs font-semibold text-amber-800 mt-1">Bonus: +80 XP & +40 munten</div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => startSession('review')}
+                  className="text-left bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 rounded-3xl p-5 hover:shadow-md transition"
+                >
+                  <div className="text-xs font-black text-sky-700 uppercase">🔁 Herhaalmodus</div>
+                  <div className="text-lg font-black text-slate-900 mt-1">
+                    {state.errorHistory.length > 0
+                      ? state.errorHistory.length + ' sommen om te herhalen'
+                      : 'Geen openstaande fouten'}
+                  </div>
+                  <div className="text-xs font-semibold text-sky-800 mt-1">Oefen lastige sommen opnieuw</div>
+                </button>
+              </section>
+
+              <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                  <h3 className="font-black text-slate-900 mb-3">🏅 Persoonlijke records</h3>
+                  <div className="space-y-2 text-sm font-semibold">
+                    <div className="flex justify-between"><span className="text-slate-600">Langste streak</span><span className="font-black">{state.longestStreak}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-600">Meeste sommen / dag</span><span className="font-black">{state.mostProblemsInDay}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-600">Meeste XP in sessie</span><span className="font-black">{state.sessionBestXp}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-600">Voltooide missies</span><span className="font-black">{state.missionsCompleted}</span></div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-2 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                  <h3 className="font-black text-slate-900 mb-3">🌟 Badges ({state.badges.length}/{BADGES.length})</h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {BADGES.map((b) => {
+                      const earned = state.badges.includes(b.id);
+                      return (
+                        <div
+                          key={b.id}
+                          className={
+                            'rounded-2xl p-3 border text-center ' +
+                            (earned ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-100 opacity-50 grayscale')
+                          }
+                        >
+                          <div className="text-2xl mb-1">{b.emoji}</div>
+                          <div className="text-xs font-black text-slate-900">{b.title}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+            </main>
+          )}
+
+          {/* PRACTICE */}
+          {screen === 'practice' && session && (
+            <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-6">
+              {session.finished ? (
+                <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center">
+                  <div className="text-6xl mb-4">🎉</div>
+                  <h2 className="text-3xl font-black text-slate-900">Missie voltooid!</h2>
+                  <p className="text-slate-600 font-medium mt-2">Wat heb je dat goed gedaan, {state.profile.name}!</p>
+                  <div className="grid grid-cols-2 gap-4 my-6">
+                    <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
+                      <div className="text-xs font-bold text-indigo-600 uppercase">Verdiende XP</div>
+                      <div className="text-3xl font-black text-indigo-900">+{session.earnedXp}</div>
+                    </div>
+                    <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4">
+                      <div className="text-xs font-bold text-amber-600 uppercase">Verdiende Munten</div>
+                      <div className="text-3xl font-black text-amber-900">+{session.earnedCoins}</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setScreen('dashboard')}
+                    className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 rounded-2xl shadow-md transition"
+                  >
+                    Terug naar startscherm
+                  </button>
+                </div>
+              ) : (
+                (() => {
+                  const problem = session.queue[session.index];
+                  const cat = CATEGORIES[problem.category];
+                  const progressPct = Math.round((session.index / session.queue.length) * 100);
+                  return (
+                    <>
+                      <div className="flex items-center justify-between mb-3">
+                        <button
+                          type="button"
+                          onClick={() => setScreen('dashboard')}
+                          className="text-sm font-bold text-slate-600 hover:text-slate-900"
+                        >
+                          ← Stoppen
+                        </button>
+                        <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-200 text-slate-700">
+                          Som {session.index + 1} van {session.queue.length}
+                        </span>
+                      </div>
+
+                      <div className="h-3 bg-slate-200 rounded-full overflow-hidden mb-6">
+                        <div className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300" style={{ width: progressPct + '%' }} />
+                      </div>
+
+                      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-lg">
+                        <div className="flex items-center justify-between gap-2 mb-4">
+                          <span className={'text-xs font-black px-3 py-1 rounded-full border ' + cat.badgeClass}>
+                            {cat.emoji} {cat.title} • Niveau {problem.difficulty}
+                          </span>
+                          {problem.type === 'fraction' && (
+                            <span className="text-xs font-semibold text-slate-500">Antwoord als breuk, bijv. 3/4</span>
+                          )}
+                        </div>
+
+                        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-snug mb-6">
+                          {problem.prompt}
+                        </h2>
+
+                        <form onSubmit={handleCheck} className="flex flex-col sm:flex-row gap-3">
+                          <input
+                            type="text"
+                            value={inputVal}
+                            onChange={(e) => setInputVal(e.target.value)}
+                            disabled={Boolean(feedback && feedback.done)}
+                            placeholder={problem.type === 'fraction' ? 'Bijv. 3/4' : 'Typ je antwoord...'}
+                            className="flex-1 text-xl font-bold px-5 py-4 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none disabled:bg-slate-50"
+                          />
+                          {!(feedback && feedback.done) ? (
+                            <button
+                              type="submit"
+                              className="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-lg px-8 py-4 rounded-2xl shadow-md transition"
+                            >
+                              Controleren
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={handleNext}
+                              className="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-lg px-8 py-4 rounded-2xl shadow-md transition"
+                            >
+                              {session.index + 1 >= session.queue.length ? 'Afronden!' : 'Volgende som →'}
+                            </button>
+                          )}
+                        </form>
+
+                        {feedback && (
+                          <div
+                            className={
+                              'mt-5 rounded-2xl p-4 border font-semibold text-sm sm:text-base ' +
+                              (feedback.tone === 'success'
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                                : feedback.tone === 'hint'
+                                ? 'bg-amber-50 border-amber-200 text-amber-900'
+                                : feedback.tone === 'explain'
+                                ? 'bg-blue-50 border-blue-200 text-blue-900'
+                                : 'bg-slate-50 border-slate-200 text-slate-800')
+                            }
+                          >
+                            {feedback.text}
+                          </div>
+                        )}
+
+                        {attempt === 'explained' && (
+                          <div className="mt-4 space-y-3">
+                            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                              <div className="text-xs font-black text-slate-500 uppercase mb-2">Stapsgewijze uitleg</div>
+                              <ol className="list-decimal list-inside space-y-1 text-sm font-semibold text-slate-700">
+                                {problem.steps.map((s, idx) => (
+                                  <li key={idx}>{s}</li>
+                                ))}
+                              </ol>
+                            </div>
+                            <VisualModel visual={problem.visual} />
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  );
+                })()
+              )}
+            </main>
+          )}
+
+          {/* SHOP */}
+          {screen === 'shop' && (
+            <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h1 className="text-2xl font-black text-slate-900">Beloningenwinkel 🛍️</h1>
+                  <p className="text-sm font-medium text-slate-600">
+                    Beschikbaar: <b>{availableCoins} munten</b> {state.reservedCoins > 0 && '(' + state.reservedCoins + ' gereserveerd)'}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShopTab('rewards')}
+                    className={
+                      'px-4 py-2 rounded-xl text-sm font-bold transition ' +
+                      (shopTab === 'rewards' ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-700')
+                    }
+                  >
+                    Beloningen
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShopTab('avatar')}
+                    className={
+                      'px-4 py-2 rounded-xl text-sm font-bold transition ' +
+                      (shopTab === 'avatar' ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-700')
+                    }
+                  >
+                    Avatar & Accessoires
+                  </button>
+                </div>
+              </div>
+
+              {shopTab === 'rewards' ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {state.rewards
+                      .filter((r) => r.active)
+                      .map((r) => {
+                        const canAfford = availableCoins >= r.price;
+                        return (
+                          <div key={r.id} className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+                            <div>
+                              <div className="text-4xl mb-2">{r.emoji}</div>
+                              <h3 className="font-black text-slate-900 text-lg">{r.title}</h3>
+                              <div className="text-sm font-bold text-amber-600 mt-1">🪙 {r.price} munten</div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => buyReward(r)}
+                              disabled={!canAfford}
+                              className={
+                                'mt-4 w-full py-3 rounded-2xl font-black text-sm transition ' +
+                                (canAfford ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-400 cursor-not-allowed')
+                              }
+                            >
+                              {canAfford ? 'Aanvragen' : 'Nog even sparen'}
+                            </button>
+                          </div>
+                        );
+                      })}
+                  </div>
+
+                  {state.rewardRequests.length > 0 && (
+                    <div className="bg-white rounded-3xl p-5 border border-slate-200">
+                      <h3 className="font-black text-slate-900 mb-3">Mijn aanvragen</h3>
+                      <div className="space-y-2">
+                        {state.rewardRequests.map((req) => (
+                          <div key={req.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-2xl text-sm">
+                            <span className="font-bold">
+                              {req.emoji} {req.title} ({req.price} munten)
+                            </span>
+                            <span className="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800">
+                              {req.status === 'pending'
+                                ? 'Wacht op goedkeuring'
+                                : req.status === 'approved'
+                                ? 'Goedgekeurd'
+                                : req.status === 'fulfilled'
+                                ? 'Uitgevoerd'
+                                : 'Afgewezen'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="space-y-6">
+                  <div className="bg-white rounded-3xl p-6 border border-slate-200">
+                    <h3 className="font-black text-slate-900 mb-3">Kies je avatar</h3>
+                    <div className="flex flex-wrap gap-3">
+                      {AVATARS.map((av) => (
+                        <button
+                          key={av.id}
+                          type="button"
+                          onClick={() => setState((p) => ({ ...p, profile: { ...p.profile, avatar: av.id } }))}
+                          className={
+                            'p-4 rounded-2xl border-2 text-4xl transition ' +
+                            (state.profile.avatar === av.id ? 'border-indigo-600 bg-indigo-50 scale-105' : 'border-slate-200')
+                          }
+                        >
+                          {av.emoji}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-3xl p-6 border border-slate-200">
+                    <h3 className="font-black text-slate-900 mb-3">Accessoires (vrijspelen met XP)</h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {ACCESSORIES.map((acc) => {
+                        const unlocked = state.xp >= acc.xpRequired;
+                        const equipped = state.profile.equippedAccessory === acc.id;
+                        return (
+                          <button
+                            key={acc.id}
+                            type="button"
+                            disabled={!unlocked}
+                            onClick={() => setState((p) => ({ ...p, profile: { ...p.profile, equippedAccessory: acc.id } }))}
+                            className={
+                              'p-4 rounded-2xl border-2 text-center transition ' +
+                              (equipped
+                                ? 'border-indigo-600 bg-indigo-50'
+                                : unlocked
+                                ? 'border-slate-200'
+                                : 'border-slate-100 bg-slate-50 opacity-50')
+                            }
+                          >
+                            <div className="text-3xl mb-1">{acc.emoji || '—'}</div>
+                            <div className="text-xs font-black text-slate-900">{acc.label}</div>
+                            <div className="text-[11px] font-semibold text-slate-500 mt-0.5">
+                              {unlocked ? (equipped ? 'Aan' : 'Vrijgespeeld') : acc.xpRequired + ' XP nodig'}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </main>
+          )}
+
+          {/* PARENT PIN */}
+          {screen === 'parent_pin' && (
+            <main className="flex-1 max-w-md w-full mx-auto px-4 py-12">
+              <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-lg text-center">
+                <div className="text-4xl mb-3">🔒</div>
+                <h2 className="text-2xl font-black text-slate-900">Ouder-dashboard</h2>
+                <p className="text-xs text-slate-500 mt-2 mb-6">
+                  Standaard pincode: <b>1234</b>. Een lokale pincode is bedoeld voor gebruiksgemak en biedt geen sterke beveiliging tegen technische toegang tot browseropslag.
+                </p>
+                <form onSubmit={unlockPin} className="space-y-3">
+                  <div className="relative">
+                    <input
+                      type={showPin ? 'text' : 'password'}
+                      value={pinInput}
+                      onChange={(e) => setPinInput(e.target.value)}
+                      placeholder="Pincode"
+                      className="w-full text-center text-2xl font-black tracking-widest px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPin(!showPin)}
+                      className="absolute right-3 top-3.5 text-xs font-bold text-slate-500"
+                    >
+                      {showPin ? 'Verberg' : 'Toon'}
+                    </button>
+                  </div>
+                  {pinError && <p className="text-sm font-bold text-rose-600">{pinError}</p>}
+                  <button
+                    type="submit"
+                    className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-2xl shadow"
+                  >
+                    Openen
+                  </button>
+                </form>
+              </div>
+            </main>
+          )}
+
+          {/* PARENT DASHBOARD */}
+          {screen === 'parent' && (
+            <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h1 className="text-2xl font-black text-slate-900">Ouder-dashboard</h1>
+                  <p className="text-sm text-slate-500">Voortgang en instellingen voor {state.profile.name}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setScreen('dashboard')}
+                  className="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-sm"
+                >
+                  Terug naar kind
+                </button>
+              </div>
+
+              <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
+                <h2 className="font-black text-lg">Analyse & Niveau per onderdeel</h2>
+                {Object.values(CATEGORIES).map((cat) => {
+                  const c = state.categories[cat.id];
+                  const pctInd = c.attempted > 0 ? Math.round((c.correctIndependent / c.attempted) * 100) : 0;
+                  const pctHint = c.attempted > 0 ? Math.round((c.correctWithHint / c.attempted) * 100) : 0;
+                  return (
+                    <div key={cat.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
+                        <span className="font-black text-slate-900">
+                          {cat.emoji} {cat.title}
+                        </span>
+                        <div className="flex items-center gap-3 text-xs font-bold">
+                          <span>{c.attempted} gemaakt</span>
+                          <span>Zelfstandig: {pctInd}%</span>
+                          <span>Met hint: {pctHint}%</span>
+                          <label>
+                            Niveau:
+                            <select
+                              value={c.level}
+                              onChange={(e) =>
+                                setState((prev) => ({
+                                  ...prev,
+                                  categories: {
+                                    ...prev.categories,
+                                    [cat.id]: { ...prev.categories[cat.id], level: Number(e.target.value) },
+                                  },
+                                }))
+                              }
+                              className="ml-1 px-2 py-1 rounded-lg border border-slate-300 bg-white"
+                            >
+                              {[1, 2, 3, 4, 5].map((l) => (
+                                <option key={l} value={l}>
+                                  {l}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="bg-white p-6 rounded-3xl border border-slate-200">
+                <h2 className="font-black text-lg mb-3">Beloningsaanvragen</h2>
+                {state.rewardRequests.length === 0 ? (
+                  <p className="text-sm text-slate-500">Geen beloningsaanvragen.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {state.rewardRequests.map((req) => (
+                      <div key={req.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                        <span className="font-bold text-sm">
+                          {req.emoji} {req.title} ({req.price} munten) — <b>{req.status}</b>
+                        </span>
+                        <div className="flex gap-2">
+                          {req.status === 'pending' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleParentRequestAction(req.id, 'approve')}
+                                className="px-3 py-1 bg-emerald-500 text-white rounded-xl text-xs font-bold"
+                              >
+                                Goedkeuren
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleParentRequestAction(req.id, 'reject')}
+                                className="px-3 py-1 bg-rose-500 text-white rounded-xl text-xs font-bold"
+                              >
+                                Afwijzen
+                              </button>
+                            </>
+                          )}
+                          {req.status === 'approved' && (
+                            <button
+                              type="button"
+                              onClick={() => handleParentRequestAction(req.id, 'fulfill')}
+                              className="px-3 py-1 bg-blue-500 text-white rounded-xl text-xs font-bold"
+                            >
+                              Uitgevoerd
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
+                <h2 className="font-black text-lg">Beloningen & Instellingen</h2>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="text"
+                    placeholder="Nieuwe beloning..."
+                    value={newRewardTitle}
+                    onChange={(e) => setNewRewardTitle(e.target.value)}
+                    className="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                  <input
+                    type="number"
+                    value={newRewardPrice}
+                    onChange={(e) => setNewRewardPrice(e.target.value)}
+                    className="w-28 px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={addNewReward}
+                    className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold"
+                  >
+                    + Toevoegen
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                  <label className="text-sm font-bold text-slate-700">
+                    Naam van het kind
+                    <input
+                      type="text"
+                      value={state.profile.name}
+                      onChange={(e) => setState((p) => ({ ...p, profile: { ...p.profile, name: e.target.value } }))}
+                      className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300"
+                    />
+                  </label>
+                  <label className="text-sm font-bold text-slate-700">
+                    Pincode ouderomgeving
+                    <input
+                      type="text"
+                      value={state.profile.pin}
+                      onChange={(e) => setState((p) => ({ ...p, profile: { ...p.profile, pin: e.target.value } }))}
+                      className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setState((p) => ({ ...p, profile: { ...p.profile, soundEnabled: !p.profile.soundEnabled } }))}
+                    className="px-4 py-2 rounded-xl text-sm font-bold border bg-slate-50 border-slate-200"
+                  >
+                    Geluid: {state.profile.soundEnabled ? 'Aan' : 'Uit'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setState((p) => ({ ...p, profile: { ...p.profile, animationsEnabled: !p.profile.animationsEnabled } }))}
+                    className="px-4 py-2 rounded-xl text-sm font-bold border bg-slate-50 border-slate-200"
+                  >
+                    Animaties: {state.profile.animationsEnabled ? 'Aan' : 'Uit'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setResetConfirmOpen(true)}
+                    className="px-4 py-2 rounded-xl text-sm font-bold bg-rose-50 border border-rose-200 text-rose-700"
+                  >
+                    Voortgang resetten
+                  </button>
+                </div>
+              </div>
+
+              {resetConfirmOpen && (
+                <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+                  <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl">
+                    <h3 className="text-lg font-black text-slate-900">Voortgang wissen?</h3>
+                    <p className="text-sm text-slate-600 mt-2">
+                      Weet je zeker dat je alle voortgang wilt resetten?
+                    </p>
+                    <div className="flex gap-3 mt-5">
+                      <button
+                        type="button"
+                        onClick={() => setResetConfirmOpen(false)}
+                        className="flex-1 py-2.5 rounded-xl bg-slate-100 font-bold text-slate-700"
+                      >
+                        Annuleren
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearSavedData();
+                          setState(createInitialState());
+                          setResetConfirmOpen(false);
+                          showToast('Voortgang gereset.');
+                        }}
+                        className="flex-1 py-2.5 rounded-xl bg-rose-600 font-bold text-white"
+                      >
+                        Resetten
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </main>
+          )}
+        </div>
+      );
+    }
+
+    const rootEl = document.getElementById('root');
+    ReactDOM.createRoot(rootEl).render(
+      <AppErrorBoundary>
+        <RekenAvontuurWebApp />
+      </AppErrorBoundary>
+    );
+  </script>
+  <script>
+    (function () {
+      try {
+        var sourceEl = document.getElementById('rekenavontuur-source');
+        var code = sourceEl ? sourceEl.textContent : '';
+        if (window.Babel && typeof window.Babel.transform === 'function') {
+          var compiled = window.Babel.transform(code, {
+            presets: ['react'],
+            filename: 'rekenavontuur.jsx'
+          });
+          var runner = new Function('React', 'ReactDOM', compiled.code);
+          runner(window.React, window.ReactDOM);
+        }
+      } catch (err) {
+        var root = document.getElementById('root');
+        if (root) {
+          root.innerHTML =
+            '<div style="max-width:460px;margin:48px auto;padding:24px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;font-family:Inter,sans-serif;text-align:center;">' +
+            '<h2 style="margin:0 0 8px;font-size:18px;font-weight:800;">Kon app niet starten</h2>' +
+            '<p style="margin:0;color:#475569;font-size:14px;">' + (err && err.message ? err.message : 'Onbekende fout') + '</p>' +
+            '</div>';
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
