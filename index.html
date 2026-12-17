@@ -721,7 +721,7 @@
       function createInitialState() {
         return {
           profile: {
-            name: "Daan",
+            name: "Mick",
             avatar: "fox",
             equippedAccessory: "none",
             pin: "1234",
@@ -1962,7 +1962,7 @@
           });
           render();
         } else if (target.id === "cfg-name") {
-          var n = target.value.trim() || "Daan";
+          var n = target.value.trim() || "Mick";
           commitState(function (st) { st.profile.name = n; });
           render();
         } else if (target.id === "cfg-pin") {
