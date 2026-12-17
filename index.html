@@ -4,1970 +4,2033 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RekenAvontuur – Gamified Reken-Webapp Groep 7</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    /* =====================================================================
+       BASIS & KLEURENPALET (100% ZELFSTANDIG, GEEN EXTERNE DEPENDENCIES)
+       ===================================================================== */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #e11d48;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* =====================================================================
+       HEADER & NAVIGATIE
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      padding: 4px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5, #9333ea);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 18px;
+      line-height: 1.1;
+      display: block;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: block;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .pill-streak {
+      background: #fff7ed;
+      border-color: #fed7aa;
+      color: #c2410c;
+    }
+
+    .pill-coins {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .pill-shop {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .pill-shop:hover {
+      background: #d1fae5;
+    }
+
+    .pill-parent {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+
+    .pill-parent:hover {
+      background: #e2e8f0;
+    }
+
+    /* =====================================================================
+       LAYOUT & KAARTEN
+       ===================================================================== */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    .container-narrow {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #c026d3 100%);
+      color: #fff;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-box {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+    }
+
+    .avatar-acc {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      font-size: 24px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 4px 0 0;
+      color: #e0e7ff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      width: 260px;
+      max-width: 100%;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e0e7ff;
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      height: 11px;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-track-light {
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill-amber {
+      height: 100%;
+      background: #fbbf24;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill-green {
+      height: 100%;
+      background: #10b981;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill-indigo {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #9333ea);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .btn-mission {
+      background: #fbbf24;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 17px;
+      padding: 15px 26px;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-mission:hover {
+      background: #fcd34d;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      padding: 12px 20px;
+      border-radius: 14px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      font-weight: 800;
+      padding: 12px 20px;
+      border-radius: 14px;
+    }
+
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-danger {
+      background: #ffe4e6;
+      color: #be123c;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #fecdd3;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 28px 0 12px;
+    }
+
+    .cat-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .cat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .cat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .cat-icon-multiply { background: linear-gradient(135deg, #3b82f6, #4f46e5); }
+    .cat-icon-fractions_add { background: linear-gradient(135deg, #10b981, #0d9488); }
+    .cat-icon-fractions_mul { background: linear-gradient(135deg, #a855f7, #db2777); }
+    .cat-icon-word_problems { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+
+    .cat-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .badge-item {
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .badge-item.earned {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .badge-item.locked {
+      opacity: 0.48;
+      filter: grayscale(1);
+    }
+
+    /* =====================================================================
+       OEFENSCHERM & FEEDBACK
+       ===================================================================== */
+    .practice-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .answer-input {
+      flex: 1;
+      min-width: 210px;
+      font-size: 19px;
+      font-weight: 800;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 2px solid #cbd5e1;
+      outline: none;
+    }
+
+    .answer-input:focus {
+      border-color: var(--primary);
+    }
+
+    .feedback-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .fb-success { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .fb-hint { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .fb-explain { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .fb-warn { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+
+    .steps-box {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .visual-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .area-grid {
+      display: grid;
+      max-width: 260px;
+      margin: 10px auto 0;
+      gap: 2px;
+      background: #fff;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #e9d5ff;
+    }
+
+    /* =====================================================================
+       TOAST & CONFETTI
+       ===================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    @keyframes confettiDrop {
+      0% { transform: translateY(-24px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    .field-input, .field-select {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      background: #fff;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-indigo-200 selection:text-indigo-900">
-  <div id="root"></div>
+<body>
+  <div id="app"></div>
 
-  <script id="rekenavontuur-source" type="text/plain">
-    const { useState, useEffect, useRef, useCallback, Component } = React;
+  <script>
+    (function () {
+      "use strict";
 
-    // =========================================================================
-    // ERROR BOUNDARY (VOORKOMT WIT SCHERM IN PREVIEW / BROWSER)
-    // =========================================================================
-    class AppErrorBoundary extends Component {
-      constructor(props) {
-        super(props);
-        this.state = { hasError: false, message: '' };
+      var appEl = document.getElementById("app");
+
+      function renderFatalError(err) {
+        if (!appEl) return;
+        appEl.innerHTML =
+          '<div style="max-width:480px;margin:48px auto;padding:24px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;text-align:center;">' +
+          '<div style="font-size:36px;margin-bottom:8px;">🛠️</div>' +
+          '<h2 style="margin:0 0 8px;font-size:20px;font-weight:900;">Er ging iets mis bij het laden</h2>' +
+          '<p style="margin:0 0 16px;color:#475569;font-size:14px;">' + (err && err.message ? escapeHtml(err.message) : "Onbekende fout") + "</p>" +
+          '<button id="reload-btn" class="btn-primary">Opnieuw laden</button>' +
+          "</div>";
+        var btn = document.getElementById("reload-btn");
+        if (btn) btn.addEventListener("click", function () { window.location.reload(); });
       }
-      static getDerivedStateFromError(error) {
-        return { hasError: true, message: error?.message || 'Onbekende fout' };
-      }
-      render() {
-        if (this.state.hasError) {
-          return (
-            <div className="min-h-screen flex items-center justify-center p-6 bg-slate-50">
-              <div className="max-w-md w-full bg-white rounded-3xl p-7 border border-slate-200 shadow-xl text-center">
-                <div className="text-4xl mb-3">🛠️</div>
-                <h1 className="text-xl font-black text-slate-900">Even opnieuw opstarten</h1>
-                <p className="text-sm text-slate-600 mt-2">
-                  Er trad een fout op tijdens het laden van de webapp: {this.state.message}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => window.location.reload()}
-                  className="mt-5 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-2xl transition"
-                >
-                  Webapp opnieuw laden
-                </button>
-              </div>
-            </div>
-          );
+
+      window.addEventListener("error", function (event) {
+        if (event && event.error) {
+          renderFatalError(event.error);
         }
-        return this.props.children;
-      }
-    }
-
-    // =========================================================================
-    // VEILIGE OPSLAG (LOCALSTORAGE MET IN-MEMORY FALLBACK)
-    // =========================================================================
-    const STORAGE_KEY = 'rekenavontuur_webapp_v1';
-    const memoryStorage = {};
-
-    function loadSavedData() {
-      try {
-        if (window.localStorage) {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (raw) return JSON.parse(raw);
-        }
-      } catch (err) {
-        // Geblokkeerde localStorage in sandboxed preview -> val terug op memoryStorage
-      }
-      try {
-        if (memoryStorage[STORAGE_KEY]) {
-          return JSON.parse(memoryStorage[STORAGE_KEY]);
-        }
-      } catch (err) {
-        // Negeer
-      }
-      return null;
-    }
-
-    function saveData(data) {
-      const serialized = JSON.stringify(data);
-      memoryStorage[STORAGE_KEY] = serialized;
-      try {
-        if (window.localStorage) {
-          window.localStorage.setItem(STORAGE_KEY, serialized);
-        }
-      } catch (err) {
-        // Fallback blijft actief in memoryStorage
-      }
-    }
-
-    function clearSavedData() {
-      delete memoryStorage[STORAGE_KEY];
-      try {
-        if (window.localStorage) {
-          window.localStorage.removeItem(STORAGE_KEY);
-        }
-      } catch (err) {
-        // Negeer
-      }
-    }
-
-    // =========================================================================
-    // CONSTANTEN & STANDAARDWAARDEN
-    // =========================================================================
-    const CATEGORIES = {
-      multiply: {
-        id: 'multiply',
-        title: 'Vermenigvuldigen',
-        subtitle: 'Tientallen & splitsen',
-        emoji: '✖️',
-        gradient: 'from-blue-500 to-indigo-600',
-        badgeClass: 'bg-blue-50 border-blue-200 text-blue-800',
-      },
-      fractions_add: {
-        id: 'fractions_add',
-        title: 'Breuken +/-',
-        subtitle: 'Optellen & aftrekken',
-        emoji: '🍕',
-        gradient: 'from-emerald-500 to-teal-600',
-        badgeClass: 'bg-emerald-50 border-emerald-200 text-emerald-800',
-      },
-      fractions_mul: {
-        id: 'fractions_mul',
-        title: 'Breuken ×',
-        subtitle: 'Teller × teller, noemer × noemer',
-        emoji: '🟩',
-        gradient: 'from-purple-500 to-fuchsia-600',
-        badgeClass: 'bg-purple-50 border-purple-200 text-purple-800',
-      },
-      word_problems: {
-        id: 'word_problems',
-        title: 'Verhaalsommen',
-        subtitle: 'Breuken in het echt',
-        emoji: '⚽',
-        gradient: 'from-amber-500 to-orange-500',
-        badgeClass: 'bg-amber-50 border-amber-200 text-amber-800',
-      },
-    };
-
-    const AVATARS = [
-      { id: 'fox', emoji: '🦊', label: 'Vos' },
-      { id: 'lion', emoji: '🦁', label: 'Leeuw' },
-      { id: 'panda', emoji: '🐼', label: 'Panda' },
-      { id: 'astronaut', emoji: '🧑‍🚀', label: 'Ruimtereiziger' },
-      { id: 'dragon', emoji: '🐲', label: 'Draak' },
-      { id: 'wolf', emoji: '🐺', label: 'Wolf' },
-    ];
-
-    const ACCESSORIES = [
-      { id: 'none', emoji: '', label: 'Geen', xpRequired: 0 },
-      { id: 'sunglasses', emoji: '😎', label: 'Coole bril', xpRequired: 100 },
-      { id: 'crown', emoji: '👑', label: 'Gouden kroon', xpRequired: 250 },
-      { id: 'lightning', emoji: '⚡', label: 'Bliksem', xpRequired: 450 },
-      { id: 'rocket', emoji: '🚀', label: 'Raket', xpRequired: 700 },
-      { id: 'diamond', emoji: '💎', label: 'Diamant', xpRequired: 1000 },
-      { id: 'trophy', emoji: '🏆', label: 'Kampioensbeker', xpRequired: 1500 },
-    ];
-
-    const BADGES = [
-      { id: 'first_mission', title: 'Eerste Missie', emoji: '🎯' },
-      { id: 'ten_correct', title: '10 Goed', emoji: '🌟' },
-      { id: 'streak_5', title: 'Streak van 5', emoji: '🔥' },
-      { id: 'streak_10', title: 'Streak van 10', emoji: '💥' },
-      { id: 'hundred_total', title: 'Echte Rekenaar', emoji: '💯' },
-      { id: 'fraction_boss', title: 'Breukenbaas', emoji: '🍕' },
-      { id: 'mul_champ', title: 'Splitskampioen', emoji: '⚡' },
-      { id: 'perseverer', title: 'Doorzetter', emoji: '💪' },
-    ];
-
-    const DEFAULT_REWARDS = [
-      { id: 'r1', title: '15 minuten extra schermtijd', price: 100, emoji: '📱', active: true },
-      { id: 'r2', title: 'Zelf het avondeten kiezen', price: 250, emoji: '🍝', active: true },
-      { id: 'r3', title: 'Een filmavond kiezen', price: 300, emoji: '🎬', active: true },
-      { id: 'r4', title: 'Vriendje uitnodigen om te gamen', price: 400, emoji: '🎮', active: true },
-      { id: 'r5', title: 'Een ijsje halen', price: 450, emoji: '🍦', active: true },
-      { id: 'r6', title: 'Pizza bestellen', price: 750, emoji: '🍕', active: true },
-      { id: 'r7', title: 'Robux-budget', price: 1000, emoji: '🟩', active: true },
-      { id: 'r8', title: 'Een uitje met papa', price: 1500, emoji: '🎡', active: true },
-      { id: 'r9', title: 'Een groter cadeau', price: 3000, emoji: '🎁', active: true },
-    ];
-
-    const POSITIVE_MESSAGES = [
-      'YES! Helemaal goed!',
-      'Lekker bezig, je streak groeit!',
-      'Superknap opgelost!',
-      'Bam! Weer een punt erbij!',
-      'Topper! Dat ging lekker!',
-    ];
-
-    const HINT_MESSAGES = [
-      'Bijna! Zullen we samen kijken?',
-      'Goed geprobeerd! Deze was best lastig.',
-      'Je komt steeds dichterbij. Probeer het nog eens!',
-      'Geen probleem! Gebruik de hint hieronder.',
-    ];
-
-    function getTodayKey() {
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    function getLevelInfo(xp) {
-      let level = 1;
-      let threshold = 100;
-      let remaining = Math.max(0, Number(xp) || 0);
-      while (remaining >= threshold) {
-        remaining -= threshold;
-        level += 1;
-        threshold = Math.round((threshold * 1.25) / 10) * 10;
-      }
-      return {
-        level,
-        currentXp: remaining,
-        nextThreshold: threshold,
-        percent: Math.min(100, Math.round((remaining / threshold) * 100)),
-      };
-    }
-
-    function createInitialState() {
-      return {
-        profile: {
-          name: 'Daan',
-          avatar: 'fox',
-          equippedAccessory: 'none',
-          pin: '1234',
-          soundEnabled: true,
-          animationsEnabled: true,
-        },
-        xp: 0,
-        coins: 0,
-        reservedCoins: 0,
-        streak: 0,
-        longestStreak: 0,
-        missionsCompleted: 0,
-        dailyDate: getTodayKey(),
-        dailyCount: 0,
-        dailyGoal: 10,
-        mostProblemsInDay: 0,
-        sessionBestXp: 0,
-        currentSessionXp: 0,
-        dailyChallengeDate: getTodayKey(),
-        dailyChallengeProgress: 0,
-        dailyChallengeTarget: 5,
-        dailyChallengeDone: false,
-        categories: {
-          multiply: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, totalTimeMs: 0, recent: [] },
-          fractions_add: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, totalTimeMs: 0, recent: [] },
-          fractions_mul: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, totalTimeMs: 0, recent: [] },
-          word_problems: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, totalTimeMs: 0, recent: [] },
-        },
-        errorHistory: [],
-        badges: [],
-        rewards: DEFAULT_REWARDS,
-        rewardRequests: [],
-      };
-    }
-
-    // =========================================================================
-    // GELUIDSEFFECTEN (WEB AUDIO API)
-    // =========================================================================
-    function playSound(type, enabled = true) {
-      if (!enabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        const tone = (freq, start, dur, vol = 0.07, wave = 'sine') => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = wave;
-          osc.frequency.setValueAtTime(freq, now + start);
-          gain.gain.setValueAtTime(vol, now + start);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + start);
-          osc.stop(now + start + dur);
-        };
-        if (type === 'correct') {
-          tone(523.25, 0, 0.12);
-          tone(659.25, 0.08, 0.18);
-        } else if (type === 'hint') {
-          tone(392, 0, 0.15, 0.05, 'triangle');
-        } else if (type === 'coin') {
-          tone(880, 0, 0.09);
-          tone(1174.66, 0.06, 0.16);
-        } else if (type === 'mission') {
-          tone(523.25, 0, 0.12);
-          tone(659.25, 0.1, 0.12);
-          tone(783.99, 0.2, 0.14);
-          tone(1046.5, 0.3, 0.3);
-        }
-      } catch (err) {
-        // Negeer audiofouten
-      }
-    }
-
-    // =========================================================================
-    // REKENENGINE
-    // =========================================================================
-    function gcd(a, b) {
-      let x = Math.abs(a);
-      let y = Math.abs(b);
-      while (y !== 0) {
-        const t = y;
-        y = x % y;
-        x = t;
-      }
-      return x || 1;
-    }
-
-    function lcm(a, b) {
-      return Math.abs(a * b) / gcd(a, b);
-    }
-
-    function simplify(n, d) {
-      const g = gcd(n, d);
-      return { n: n / g, d: d / g };
-    }
-
-    function randInt(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function pick(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    function parseUserAnswer(raw, type) {
-      const s = (raw || '').trim().replace(',', '.').replace(/\s+/g, '');
-      if (!s) return null;
-      if (type === 'fraction') {
-        if (s.includes('/')) {
-          const parts = s.split('/');
-          if (parts.length !== 2) return null;
-          const n = Number(parts[0]);
-          const d = Number(parts[1]);
-          if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0 || !Number.isInteger(n) || !Number.isInteger(d)) {
-            return null;
-          }
-          return { kind: 'fraction', n, d };
-        }
-        const val = Number(s);
-        if (!Number.isFinite(val)) return null;
-        if (Number.isInteger(val)) return { kind: 'fraction', n: val, d: 1 };
-        return { kind: 'decimal', value: val };
-      }
-      const num = Number(s);
-      if (!Number.isFinite(num)) return null;
-      return { kind: 'number', value: num };
-    }
-
-    function checkAnswer(problem, rawInput) {
-      const parsed = parseUserAnswer(rawInput, problem.type);
-      if (!parsed) return { valid: false, correct: false, needsSimplify: false };
-
-      if (problem.type === 'number') {
-        return {
-          valid: true,
-          correct: Math.abs(parsed.value - problem.expected) < 0.0001,
-          needsSimplify: false,
-        };
-      }
-
-      const exp = simplify(problem.expected.n, problem.expected.d);
-      if (parsed.kind === 'decimal') {
-        return {
-          valid: true,
-          correct: Math.abs(parsed.value - exp.n / exp.d) < 0.001,
-          needsSimplify: false,
-        };
-      }
-      const userSimp = simplify(parsed.n, parsed.d);
-      const isCorrect = userSimp.n === exp.n && userSimp.d === exp.d;
-      const isSimplified = parsed.n === exp.n && parsed.d === exp.d;
-      return { valid: true, correct: isCorrect, needsSimplify: isCorrect && !isSimplified };
-    }
-
-    function generateMultiply(diff = 1) {
-      let a;
-      let b;
-      if (diff === 1) {
-        a = randInt(12, 19);
-        b = randInt(11, 29);
-      } else if (diff === 2) {
-        a = randInt(12, 24);
-        b = randInt(21, 49);
-      } else if (diff === 3) {
-        a = randInt(15, 32);
-        b = randInt(31, 69);
-      } else if (diff === 4) {
-        a = randInt(18, 45);
-        b = randInt(41, 89);
-      } else {
-        a = randInt(24, 68);
-        b = randInt(34, 98);
-      }
-      const tens = Math.floor(b / 10) * 10;
-      const ones = b % 10;
-      const part1 = a * tens;
-      const part2 = a * ones;
-      const ans = a * b;
-      return {
-        id: 'mul_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        category: 'multiply',
-        difficulty: diff,
-        type: 'number',
-        prompt: 'Hoeveel is ' + a + ' × ' + b + '?',
-        expected: ans,
-        answerDisplay: String(ans),
-        hint: 'Splits ' + b + ' op in ' + tens + ' en ' + ones + '. Reken eerst ' + a + ' × ' + tens + ' uit!',
-        steps: [
-          'Splits ' + b + ' in tientallen en eenheden: ' + tens + ' + ' + ones + '.',
-          'Stap 1: ' + a + ' × ' + tens + ' = ' + part1,
-          'Stap 2: ' + a + ' × ' + ones + ' = ' + part2,
-          'Tel bij elkaar op: ' + part1 + ' + ' + part2 + ' = ' + ans,
-        ],
-        visual: { type: 'split', a, tens, ones, part1, part2, ans },
-      };
-    }
-
-    function generateFractionsAdd(diff = 1) {
-      const isAdd = Math.random() > 0.35;
-      let d1;
-      let d2;
-      let n1;
-      let n2;
-
-      if (diff <= 1) {
-        d1 = pick([4, 5, 6, 8, 10]);
-        d2 = d1;
-        if (isAdd) {
-          n1 = randInt(1, Math.floor(d1 / 2));
-          n2 = randInt(1, d1 - n1);
-        } else {
-          n1 = randInt(2, d1 - 1);
-          n2 = randInt(1, n1 - 1);
-        }
-      } else if (diff === 2) {
-        const pair = pick([[2, 4], [2, 6], [3, 6], [2, 8], [4, 8], [5, 10]]);
-        d1 = pair[0];
-        d2 = pair[1];
-        if (Math.random() > 0.5) {
-          const tmp = d1;
-          d1 = d2;
-          d2 = tmp;
-        }
-        n1 = randInt(1, Math.max(1, d1 - 1));
-        n2 = randInt(1, Math.max(1, d2 - 1));
-        if (!isAdd && n1 / d1 <= n2 / d2) {
-          return generateFractionsAdd(diff);
-        }
-        if (isAdd && n1 / d1 + n2 / d2 > 1.5) {
-          n1 = 1;
-          n2 = 1;
-        }
-      } else {
-        const pair = pick([[3, 4], [2, 5], [3, 5], [2, 3], [4, 6], [3, 8], [2, 6]]);
-        d1 = pair[0];
-        d2 = pair[1];
-        n1 = randInt(1, d1 - 1);
-        n2 = randInt(1, d2 - 1);
-        if (!isAdd && n1 / d1 <= n2 / d2) {
-          const tmpN = n1;
-          const tmpD = d1;
-          n1 = n2;
-          d1 = d2;
-          n2 = tmpN;
-          d2 = tmpD;
-          if (n1 / d1 === n2 / d2) return generateFractionsAdd(diff);
-        }
-      }
-
-      const commonD = lcm(d1, d2);
-      const cn1 = n1 * (commonD / d1);
-      const cn2 = n2 * (commonD / d2);
-      const rawN = isAdd ? cn1 + cn2 : cn1 - cn2;
-      const simp = simplify(rawN, commonD);
-      const op = isAdd ? '+' : '-';
-
-      const steps =
-        d1 === d2
-          ? [
-              'De noemers zijn al gelijk (' + d1 + ')!',
-              'Reken met de tellers: ' + n1 + ' ' + op + ' ' + n2 + ' = ' + rawN,
-              'Je krijgt ' + rawN + '/' + d1 + (simp.d !== d1 ? ', vereenvoudigd is dat ' + simp.n + '/' + simp.d + '.' : '.'),
-            ]
-          : [
-              'Maak de noemers gelijk. Een handige gemeenschappelijke noemer is ' + commonD + '.',
-              n1 + '/' + d1 + ' = ' + cn1 + '/' + commonD + ' en ' + n2 + '/' + d2 + ' = ' + cn2 + '/' + commonD,
-              'Reken uit: ' + cn1 + '/' + commonD + ' ' + op + ' ' + cn2 + '/' + commonD + ' = ' + rawN + '/' + commonD,
-              simp.d !== commonD
-                ? 'Vereenvoudig: ' + rawN + '/' + commonD + ' = ' + simp.n + '/' + simp.d
-                : 'Dat is al zo eenvoudig mogelijk: ' + simp.n + '/' + simp.d + '!',
-            ];
-
-      return {
-        id: 'fadd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        category: 'fractions_add',
-        difficulty: diff,
-        type: 'fraction',
-        prompt: 'Hoeveel is ' + n1 + '/' + d1 + ' ' + op + ' ' + n2 + '/' + d2 + '?',
-        expected: simp,
-        answerDisplay: simp.d === 1 ? String(simp.n) : simp.n + '/' + simp.d,
-        hint:
-          d1 === d2
-            ? 'De noemers zijn gelijk! Tel alleen de tellers ' + (op === '+' ? 'bij elkaar op' : 'van elkaar af') + '.'
-            : 'Maak eerst de noemers gelijk! Beide passen in noemer ' + commonD + '.',
-        steps,
-        visual: { type: 'fraction_bars', n1, d1, n2, d2, commonD, cn1, cn2, op, rawN, simp },
-      };
-    }
-
-    function generateFractionsMul(diff = 1) {
-      let n1;
-      let d1;
-      let n2;
-      let d2;
-      if (diff <= 2) {
-        d1 = pick([2, 3, 4, 5]);
-        d2 = pick([2, 3, 4]);
-        n1 = randInt(1, Math.min(2, d1 - 1));
-        n2 = randInt(1, Math.min(2, d2 - 1));
-      } else {
-        d1 = pick([3, 4, 5, 6]);
-        d2 = pick([3, 4, 5, 6]);
-        n1 = randInt(1, d1 - 1);
-        n2 = randInt(1, d2 - 1);
-      }
-      const rawN = n1 * n2;
-      const rawD = d1 * d2;
-      const simp = simplify(rawN, rawD);
-
-      return {
-        id: 'fmul_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        category: 'fractions_mul',
-        difficulty: diff,
-        type: 'fraction',
-        prompt: 'Hoeveel is ' + n1 + '/' + d1 + ' × ' + n2 + '/' + d2 + '?',
-        expected: simp,
-        answerDisplay: simp.d === 1 ? String(simp.n) : simp.n + '/' + simp.d,
-        hint: 'Bij breuken vermenigvuldigen doe je: teller × teller en noemer × noemer.',
-        steps: [
-          'Teller × teller: ' + n1 + ' × ' + n2 + ' = ' + rawN,
-          'Noemer × noemer: ' + d1 + ' × ' + d2 + ' = ' + rawD,
-          'Je krijgt ' + rawN + '/' + rawD + (simp.d !== rawD ? '. Vereenvoudigd is dat ' + simp.n + '/' + simp.d + '!' : '.'),
-        ],
-        visual: { type: 'area_model', n1, d1, n2, d2, rawN, rawD, simp },
-      };
-    }
-
-    function generateWordProblem() {
-      const templates = [
-        () => {
-          const total = pick([8, 10, 12, 16, 20]);
-          const lost = randInt(1, Math.floor(total / 2));
-          const left = total - lost;
-          const simp = simplify(left, total);
-          return {
-            type: 'fraction',
-            prompt: 'Jan heeft ' + total + ' appels. Hij laat er ' + lost + ' vallen. Welk deel van zijn appels heeft hij nog over?',
-            expected: simp,
-            answerDisplay: simp.n + '/' + simp.d,
-            hint: 'Er blijven ' + left + ' van de ' + total + ' appels over. Schrijf dat als een breuk!',
-            steps: [
-              'Totaal aantal appels: ' + total + '.',
-              'Er blijven over: ' + total + ' - ' + lost + ' = ' + left + ' appels.',
-              'Als breuk is dat ' + left + '/' + total + '.',
-              simp.d !== total ? 'Vereenvoudigd is dat ' + simp.n + '/' + simp.d + '.' : 'Dat is al vereenvoudigd!',
-            ],
-            visual: { type: 'fraction_circle', n: simp.n, d: simp.d, label: left + ' van de ' + total + ' appels' },
-          };
-        },
-        () => {
-          const slices = 8;
-          const a = randInt(1, 3);
-          const b = randInt(1, 3);
-          const left = slices - a - b;
-          const simp = simplify(left, slices);
-          return {
-            type: 'fraction',
-            prompt: 'Lisa heeft een pizza van ' + slices + ' stukken. Ze eet ' + a + '/' + slices + ' op. Haar broer eet ' + b + '/' + slices + ' op. Welk deel van de pizza is nog over?',
-            expected: simp,
-            answerDisplay: simp.n + '/' + simp.d,
-            hint: 'Tel eerst op hoeveel er is opgegeten: ' + a + '/' + slices + ' + ' + b + '/' + slices + '.',
-            steps: [
-              'Samen opgegeten: ' + a + '/' + slices + ' + ' + b + '/' + slices + ' = ' + (a + b) + '/' + slices + '.',
-              'Er is nog over: ' + slices + '/' + slices + ' - ' + (a + b) + '/' + slices + ' = ' + left + '/' + slices + '.',
-              simp.d !== slices ? 'Vereenvoudigd: ' + simp.n + '/' + simp.d + '.' : 'Helemaal goed!',
-            ],
-            visual: { type: 'fraction_circle', n: left, d: slices, label: left + '/' + slices + ' pizza over' },
-          };
-        },
-        () => {
-          const d = pick([3, 4, 5, 6]);
-          const n = randInt(1, d - 1);
-          const mult = pick([4, 5, 6, 8, 10]);
-          const total = d * mult;
-          const ans = n * mult;
-          return {
-            type: 'number',
-            prompt: 'Er zitten ' + total + ' snoepjes in een zak. ' + n + '/' + d + ' deel wordt opgegeten. Hoeveel snoepjes zijn dat?',
-            expected: ans,
-            answerDisplay: String(ans),
-            hint: 'Reken eerst uit hoeveel 1/' + d + ' deel is: ' + total + ' ÷ ' + d + '.',
-            steps: [
-              '1/' + d + ' deel van ' + total + ' = ' + total + ' ÷ ' + d + ' = ' + mult + ' snoepjes.',
-              n + '/' + d + ' deel = ' + n + ' × ' + mult + ' = ' + ans + ' snoepjes.',
-            ],
-            visual: { type: 'fraction_circle', n, d, label: n + '/' + d + ' van ' + total },
-          };
-        },
-        () => {
-          const mins = pick([60, 90, 120]);
-          const d = pick([3, 4, 5, 6]);
-          const n = randInt(1, d - 1);
-          const ans = (mins / d) * n;
-          return {
-            type: 'number',
-            prompt: 'Een voetbalwedstrijd duurt ' + mins + ' minuten. Je hebt al ' + n + '/' + d + ' van de tijd gespeeld. Hoeveel minuten zijn er voorbij?',
-            expected: ans,
-            answerDisplay: String(ans),
-            hint: 'Deel ' + mins + ' eerst door ' + d + ' om 1/' + d + ' deel te vinden.',
-            steps: [
-              '1/' + d + ' van ' + mins + ' minuten = ' + mins + ' ÷ ' + d + ' = ' + (mins / d) + ' minuten.',
-              n + '/' + d + ' van ' + mins + ' minuten = ' + n + ' × ' + (mins / d) + ' = ' + ans + ' minuten.',
-            ],
-            visual: { type: 'fraction_circle', n, d, label: n + '/' + d + ' van ' + mins + ' min' },
-          };
-        },
-      ];
-      const data = pick(templates)();
-      return {
-        id: 'word_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        category: 'word_problems',
-        difficulty: 1,
-        ...data,
-      };
-    }
-
-    function generateProblem(category, diff = 1) {
-      if (category === 'multiply') return generateMultiply(diff);
-      if (category === 'fractions_add') return generateFractionsAdd(diff);
-      if (category === 'fractions_mul') return generateFractionsMul(diff);
-      return generateWordProblem(diff);
-    }
-
-    // =========================================================================
-    // VISUELE ONDERSTEUNING (SVG & HTML)
-    // =========================================================================
-    function FractionCircleSVG({ n, d, size = 104, color = '#10b981', label }) {
-      const r = size / 2 - 8;
-      const cx = size / 2;
-      const cy = size / 2;
-      const slices = [];
-      for (let i = 0; i < d; i++) {
-        const startAngle = (i / d) * 2 * Math.PI - Math.PI / 2;
-        const endAngle = ((i + 1) / d) * 2 * Math.PI - Math.PI / 2;
-        const x1 = cx + r * Math.cos(startAngle);
-        const y1 = cy + r * Math.sin(startAngle);
-        const x2 = cx + r * Math.cos(endAngle);
-        const y2 = cy + r * Math.sin(endAngle);
-        const largeArc = 1 / d > 0.5 ? 1 : 0;
-        const path =
-          d === 1
-            ? 'M ' + cx + ' ' + (cy - r) + ' A ' + r + ' ' + r + ' 0 1 0 ' + cx + ' ' + (cy + r) + ' A ' + r + ' ' + r + ' 0 1 0 ' + cx + ' ' + (cy - r)
-            : 'M ' + cx + ' ' + cy + ' L ' + x1 + ' ' + y1 + ' A ' + r + ' ' + r + ' 0 ' + largeArc + ' 1 ' + x2 + ' ' + y2 + ' Z';
-        slices.push(
-          <path key={i} d={path} fill={i < n ? color : '#f1f5f9'} stroke="#ffffff" strokeWidth="2.5" />
-        );
-      }
-      return (
-        <div className="flex flex-col items-center">
-          <svg width={size} height={size} viewBox={'0 0 ' + size + ' ' + size} className="drop-shadow-sm">
-            {slices}
-          </svg>
-          {label && <span className="text-xs font-semibold text-slate-600 mt-1">{label}</span>}
-        </div>
-      );
-    }
-
-    function VisualModel({ visual }) {
-      if (!visual) return null;
-
-      if (visual.type === 'split') {
-        return (
-          <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 my-3">
-            <div className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-3">Visueel Splitsmodel</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
-              <div className="bg-white rounded-xl p-3 border border-blue-100 shadow-sm">
-                <div className="text-xs text-slate-500 font-semibold">Tientallen</div>
-                <div className="text-lg font-extrabold text-blue-700">
-                  {visual.a} × {visual.tens} = {visual.part1}
-                </div>
-              </div>
-              <div className="bg-white rounded-xl p-3 border border-indigo-100 shadow-sm">
-                <div className="text-xs text-slate-500 font-semibold">Eenheden</div>
-                <div className="text-lg font-extrabold text-indigo-700">
-                  {visual.a} × {visual.ones} = {visual.part2}
-                </div>
-              </div>
-            </div>
-            <div className="mt-3 text-center text-sm font-bold text-slate-700 bg-white/70 rounded-xl py-2">
-              Samen: {visual.part1} + {visual.part2} = <span className="text-blue-700 text-base">{visual.ans}</span>
-            </div>
-          </div>
-        );
-      }
-
-      if (visual.type === 'fraction_bars') {
-        return (
-          <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 my-3">
-            <div className="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-3">Breukencirkels</div>
-            <div className="flex flex-wrap items-center justify-center gap-6">
-              <FractionCircleSVG n={visual.n1} d={visual.d1} size={96} color="#10b981" label={visual.n1 + '/' + visual.d1} />
-              <span className="text-2xl font-black text-emerald-700">{visual.op}</span>
-              <FractionCircleSVG n={visual.n2} d={visual.d2} size={96} color="#0ea5e9" label={visual.n2 + '/' + visual.d2} />
-            </div>
-          </div>
-        );
-      }
-
-      if (visual.type === 'area_model') {
-        const cells = [];
-        for (let r = 0; r < visual.d1; r++) {
-          for (let c = 0; c < visual.d2; c++) {
-            const inA = r < visual.n1;
-            const inB = c < visual.n2;
-            let bg = 'bg-slate-100';
-            if (inA && inB) bg = 'bg-purple-600';
-            else if (inA) bg = 'bg-purple-200';
-            else if (inB) bg = 'bg-blue-200';
-            cells.push(
-              <div key={r + '-' + c} className={bg + ' border border-white rounded-sm'} style={{ height: 28 }} />
-            );
-          }
-        }
-        return (
-          <div className="bg-purple-50/80 border border-purple-200 rounded-2xl p-4 my-3">
-            <div className="text-xs font-bold text-purple-700 uppercase tracking-wide mb-2">
-              Rechthoekmodel ({visual.rawN} van de {visual.rawD} donkerpaarse vakjes)
-            </div>
-            <div
-              className="grid max-w-xs mx-auto gap-0.5 bg-white p-1.5 rounded-xl border border-purple-100 shadow-sm"
-              style={{ gridTemplateColumns: 'repeat(' + visual.d2 + ', minmax(0, 1fr))' }}
-            >
-              {cells}
-            </div>
-          </div>
-        );
-      }
-
-      if (visual.type === 'fraction_circle') {
-        return (
-          <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 my-3 flex justify-center">
-            <FractionCircleSVG n={visual.n} d={visual.d} size={108} color="#f59e0b" label={visual.label} />
-          </div>
-        );
-      }
-
-      return null;
-    }
-
-    // =========================================================================
-    // CONFETTI
-    // =========================================================================
-    function ConfettiOverlay({ active }) {
-      if (!active) return null;
-      const pieces = Array.from({ length: 28 }, (_, i) => ({
-        id: i,
-        left: ((i * 3.7) % 100) + '%',
-        color: ['#f59e0b', '#10b981', '#6366f1', '#ec4899', '#3b82f6'][i % 5],
-        delay: ((i % 7) * 0.08) + 's',
-        dur: (1.8 + (i % 5) * 0.25) + 's',
-      }));
-      return (
-        <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
-          <style>{`
-            @keyframes rekenVal {
-              0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-              100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
-            }
-          `}</style>
-          {pieces.map((p) => (
-            <div
-              key={p.id}
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: p.left,
-                width: 10,
-                height: 14,
-                borderRadius: 3,
-                backgroundColor: p.color,
-                animation: 'rekenVal ' + p.dur + ' ease-in ' + p.delay + ' forwards',
-              }}
-            />
-          ))}
-        </div>
-      );
-    }
-
-    // =========================================================================
-    // HOOFD-WEBAPP
-    // =========================================================================
-    function RekenAvontuurWebApp() {
-      const [state, setState] = useState(() => {
-        const saved = loadSavedData();
-        if (saved) {
-          const today = getTodayKey();
-          if (saved.dailyDate !== today) {
-            saved.dailyDate = today;
-            saved.dailyCount = 0;
-          }
-          if (saved.dailyChallengeDate !== today) {
-            saved.dailyChallengeDate = today;
-            saved.dailyChallengeProgress = 0;
-            saved.dailyChallengeDone = false;
-          }
-          return { ...createInitialState(), ...saved };
-        }
-        return createInitialState();
       });
 
-      const [screen, setScreen] = useState('dashboard');
-      const [confetti, setConfetti] = useState(false);
-      const [toast, setToast] = useState(null);
-
-      const [session, setSession] = useState(null);
-      const [inputVal, setInputVal] = useState('');
-      const [attempt, setAttempt] = useState(1);
-      const [feedback, setFeedback] = useState(null);
-      const problemStartRef = useRef(Date.now());
-
-      const [pinInput, setPinInput] = useState('');
-      const [pinError, setPinError] = useState('');
-      const [showPin, setShowPin] = useState(false);
-      const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
-
-      const [shopTab, setShopTab] = useState('rewards');
-      const [newRewardTitle, setNewRewardTitle] = useState('');
-      const [newRewardPrice, setNewRewardPrice] = useState(200);
-
-      useEffect(() => {
-        saveData(state);
-      }, [state]);
-
-      const showToast = useCallback((msg) => {
-        setToast(msg);
-        setTimeout(() => setToast(null), 3000);
-      }, []);
-
-      const triggerConfetti = useCallback(() => {
-        if (!state.profile.animationsEnabled) return;
-        setConfetti(true);
-        setTimeout(() => setConfetti(false), 2600);
-      }, [state.profile.animationsEnabled]);
-
-      const levelInfo = getLevelInfo(state.xp);
-      const availableCoins = Math.max(0, state.coins - state.reservedCoins);
-      const currentAvatar = AVATARS.find((a) => a.id === state.profile.avatar) || AVATARS[0];
-      const currentAccessory = ACCESSORIES.find((a) => a.id === state.profile.equippedAccessory) || ACCESSORIES[0];
-
-      function computeNewBadges(draft) {
-        const unlocked = new Set(draft.badges);
-        const totalAttempted = Object.values(draft.categories).reduce((s, c) => s + c.attempted, 0);
-        const totalCorrect = Object.values(draft.categories).reduce((s, c) => s + c.correctIndependent + c.correctWithHint, 0);
-        const fracCorrect =
-          draft.categories.fractions_add.correctIndependent +
-          draft.categories.fractions_add.correctWithHint +
-          draft.categories.fractions_mul.correctIndependent +
-          draft.categories.fractions_mul.correctWithHint;
-        const mulCorrect = draft.categories.multiply.correctIndependent + draft.categories.multiply.correctWithHint;
-        const hintsImproved = Object.values(draft.categories).reduce((s, c) => s + c.correctWithHint, 0);
-
-        if (draft.missionsCompleted >= 1) unlocked.add('first_mission');
-        if (totalCorrect >= 10) unlocked.add('ten_correct');
-        if (draft.longestStreak >= 5) unlocked.add('streak_5');
-        if (draft.longestStreak >= 10) unlocked.add('streak_10');
-        if (totalAttempted >= 100) unlocked.add('hundred_total');
-        if (fracCorrect >= 15) unlocked.add('fraction_boss');
-        if (mulCorrect >= 15) unlocked.add('mul_champ');
-        if (hintsImproved >= 5) unlocked.add('perseverer');
-
-        const arr = Array.from(unlocked);
-        const newly = arr.filter((id) => !draft.badges.includes(id));
-        draft.badges = arr;
-        return newly;
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      function startSession(mode, category = null) {
-        let queue = [];
-        if (mode === 'mission') {
-          const catIds = Object.keys(CATEGORIES);
-          for (let i = 0; i < 8; i++) {
-            const cid = catIds[i % catIds.length];
+      // =====================================================================
+      // OPSLAG (LOCALSTORAGE MET FALLBACK)
+      // =====================================================================
+      var STORAGE_KEY = "rekenavontuur_groeps7_standalone_v1";
+      var memStore = {};
+
+      function readStorage() {
+        try {
+          if (window.localStorage) {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) return JSON.parse(raw);
+          }
+        } catch (e) {
+          // Gebruik fallback
+        }
+        try {
+          if (memStore[STORAGE_KEY]) return JSON.parse(memStore[STORAGE_KEY]);
+        } catch (e) {
+          // Negeer
+        }
+        return null;
+      }
+
+      function writeStorage(data) {
+        var json = JSON.stringify(data);
+        memStore[STORAGE_KEY] = json;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, json);
+          }
+        } catch (e) {
+          // Fallback actief
+        }
+      }
+
+      function wipeStorage() {
+        delete memStore[STORAGE_KEY];
+        try {
+          if (window.localStorage) {
+            window.localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) {
+          // Negeer
+        }
+      }
+
+      // =====================================================================
+      // DATA & CONSTANTEN
+      // =====================================================================
+      var CATEGORIES = {
+        multiply: {
+          id: "multiply",
+          title: "Vermenigvuldigen",
+          subtitle: "Tientallen & splitsen",
+          emoji: "✖️"
+        },
+        fractions_add: {
+          id: "fractions_add",
+          title: "Breuken +/-",
+          subtitle: "Optellen & aftrekken",
+          emoji: "🍕"
+        },
+        fractions_mul: {
+          id: "fractions_mul",
+          title: "Breuken ×",
+          subtitle: "Teller × teller, noemer × noemer",
+          emoji: "🟩"
+        },
+        word_problems: {
+          id: "word_problems",
+          title: "Verhaalsommen",
+          subtitle: "Breuken in het echt",
+          emoji: "⚽"
+        }
+      };
+
+      var AVATARS = [
+        { id: "fox", emoji: "🦊", label: "Vos" },
+        { id: "lion", emoji: "🦁", label: "Leeuw" },
+        { id: "panda", emoji: "🐼", label: "Panda" },
+        { id: "astronaut", emoji: "🧑‍🚀", label: "Ruimtereiziger" },
+        { id: "dragon", emoji: "🐲", label: "Draak" },
+        { id: "wolf", emoji: "🐺", label: "Wolf" }
+      ];
+
+      var ACCESSORIES = [
+        { id: "none", emoji: "", label: "Geen", xpRequired: 0 },
+        { id: "sunglasses", emoji: "😎", label: "Coole bril", xpRequired: 100 },
+        { id: "crown", emoji: "👑", label: "Gouden kroon", xpRequired: 250 },
+        { id: "lightning", emoji: "⚡", label: "Bliksem", xpRequired: 450 },
+        { id: "rocket", emoji: "🚀", label: "Raket", xpRequired: 700 },
+        { id: "diamond", emoji: "💎", label: "Diamant", xpRequired: 1000 },
+        { id: "trophy", emoji: "🏆", label: "Beker", xpRequired: 1500 }
+      ];
+
+      var BADGES = [
+        { id: "first_mission", title: "Eerste Missie", emoji: "🎯" },
+        { id: "ten_correct", title: "10 Goed", emoji: "🌟" },
+        { id: "streak_5", title: "Streak van 5", emoji: "🔥" },
+        { id: "streak_10", title: "Streak van 10", emoji: "💥" },
+        { id: "hundred_total", title: "Echte Rekenaar", emoji: "💯" },
+        { id: "fraction_boss", title: "Breukenbaas", emoji: "🍕" },
+        { id: "mul_champ", title: "Splitskampioen", emoji: "⚡" },
+        { id: "perseverer", title: "Doorzetter", emoji: "💪" }
+      ];
+
+      var DEFAULT_REWARDS = [
+        { id: "r1", title: "15 minuten extra schermtijd", price: 100, emoji: "📱", active: true },
+        { id: "r2", title: "Zelf het avondeten kiezen", price: 250, emoji: "🍝", active: true },
+        { id: "r3", title: "Een filmavond kiezen", price: 300, emoji: "🎬", active: true },
+        { id: "r4", title: "Vriendje uitnodigen om te gamen", price: 400, emoji: "🎮", active: true },
+        { id: "r5", title: "Een ijsje halen", price: 450, emoji: "🍦", active: true },
+        { id: "r6", title: "Pizza bestellen", price: 750, emoji: "🍕", active: true },
+        { id: "r7", title: "Robux-budget", price: 1000, emoji: "🟩", active: true },
+        { id: "r8", title: "Een uitje met papa", price: 1500, emoji: "🎡", active: true },
+        { id: "r9", title: "Een groter cadeau", price: 3000, emoji: "🎁", active: true }
+      ];
+
+      var POSITIVE_MSGS = [
+        "YES! Helemaal goed!",
+        "Lekker bezig, je streak groeit!",
+        "Superknap opgelost!",
+        "Bam! Weer een punt erbij!",
+        "Topper! Dat ging lekker!"
+      ];
+
+      var HINT_MSGS = [
+        "Bijna! Zullen we samen kijken?",
+        "Goed geprobeerd! Deze was best lastig.",
+        "Je komt steeds dichterbij. Probeer het nog eens!",
+        "Geen probleem! Gebruik de hint hieronder."
+      ];
+
+      function todayKey() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function createInitialState() {
+        return {
+          profile: {
+            name: "Daan",
+            avatar: "fox",
+            equippedAccessory: "none",
+            pin: "1234",
+            soundEnabled: true,
+            animationsEnabled: true
+          },
+          xp: 0,
+          coins: 0,
+          reservedCoins: 0,
+          streak: 0,
+          longestStreak: 0,
+          missionsCompleted: 0,
+          dailyDate: todayKey(),
+          dailyCount: 0,
+          dailyGoal: 10,
+          mostProblemsInDay: 0,
+          sessionBestXp: 0,
+          currentSessionXp: 0,
+          dailyChallengeDate: todayKey(),
+          dailyChallengeProgress: 0,
+          dailyChallengeTarget: 5,
+          dailyChallengeDone: false,
+          categories: {
+            multiply: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, recent: [] },
+            fractions_add: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, recent: [] },
+            fractions_mul: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, recent: [] },
+            word_problems: { level: 1, attempted: 0, correctIndependent: 0, correctWithHint: 0, wrongAfterExplain: 0, hintsUsed: 0, recent: [] }
+          },
+          errorHistory: [],
+          badges: [],
+          rewards: JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
+          rewardRequests: []
+        };
+      }
+
+      function getLevelInfo(xp) {
+        var level = 1;
+        var threshold = 100;
+        var rem = Math.max(0, Number(xp) || 0);
+        while (rem >= threshold) {
+          rem -= threshold;
+          level += 1;
+          threshold = Math.round((threshold * 1.25) / 10) * 10;
+        }
+        return {
+          level: level,
+          currentXp: rem,
+          nextThreshold: threshold,
+          percent: Math.min(100, Math.round((rem / threshold) * 100))
+        };
+      }
+
+      function playSound(kind, enabled) {
+        if (!enabled) return;
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var ctx = new AudioCtx();
+          var now = ctx.currentTime;
+          var note = function (freq, start, dur) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + start);
+            gain.gain.setValueAtTime(0.06, now + start);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + start);
+            osc.stop(now + start + dur);
+          };
+          if (kind === "correct") {
+            note(523.25, 0, 0.12);
+            note(659.25, 0.08, 0.18);
+          } else if (kind === "hint") {
+            note(392, 0, 0.15);
+          } else if (kind === "mission") {
+            note(523.25, 0, 0.12);
+            note(659.25, 0.1, 0.12);
+            note(783.99, 0.2, 0.14);
+            note(1046.5, 0.3, 0.28);
+          }
+        } catch (e) {
+          // Negeer
+        }
+      }
+
+      // =====================================================================
+      // REKENENGINE
+      // =====================================================================
+      function gcd(a, b) {
+        var x = Math.abs(a);
+        var y = Math.abs(b);
+        while (y !== 0) {
+          var t = y;
+          y = x % y;
+          x = t;
+        }
+        return x || 1;
+      }
+
+      function lcm(a, b) {
+        return Math.abs(a * b) / gcd(a, b);
+      }
+
+      function simplify(n, d) {
+        var g = gcd(n, d);
+        return { n: n / g, d: d / g };
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function parseUserAnswer(raw, type) {
+        var s = String(raw || "").trim().replace(",", ".").replace(/\s+/g, "");
+        if (!s) return null;
+        if (type === "fraction") {
+          if (s.indexOf("/") !== -1) {
+            var parts = s.split("/");
+            if (parts.length !== 2) return null;
+            var n = Number(parts[0]);
+            var d = Number(parts[1]);
+            if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0 || !Number.isInteger(n) || !Number.isInteger(d)) {
+              return null;
+            }
+            return { kind: "fraction", n: n, d: d };
+          }
+          var val = Number(s);
+          if (!Number.isFinite(val)) return null;
+          if (Number.isInteger(val)) return { kind: "fraction", n: val, d: 1 };
+          return { kind: "decimal", value: val };
+        }
+        var num = Number(s);
+        if (!Number.isFinite(num)) return null;
+        return { kind: "number", value: num };
+      }
+
+      function checkAnswer(problem, rawInput) {
+        var parsed = parseUserAnswer(rawInput, problem.type);
+        if (!parsed) return { valid: false, correct: false, needsSimplify: false };
+
+        if (problem.type === "number") {
+          return {
+            valid: true,
+            correct: Math.abs(parsed.value - problem.expected) < 0.0001,
+            needsSimplify: false
+          };
+        }
+
+        var exp = simplify(problem.expected.n, problem.expected.d);
+        if (parsed.kind === "decimal") {
+          return {
+            valid: true,
+            correct: Math.abs(parsed.value - exp.n / exp.d) < 0.001,
+            needsSimplify: false
+          };
+        }
+        var userSimp = simplify(parsed.n, parsed.d);
+        var isCorrect = userSimp.n === exp.n && userSimp.d === exp.d;
+        var isSimplified = parsed.n === exp.n && parsed.d === exp.d;
+        return { valid: true, correct: isCorrect, needsSimplify: isCorrect && !isSimplified };
+      }
+
+      function generateMultiply(diff) {
+        var a = randInt(12, 18 + diff * 6);
+        var b = randInt(12, 24 + diff * 12);
+        var tens = Math.floor(b / 10) * 10;
+        var ones = b % 10;
+        var part1 = a * tens;
+        var part2 = a * ones;
+        var ans = a * b;
+        return {
+          id: "mul_" + Date.now() + "_" + randInt(100, 999),
+          category: "multiply",
+          difficulty: diff,
+          type: "number",
+          prompt: "Hoeveel is " + a + " × " + b + "?",
+          expected: ans,
+          answerDisplay: String(ans),
+          hint: "Splits " + b + " in " + tens + " en " + ones + ". Reken eerst " + a + " × " + tens + " uit!",
+          steps: [
+            "Splits " + b + " in " + tens + " + " + ones + ".",
+            "Stap 1: " + a + " × " + tens + " = " + part1,
+            "Stap 2: " + a + " × " + ones + " = " + part2,
+            "Tel op: " + part1 + " + " + part2 + " = " + ans
+          ],
+          visual: { type: "split", a: a, tens: tens, ones: ones, part1: part1, part2: part2, ans: ans }
+        };
+      }
+
+      function generateFractionsAdd(diff) {
+        var isAdd = Math.random() > 0.35;
+        var d1, d2, n1, n2;
+        if (diff <= 1) {
+          d1 = pick([4, 5, 6, 8, 10]);
+          d2 = d1;
+          if (isAdd) {
+            n1 = randInt(1, Math.floor(d1 / 2));
+            n2 = randInt(1, d1 - n1);
+          } else {
+            n1 = randInt(2, d1 - 1);
+            n2 = randInt(1, n1 - 1);
+          }
+        } else {
+          var pair = pick([[2, 4], [2, 6], [3, 6], [2, 8], [4, 8], [3, 4], [2, 5]]);
+          d1 = pair[0];
+          d2 = pair[1];
+          n1 = randInt(1, d1 - 1);
+          n2 = randInt(1, d2 - 1);
+          if (!isAdd && n1 / d1 < n2 / d2) {
+            var tn = n1; var td = d1;
+            n1 = n2; d1 = d2; n2 = tn; d2 = td;
+          }
+          if (!isAdd && n1 / d1 === n2 / d2) {
+            n1 = Math.min(d1 - 1, n1 + 1);
+          }
+        }
+        var commonD = lcm(d1, d2);
+        var cn1 = n1 * (commonD / d1);
+        var cn2 = n2 * (commonD / d2);
+        var rawN = isAdd ? cn1 + cn2 : cn1 - cn2;
+        var simp = simplify(rawN, commonD);
+        var op = isAdd ? "+" : "-";
+        return {
+          id: "fadd_" + Date.now() + "_" + randInt(100, 999),
+          category: "fractions_add",
+          difficulty: diff,
+          type: "fraction",
+          prompt: "Hoeveel is " + n1 + "/" + d1 + " " + op + " " + n2 + "/" + d2 + "?",
+          expected: simp,
+          answerDisplay: simp.d === 1 ? String(simp.n) : simp.n + "/" + simp.d,
+          hint: d1 === d2
+            ? "De noemers zijn gelijk! Reken alleen met de tellers."
+            : "Maak eerst de noemers gelijk met noemer " + commonD + ".",
+          steps: [
+            d1 === d2 ? "De noemers zijn al gelijk (" + d1 + ")." : "Gemeenschappelijke noemer: " + commonD + " (" + n1 + "/" + d1 + " = " + cn1 + "/" + commonD + ", " + n2 + "/" + d2 + " = " + cn2 + "/" + commonD + ").",
+            "Reken met tellers: " + cn1 + " " + op + " " + cn2 + " = " + rawN + " (noemer " + commonD + ").",
+            "Vereenvoudigd antwoord: " + (simp.d === 1 ? String(simp.n) : simp.n + "/" + simp.d)
+          ],
+          visual: { type: "fraction_pair", n1: n1, d1: d1, n2: n2, d2: d2, op: op }
+        };
+      }
+
+      function generateFractionsMul(diff) {
+        var d1 = pick(diff <= 2 ? [2, 3, 4] : [3, 4, 5, 6]);
+        var d2 = pick(diff <= 2 ? [2, 3, 4] : [3, 4, 5, 6]);
+        var n1 = randInt(1, d1 - 1);
+        var n2 = randInt(1, d2 - 1);
+        var rawN = n1 * n2;
+        var rawD = d1 * d2;
+        var simp = simplify(rawN, rawD);
+        return {
+          id: "fmul_" + Date.now() + "_" + randInt(100, 999),
+          category: "fractions_mul",
+          difficulty: diff,
+          type: "fraction",
+          prompt: "Hoeveel is " + n1 + "/" + d1 + " × " + n2 + "/" + d2 + "?",
+          expected: simp,
+          answerDisplay: simp.d === 1 ? String(simp.n) : simp.n + "/" + simp.d,
+          hint: "Doe teller × teller en noemer × noemer.",
+          steps: [
+            "Teller × teller: " + n1 + " × " + n2 + " = " + rawN,
+            "Noemer × noemer: " + d1 + " × " + d2 + " = " + rawD,
+            "Vereenvoudigd antwoord: " + (simp.d === 1 ? String(simp.n) : simp.n + "/" + simp.d)
+          ],
+          visual: { type: "area", n1: n1, d1: d1, n2: n2, d2: d2, rawN: rawN, rawD: rawD }
+        };
+      }
+
+      function generateWordProblem() {
+        var kind = randInt(1, 4);
+        if (kind === 1) {
+          var total = pick([8, 10, 12, 16, 20]);
+          var lost = randInt(1, Math.floor(total / 2));
+          var left = total - lost;
+          var simp = simplify(left, total);
+          return {
+            id: "word_" + Date.now() + "_" + randInt(100, 999),
+            category: "word_problems",
+            difficulty: 1,
+            type: "fraction",
+            prompt: "Jan heeft " + total + " appels. Hij laat er " + lost + " vallen. Welk deel van zijn appels heeft hij nog over?",
+            expected: simp,
+            answerDisplay: simp.n + "/" + simp.d,
+            hint: "Er blijven " + left + " van de " + total + " appels over. Schrijf dit als een breuk en vereenvoudig.",
+            steps: [
+              "Overgebleven appels: " + total + " - " + lost + " = " + left + " van de " + total + ".",
+              "Als breuk is dat " + left + "/" + total + ", vereenvoudigd: " + simp.n + "/" + simp.d + "."
+            ],
+            visual: { type: "circle", n: simp.n, d: simp.d, label: left + " van de " + total + " appels" }
+          };
+        }
+        if (kind === 2) {
+          var slices = 8;
+          var a = randInt(1, 3);
+          var b = randInt(1, 3);
+          var leftP = slices - a - b;
+          var simpP = simplify(leftP, slices);
+          return {
+            id: "word_" + Date.now() + "_" + randInt(100, 999),
+            category: "word_problems",
+            difficulty: 1,
+            type: "fraction",
+            prompt: "Lisa heeft een pizza van " + slices + " stukken. Ze eet " + a + "/" + slices + " op en haar broer eet " + b + "/" + slices + " op. Welk deel is nog over?",
+            expected: simpP,
+            answerDisplay: simpP.n + "/" + simpP.d,
+            hint: "Tel eerst op hoeveel er al is opgegeten.",
+            steps: [
+              "Opgegeten: " + a + "/" + slices + " + " + b + "/" + slices + " = " + (a + b) + "/" + slices + ".",
+              "Nog over: " + leftP + "/" + slices + " (vereenvoudigd: " + simpP.n + "/" + simpP.d + ")."
+            ],
+            visual: { type: "circle", n: leftP, d: slices, label: leftP + "/" + slices + " pizza over" }
+          };
+        }
+        if (kind === 3) {
+          var d = pick([3, 4, 5, 6]);
+          var n = randInt(1, d - 1);
+          var mult = pick([4, 5, 6, 8, 10]);
+          var bag = d * mult;
+          var eaten = n * mult;
+          return {
+            id: "word_" + Date.now() + "_" + randInt(100, 999),
+            category: "word_problems",
+            difficulty: 1,
+            type: "number",
+            prompt: "Er zitten " + bag + " snoepjes in een zak. " + n + "/" + d + " deel wordt opgegeten. Hoeveel snoepjes zijn dat?",
+            expected: eaten,
+            answerDisplay: String(eaten),
+            hint: "Bereken eerst 1/" + d + " deel van " + bag + " (" + bag + " ÷ " + d + ").",
+            steps: [
+              "1/" + d + " van " + bag + " = " + mult + " snoepjes.",
+              n + "/" + d + " van " + bag + " = " + n + " × " + mult + " = " + eaten + " snoepjes."
+            ],
+            visual: { type: "circle", n: n, d: d, label: n + "/" + d + " van " + bag }
+          };
+        }
+        var mins = pick([60, 90, 120]);
+        var wd = pick([3, 4, 5, 6]);
+        var wn = randInt(1, wd - 1);
+        var wans = (mins / wd) * wn;
+        return {
+          id: "word_" + Date.now() + "_" + randInt(100, 999),
+          category: "word_problems",
+          difficulty: 1,
+          type: "number",
+          prompt: "Een voetbalwedstrijd duurt " + mins + " minuten. Je hebt al " + wn + "/" + wd + " gespeeld. Hoeveel minuten zijn er voorbij?",
+          expected: wans,
+          answerDisplay: String(wans),
+          hint: "Deel " + mins + " door " + wd + " en vermenigvuldig met " + wn + ".",
+          steps: [
+            "1/" + wd + " van " + mins + " = " + (mins / wd) + " minuten.",
+            wn + "/" + wd + " van " + mins + " = " + wans + " minuten."
+          ],
+          visual: { type: "circle", n: wn, d: wd, label: wn + "/" + wd + " van " + mins + " min" }
+        };
+      }
+
+      function generateProblem(category, diff) {
+        if (category === "multiply") return generateMultiply(diff || 1);
+        if (category === "fractions_add") return generateFractionsAdd(diff || 1);
+        if (category === "fractions_mul") return generateFractionsMul(diff || 1);
+        return generateWordProblem(diff || 1);
+      }
+
+      // =====================================================================
+      // VISUELE SVG RENDERING
+      // =====================================================================
+      function circleSvgHtml(n, d, color, label) {
+        var size = 96;
+        var r = size / 2 - 6;
+        var cx = size / 2;
+        var cy = size / 2;
+        var paths = "";
+        for (var i = 0; i < d; i++) {
+          var a1 = (i / d) * 2 * Math.PI - Math.PI / 2;
+          var a2 = ((i + 1) / d) * 2 * Math.PI - Math.PI / 2;
+          var x1 = (cx + r * Math.cos(a1)).toFixed(2);
+          var y1 = (cy + r * Math.sin(a1)).toFixed(2);
+          var x2 = (cx + r * Math.cos(a2)).toFixed(2);
+          var y2 = (cy + r * Math.sin(a2)).toFixed(2);
+          var large = (1 / d) > 0.5 ? 1 : 0;
+          var pathD = d === 1
+            ? "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 1 0 " + cx + " " + (cy + r) + " A " + r + " " + r + " 0 1 0 " + cx + " " + (cy - r)
+            : "M " + cx + " " + cy + " L " + x1 + " " + y1 + " A " + r + " " + r + " 0 " + large + " 1 " + x2 + " " + y2 + " Z";
+          paths += '<path d="' + pathD + '" fill="' + (i < n ? color : "#e2e8f0") + '" stroke="#ffffff" stroke-width="2" />';
+        }
+        return (
+          '<div style="display:inline-flex;flex-direction:column;align-items:center;margin:4px 10px;">' +
+          '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">' + paths + "</svg>" +
+          (label ? '<span style="font-size:12px;font-weight:700;color:#475569;margin-top:4px;">' + escapeHtml(label) + "</span>" : "") +
+          "</div>"
+        );
+      }
+
+      function visualHtml(visual) {
+        if (!visual) return "";
+        if (visual.type === "split") {
+          return (
+            '<div class="visual-box">' +
+            '<div style="font-size:12px;font-weight:800;color:#1d4ed8;text-transform:uppercase;">Splitsmodel</div>' +
+            '<div style="margin-top:8px;font-weight:800;">' +
+            visual.a + " × " + visual.tens + " = " + visual.part1 + " &nbsp;|&nbsp; " +
+            visual.a + " × " + visual.ones + " = " + visual.part2 +
+            "</div>" +
+            '<div style="margin-top:6px;font-size:14px;color:#334155;">Totaal: ' + visual.part1 + " + " + visual.part2 + " = <b>" + visual.ans + "</b></div>" +
+            "</div>"
+          );
+        }
+        if (visual.type === "fraction_pair") {
+          return (
+            '<div class="visual-box">' +
+            '<div style="font-size:12px;font-weight:800;color:#047857;text-transform:uppercase;margin-bottom:6px;">Breukencirkels</div>' +
+            circleSvgHtml(visual.n1, visual.d1, "#10b981", visual.n1 + "/" + visual.d1) +
+            '<span style="font-size:22px;font-weight:900;vertical-align:middle;margin:0 6px;">' + visual.op + "</span>" +
+            circleSvgHtml(visual.n2, visual.d2, "#0ea5e9", visual.n2 + "/" + visual.d2) +
+            "</div>"
+          );
+        }
+        if (visual.type === "area") {
+          var cells = "";
+          for (var r = 0; r < visual.d1; r++) {
+            for (var c = 0; c < visual.d2; c++) {
+              var bg = (r < visual.n1 && c < visual.n2) ? "#7e22ce" : (r < visual.n1 ? "#e9d5ff" : (c < visual.n2 ? "#dbeafe" : "#f1f5f9"));
+              cells += '<div style="height:24px;border-radius:3px;background:' + bg + ';"></div>';
+            }
+          }
+          return (
+            '<div class="visual-box">' +
+            '<div style="font-size:12px;font-weight:800;color:#6b21a8;text-transform:uppercase;">Rechthoekmodel (' + visual.rawN + " van " + visual.rawD + " vakjes)</div>" +
+            '<div class="area-grid" style="grid-template-columns:repeat(' + visual.d2 + ', minmax(0, 1fr));">' + cells + "</div>" +
+            "</div>"
+          );
+        }
+        if (visual.type === "circle") {
+          return '<div class="visual-box">' + circleSvgHtml(visual.n, visual.d, "#f59e0b", visual.label) + "</div>";
+        }
+        return "";
+      }
+
+      // =====================================================================
+      // APPLICATIESTATE
+      // =====================================================================
+      var state = (function () {
+        var base = createInitialState();
+        var saved = readStorage();
+        if (saved && typeof saved === "object") {
+          var merged = Object.assign({}, base, saved);
+          merged.profile = Object.assign({}, base.profile, saved.profile || {});
+          merged.categories = Object.assign({}, base.categories, saved.categories || {});
+          var today = todayKey();
+          if (merged.dailyDate !== today) {
+            merged.dailyDate = today;
+            merged.dailyCount = 0;
+          }
+          if (merged.dailyChallengeDate !== today) {
+            merged.dailyChallengeDate = today;
+            merged.dailyChallengeProgress = 0;
+            merged.dailyChallengeDone = false;
+          }
+          return merged;
+        }
+        return base;
+      })();
+
+      var ui = {
+        screen: "dashboard", // dashboard | practice | shop | parent_pin | parent
+        shopTab: "rewards", // rewards | avatar
+        toast: "",
+        confetti: false,
+        session: null,
+        inputVal: "",
+        attempt: 1, // 1 | 2 | "explained"
+        feedback: null,
+        pinInput: "",
+        pinError: "",
+        showPin: false,
+        newRewardTitle: "",
+        newRewardPrice: 200,
+        confirmReset: false
+      };
+
+      function showToast(msg) {
+        ui.toast = msg;
+        render();
+        setTimeout(function () {
+          if (ui.toast === msg) {
+            ui.toast = "";
+            render();
+          }
+        }, 2800);
+      }
+
+      function triggerConfetti() {
+        if (!state.profile.animationsEnabled) return;
+        ui.confetti = true;
+        render();
+        setTimeout(function () {
+          ui.confetti = false;
+          render();
+        }, 2400);
+      }
+
+      function commitState(mutator) {
+        mutator(state);
+        writeStorage(state);
+      }
+
+      function checkBadges() {
+        var unlocked = {};
+        for (var i = 0; i < state.badges.length; i++) {
+          unlocked[state.badges[i]] = true;
+        }
+        var cats = state.categories;
+        var totalAttempted = cats.multiply.attempted + cats.fractions_add.attempted + cats.fractions_mul.attempted + cats.word_problems.attempted;
+        var totalCorrect =
+          cats.multiply.correctIndependent + cats.multiply.correctWithHint +
+          cats.fractions_add.correctIndependent + cats.fractions_add.correctWithHint +
+          cats.fractions_mul.correctIndependent + cats.fractions_mul.correctWithHint +
+          cats.word_problems.correctIndependent + cats.word_problems.correctWithHint;
+        var fracCorrect =
+          cats.fractions_add.correctIndependent + cats.fractions_add.correctWithHint +
+          cats.fractions_mul.correctIndependent + cats.fractions_mul.correctWithHint;
+        var mulCorrect = cats.multiply.correctIndependent + cats.multiply.correctWithHint;
+        var hintWins =
+          cats.multiply.correctWithHint + cats.fractions_add.correctWithHint +
+          cats.fractions_mul.correctWithHint + cats.word_problems.correctWithHint;
+
+        if (state.missionsCompleted >= 1) unlocked.first_mission = true;
+        if (totalCorrect >= 10) unlocked.ten_correct = true;
+        if (state.longestStreak >= 5) unlocked.streak_5 = true;
+        if (state.longestStreak >= 10) unlocked.streak_10 = true;
+        if (totalAttempted >= 100) unlocked.hundred_total = true;
+        if (fracCorrect >= 15) unlocked.fraction_boss = true;
+        if (mulCorrect >= 15) unlocked.mul_champ = true;
+        if (hintWins >= 5) unlocked.perseverer = true;
+
+        var nextBadges = Object.keys(unlocked);
+        var gainedNew = nextBadges.length > state.badges.length;
+        state.badges = nextBadges;
+        return gainedNew;
+      }
+
+      function startSession(mode, category) {
+        var queue = [];
+        var catKeys = Object.keys(CATEGORIES);
+        if (mode === "mission") {
+          for (var i = 0; i < 8; i++) {
+            var cid = catKeys[i % catKeys.length];
             queue.push(generateProblem(cid, state.categories[cid].level));
           }
-        } else if (mode === 'category' && category) {
-          for (let i = 0; i < 6; i++) {
+        } else if (mode === "category" && category) {
+          for (var j = 0; j < 6; j++) {
             queue.push(generateProblem(category, state.categories[category].level));
           }
-        } else if (mode === 'challenge') {
-          for (let i = 0; i < state.dailyChallengeTarget; i++) {
-            const cid = pick(['fractions_add', 'fractions_mul', 'word_problems']);
-            queue.push(generateProblem(cid, Math.min(5, state.categories[cid].level + 1)));
+        } else if (mode === "challenge") {
+          for (var k = 0; k < state.dailyChallengeTarget; k++) {
+            var pickCat = pick(["fractions_add", "fractions_mul", "word_problems"]);
+            queue.push(generateProblem(pickCat, Math.min(5, state.categories[pickCat].level + 1)));
           }
-        } else if (mode === 'review') {
+        } else if (mode === "review") {
           queue = state.errorHistory.slice(0, 6);
         }
 
         if (queue.length === 0) {
-          showToast('Geen sommen in de herhaalmodus. Lekker bezig!');
+          showToast("Geen sommen om te herhalen. Top gedaan!");
           return;
         }
 
-        setSession({
-          mode,
-          category,
-          queue,
+        ui.session = {
+          mode: mode,
+          category: category || null,
+          queue: queue,
           index: 0,
           earnedXp: 0,
           earnedCoins: 0,
-          finished: false,
-        });
-        setInputVal('');
-        setAttempt(1);
-        setFeedback(null);
-        problemStartRef.current = Date.now();
-        setScreen('practice');
+          finished: false
+        };
+        ui.inputVal = "";
+        ui.attempt = 1;
+        ui.feedback = null;
+        ui.screen = "practice";
+        render();
       }
 
-      function recordOutcome(problem, outcomeType, usedHint) {
-        const elapsed = Date.now() - problemStartRef.current;
-        const prevLevel = getLevelInfo(state.xp).level;
-        let gainedXp = 0;
-        let gainedCoins = 0;
-        let bonusMsg = '';
+      function applyAnswerOutcome(problem, outcomeType, usedHint) {
+        var prevLevel = getLevelInfo(state.xp).level;
+        var gainedXp = 0;
+        var gainedCoins = 0;
+        var bonusText = "";
+        var unlockedBadge = false;
 
-        setState((prev) => {
-          const next = JSON.parse(JSON.stringify(prev));
-          const cat = next.categories[problem.category];
-          cat.attempted += 1;
-          cat.totalTimeMs += elapsed;
-          if (usedHint) cat.hintsUsed += 1;
+        commitState(function (s) {
+          var c = s.categories[problem.category];
+          c.attempted += 1;
+          if (usedHint) c.hintsUsed += 1;
 
-          if (outcomeType === 'independent') {
-            cat.correctIndependent += 1;
-            cat.recent = cat.recent.slice(-4).concat(1);
-            next.streak += 1;
+          if (outcomeType === "independent") {
+            c.correctIndependent += 1;
+            c.recent = c.recent.slice(-3).concat(1);
+            s.streak += 1;
             gainedXp = 20 + problem.difficulty * 5;
             gainedCoins = 10 + problem.difficulty * 2;
-          } else if (outcomeType === 'hint') {
-            cat.correctWithHint += 1;
-            cat.recent = cat.recent.slice(-4).concat(0.7);
-            next.streak += 1;
+          } else if (outcomeType === "hint") {
+            c.correctWithHint += 1;
+            c.recent = c.recent.slice(-3).concat(0.7);
+            s.streak += 1;
             gainedXp = 12 + problem.difficulty * 3;
             gainedCoins = 6;
           } else {
-            cat.wrongAfterExplain += 1;
-            cat.recent = cat.recent.slice(-4).concat(0);
+            c.wrongAfterExplain += 1;
+            c.recent = c.recent.slice(-3).concat(0);
+            // Streak wordt bewust nooit verbroken door een fout antwoord
             gainedXp = 5;
             gainedCoins = 2;
-            if (!next.errorHistory.some((e) => e.prompt === problem.prompt)) {
-              next.errorHistory = [problem].concat(next.errorHistory).slice(0, 30);
+            var exists = s.errorHistory.some(function (item) { return item.prompt === problem.prompt; });
+            if (!exists) {
+              s.errorHistory = [problem].concat(s.errorHistory).slice(0, 25);
             }
           }
 
-          if (outcomeType !== 'wrong') {
-            next.errorHistory = next.errorHistory.filter((e) => e.prompt !== problem.prompt);
+          if (outcomeType !== "wrong") {
+            s.errorHistory = s.errorHistory.filter(function (item) { return item.prompt !== problem.prompt; });
           }
 
-          if (outcomeType !== 'wrong' && [5, 10, 20].includes(next.streak)) {
+          if (outcomeType !== "wrong" && (s.streak === 5 || s.streak === 10 || s.streak === 20)) {
             gainedXp += 30;
             gainedCoins += 15;
-            bonusMsg = ' 🔥 Streak-bonus (' + next.streak + ' op rij): +30 XP!';
+            bonusText = " 🔥 Streak-bonus (" + s.streak + " op rij): +30 XP!";
           }
 
-          next.longestStreak = Math.max(next.longestStreak, next.streak);
-          next.dailyCount += 1;
-          next.mostProblemsInDay = Math.max(next.mostProblemsInDay, next.dailyCount);
-          next.xp += gainedXp;
-          next.coins += gainedCoins;
-          next.currentSessionXp += gainedXp;
-          next.sessionBestXp = Math.max(next.sessionBestXp, next.currentSessionXp);
+          s.longestStreak = Math.max(s.longestStreak, s.streak);
+          s.dailyCount += 1;
+          s.mostProblemsInDay = Math.max(s.mostProblemsInDay, s.dailyCount);
+          s.xp += gainedXp;
+          s.coins += gainedCoins;
+          s.currentSessionXp += gainedXp;
+          s.sessionBestXp = Math.max(s.sessionBestXp, s.currentSessionXp);
 
-          if (session && session.mode === 'challenge' && outcomeType !== 'wrong') {
-            next.dailyChallengeProgress = Math.min(next.dailyChallengeTarget, next.dailyChallengeProgress + 1);
+          if (ui.session && ui.session.mode === "challenge" && outcomeType !== "wrong") {
+            s.dailyChallengeProgress = Math.min(s.dailyChallengeTarget, s.dailyChallengeProgress + 1);
           }
 
-          if (cat.recent.length >= 4) {
-            const avg = cat.recent.reduce((a, b) => a + b, 0) / cat.recent.length;
-            if (avg >= 0.9 && cat.level < 5) {
-              cat.level += 1;
-              cat.recent = [];
-            } else if (avg <= 0.4 && cat.level > 1) {
-              cat.level -= 1;
-              cat.recent = [];
+          if (c.recent.length >= 4) {
+            var sum = c.recent.reduce(function (acc, val) { return acc + val; }, 0);
+            var avg = sum / c.recent.length;
+            if (avg >= 0.9 && c.level < 5) {
+              c.level += 1;
+              c.recent = [];
+            } else if (avg <= 0.4 && c.level > 1) {
+              c.level -= 1;
+              c.recent = [];
             }
           }
 
-          const newBadges = computeNewBadges(next);
-          if (newBadges.length > 0) {
-            setTimeout(() => {
-              triggerConfetti();
-              playSound('mission', next.profile.soundEnabled);
-              showToast('Nieuwe badge ontgrendeld!');
-            }, 250);
-          }
-
-          const nextLevel = getLevelInfo(next.xp).level;
-          if (nextLevel > prevLevel) {
-            setTimeout(() => {
-              triggerConfetti();
-              playSound('mission', next.profile.soundEnabled);
-              showToast('LEVEL UP! Je bent nu level ' + nextLevel + '!');
-            }, 150);
-          }
-
-          return next;
+          unlockedBadge = checkBadges();
         });
 
-        setSession((s) =>
-          s
-            ? {
-                ...s,
-                earnedXp: s.earnedXp + gainedXp,
-                earnedCoins: s.earnedCoins + gainedCoins,
-              }
-            : s
-        );
-
-        return { gainedXp, gainedCoins, bonusMsg };
-      }
-
-      function handleCheck(e) {
-        if (e && e.preventDefault) e.preventDefault();
-        if (!session || session.finished || attempt === 'explained') return;
-        const problem = session.queue[session.index];
-        const res = checkAnswer(problem, inputVal);
-        if (!res.valid) {
-          setFeedback({
-            tone: 'warn',
-            text: 'Typ eerst een geldig getal of breuk (bijvoorbeeld 3/4 of 1494).',
-          });
-          return;
+        if (ui.session) {
+          ui.session.earnedXp += gainedXp;
+          ui.session.earnedCoins += gainedCoins;
         }
 
-        if (res.correct) {
-          const outcomeType = attempt === 1 ? 'independent' : 'hint';
-          const out = recordOutcome(problem, outcomeType, attempt > 1);
-          playSound('correct', state.profile.soundEnabled);
-          const simplifyNote = res.needsSimplify
-            ? ' Tip: vereenvoudigd schrijf je dit als ' + problem.answerDisplay + '.'
-            : '';
-          setFeedback({
-            tone: 'success',
-            text: pick(POSITIVE_MESSAGES) + ' +' + out.gainedXp + ' XP, +' + out.gainedCoins + ' munten.' + out.bonusMsg + simplifyNote,
-            done: true,
-          });
-        } else if (attempt === 1) {
-          playSound('hint', state.profile.soundEnabled);
-          setAttempt(2);
-          setFeedback({
-            tone: 'hint',
-            text: pick(HINT_MESSAGES) + ' Hint: ' + problem.hint,
-          });
-        } else {
-          playSound('hint', state.profile.soundEnabled);
-          const out = recordOutcome(problem, 'wrong', true);
-          setAttempt('explained');
-          setFeedback({
-            tone: 'explain',
-            text: 'Goed geprobeerd! Je krijgt +' + out.gainedXp + ' XP en +' + out.gainedCoins + ' munten voor je inzet. Bekijk de stappen hieronder:',
-            done: true,
-          });
-        }
-      }
-
-      function handleNext() {
-        if (!session) return;
-        if (session.index + 1 >= session.queue.length) {
-          const bonusXp = session.mode === 'mission' ? 60 : session.mode === 'challenge' ? 80 : 30;
-          const bonusCoins = session.mode === 'mission' ? 30 : session.mode === 'challenge' ? 40 : 15;
-          setState((prev) => {
-            const next = JSON.parse(JSON.stringify(prev));
-            next.xp += bonusXp;
-            next.coins += bonusCoins;
-            if (session.mode === 'mission') next.missionsCompleted += 1;
-            if (session.mode === 'challenge') next.dailyChallengeDone = true;
-            computeNewBadges(next);
-            return next;
-          });
-          setSession((s) =>
-            s
-              ? {
-                  ...s,
-                  earnedXp: s.earnedXp + bonusXp,
-                  earnedCoins: s.earnedCoins + bonusCoins,
-                  finished: true,
-                }
-              : s
-          );
+        var newLevel = getLevelInfo(state.xp).level;
+        if (newLevel > prevLevel || unlockedBadge) {
           triggerConfetti();
-          playSound('mission', state.profile.soundEnabled);
-        } else {
-          setSession((s) => (s ? { ...s, index: s.index + 1 } : s));
-          setInputVal('');
-          setAttempt(1);
-          setFeedback(null);
-          problemStartRef.current = Date.now();
-        }
-      }
-
-      function buyReward(reward) {
-        if (availableCoins < reward.price) {
-          showToast('Nog niet genoeg beschikbare munten.');
-          return;
-        }
-        playSound('coin', state.profile.soundEnabled);
-        const req = {
-          id: 'req_' + Date.now(),
-          rewardId: reward.id,
-          title: reward.title,
-          emoji: reward.emoji,
-          price: reward.price,
-          status: 'pending',
-          createdAt: new Date().toLocaleDateString('nl-NL'),
-        };
-        setState((prev) => ({
-          ...prev,
-          reservedCoins: prev.reservedCoins + reward.price,
-          rewardRequests: [req].concat(prev.rewardRequests),
-        }));
-        showToast('Aanvraag verstuurd! Wacht op ouder.');
-      }
-
-      function handleParentRequestAction(reqId, action) {
-        setState((prev) => {
-          const next = JSON.parse(JSON.stringify(prev));
-          const req = next.rewardRequests.find((r) => r.id === reqId);
-          if (!req) return prev;
-          if (action === 'approve' && req.status === 'pending') {
-            req.status = 'approved';
-            next.reservedCoins = Math.max(0, next.reservedCoins - req.price);
-            next.coins = Math.max(0, next.coins - req.price);
-          } else if (action === 'reject' && req.status === 'pending') {
-            req.status = 'rejected';
-            next.reservedCoins = Math.max(0, next.reservedCoins - req.price);
-          } else if (action === 'fulfill' && req.status === 'approved') {
-            req.status = 'fulfilled';
+          playSound("mission", state.profile.soundEnabled);
+          if (newLevel > prevLevel) {
+            showToast("LEVEL UP! Je bent nu level " + newLevel + "!");
+          } else {
+            showToast("Nieuwe badge ontgrendeld!");
           }
-          return next;
-        });
+        }
+
+        return { gainedXp: gainedXp, gainedCoins: gainedCoins, bonusText: bonusText };
       }
 
-      function unlockPin(e) {
-        if (e && e.preventDefault) e.preventDefault();
-        if (pinInput === state.profile.pin) {
-          setPinError('');
-          setPinInput('');
-          setScreen('parent');
+      // =====================================================================
+      // SCHERMEN BOUWEN
+      // =====================================================================
+      function renderHeader() {
+        var avail = Math.max(0, state.coins - state.reservedCoins);
+        return (
+          '<header class="topbar">' +
+          '<div class="topbar-inner">' +
+          '<button type="button" data-action="go-dashboard" class="brand">' +
+          '<span class="brand-logo">🚀</span>' +
+          '<span><span class="brand-title">RekenAvontuur</span><span class="brand-sub">Groep 7 Webapp</span></span>' +
+          "</button>" +
+          '<div class="hud-group">' +
+          '<span class="pill pill-streak">🔥 ' + state.streak + "</span>" +
+          '<span class="pill pill-coins">🪙 ' + avail + "</span>" +
+          '<button type="button" data-action="go-shop" class="pill pill-shop">🛍️ Winkel</button>' +
+          '<button type="button" data-action="go-parent-pin" class="pill pill-parent">🔒 Ouders</button>' +
+          "</div>" +
+          "</div>" +
+          "</header>"
+        );
+      }
+
+      function renderDashboard() {
+        var lvl = getLevelInfo(state.xp);
+        var avail = Math.max(0, state.coins - state.reservedCoins);
+        var avatarObj = AVATARS.find(function (a) { return a.id === state.profile.avatar; }) || AVATARS[0];
+        var accObj = ACCESSORIES.find(function (a) { return a.id === state.profile.equippedAccessory; }) || ACCESSORIES[0];
+        var dailyPct = Math.min(100, Math.round((state.dailyCount / Math.max(1, state.dailyGoal)) * 100));
+
+        var catCards = Object.keys(CATEGORIES).map(function (key) {
+          var cat = CATEGORIES[key];
+          var st = state.categories[key];
+          var pct = st.attempted > 0 ? Math.round(((st.correctIndependent + st.correctWithHint) / st.attempted) * 100) : 0;
+          return (
+            '<button type="button" data-action="start-cat" data-cat="' + cat.id + '" class="cat-card">' +
+            "<div>" +
+            '<div class="cat-icon cat-icon-' + cat.id + '">' + cat.emoji + "</div>" +
+            '<div style="font-size:18px;font-weight:900;">' + escapeHtml(cat.title) + "</div>" +
+            '<div style="font-size:13px;color:#64748b;font-weight:600;margin-top:2px;">' + escapeHtml(cat.subtitle) + "</div>" +
+            "</div>" +
+            '<div class="cat-footer">' +
+            '<span style="color:#475569;">Niveau ' + st.level + "/5</span>" +
+            '<span style="color:#059669;">' + (st.attempted > 0 ? pct + "% goed" : "Start!") + "</span>" +
+            "</div>" +
+            "</button>"
+          );
+        }).join("");
+
+        var badgeCards = BADGES.map(function (b) {
+          var earned = state.badges.indexOf(b.id) !== -1;
+          return (
+            '<div class="badge-item ' + (earned ? "earned" : "locked") + '">' +
+            '<div style="font-size:24px;">' + b.emoji + "</div>" +
+            '<div style="font-size:12px;font-weight:800;margin-top:4px;">' + escapeHtml(b.title) + "</div>" +
+            "</div>"
+          );
+        }).join("");
+
+        return (
+          '<main class="container">' +
+          '<section class="hero">' +
+          '<div class="hero-left">' +
+          '<div class="avatar-box">' +
+          avatarObj.emoji +
+          (accObj.emoji ? '<span class="avatar-acc">' + accObj.emoji + "</span>" : "") +
+          "</div>" +
+          "<div>" +
+          "<h1>Hoi " + escapeHtml(state.profile.name) + "! 👋</h1>" +
+          "<p>Level " + lvl.level + " • " + state.missionsCompleted + " missies voltooid</p>" +
+          '<div class="progress-wrap">' +
+          '<div class="progress-meta"><span>XP: ' + state.xp + "</span><span>" + lvl.currentXp + "/" + lvl.nextThreshold + " tot Lv " + (lvl.level + 1) + "</span></div>" +
+          '<div class="progress-track"><div class="progress-fill-amber" style="width:' + lvl.percent + '%;"></div></div>' +
+          "</div>" +
+          "</div>" +
+          "</div>" +
+          '<button type="button" data-action="start-mission" class="btn-mission">▶ Start mijn missie!</button>' +
+          "</section>" +
+
+          '<section class="grid-4">' +
+          '<div class="card"><div style="font-size:12px;font-weight:800;color:#64748b;">STREAK</div><div style="font-size:26px;font-weight:900;margin-top:4px;">🔥 ' + state.streak + '</div><div style="font-size:12px;color:#94a3b8;font-weight:600;">Reset nooit bij fout</div></div>' +
+          '<div class="card"><div style="font-size:12px;font-weight:800;color:#64748b;">MUNTEN</div><div style="font-size:26px;font-weight:900;margin-top:4px;">🪙 ' + avail + "</div>" + (state.reservedCoins > 0 ? '<div style="font-size:12px;color:#d97706;font-weight:700;">' + state.reservedCoins + " gereserveerd</div>" : "") + "</div>" +
+          '<div class="card"><div style="font-size:12px;font-weight:800;color:#64748b;">MISSIES</div><div style="font-size:26px;font-weight:900;margin-top:4px;">🏆 ' + state.missionsCompleted + "</div></div>" +
+          '<div class="card"><div style="font-size:12px;font-weight:800;color:#64748b;">DAGDOEL (' + state.dailyCount + "/" + state.dailyGoal + ')</div><div class="progress-track-light" style="margin-top:12px;"><div class="progress-fill-green" style="width:' + dailyPct + '%;"></div></div><div style="font-size:12px;color:#64748b;font-weight:700;margin-top:6px;">' + dailyPct + "% vandaag</div></div>" +
+          "</section>" +
+
+          '<h2 class="section-title">Kies zelf wat je wilt oefenen</h2>' +
+          '<section class="grid-4">' + catCards + "</section>" +
+
+          '<section class="grid-2" style="margin-top:20px;">' +
+          '<button type="button" data-action="start-challenge" class="card" style="text-align:left;background:#fffbeb;border-color:#fde68a;">' +
+          '<div style="font-size:12px;font-weight:900;color:#b45309;">⚡ UITDAGING VAN DE DAG</div>' +
+          '<div style="font-size:18px;font-weight:900;margin-top:4px;">' + (state.dailyChallengeDone ? "Vandaag gehaald!" : "Los " + state.dailyChallengeTarget + " breuksommen op") + "</div>" +
+          '<div style="font-size:13px;color:#92400e;font-weight:700;margin-top:4px;">Bonus: +80 XP & +40 munten</div>' +
+          "</button>" +
+          '<button type="button" data-action="start-review" class="card" style="text-align:left;background:#eff6ff;border-color:#bfdbfe;">' +
+          '<div style="font-size:12px;font-weight:900;color:#1d4ed8;">🔁 HERHAALMODUS</div>' +
+          '<div style="font-size:18px;font-weight:900;margin-top:4px;">' + (state.errorHistory.length > 0 ? state.errorHistory.length + " sommen om te herhalen" : "Geen openstaande fouten") + "</div>" +
+          '<div style="font-size:13px;color:#1e40af;font-weight:700;margin-top:4px;">Oefen lastige sommen opnieuw</div>' +
+          "</button>" +
+          "</section>" +
+
+          '<section class="grid-2" style="margin-top:20px;">' +
+          '<div class="card">' +
+          '<h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">🏅 Persoonlijke records</h3>' +
+          '<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:8px;"><span>Langste streak</span><span>' + state.longestStreak + "</span></div>" +
+          '<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:8px;"><span>Meeste sommen / dag</span><span>' + state.mostProblemsInDay + "</span></div>" +
+          '<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:8px;"><span>Meeste XP in sessie</span><span>' + state.sessionBestXp + "</span></div>" +
+          '<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;"><span>Voltooide missies</span><span>' + state.missionsCompleted + "</span></div>" +
+          "</div>" +
+          '<div class="card">' +
+          '<h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">🌟 Badges (' + state.badges.length + "/" + BADGES.length + ")</h3>" +
+          '<div class="grid-4" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));">' + badgeCards + "</div>" +
+          "</div>" +
+          "</section>" +
+          "</main>"
+        );
+      }
+
+      function renderPractice() {
+        var s = ui.session;
+        if (!s) return renderDashboard();
+
+        if (s.finished) {
+          return (
+            '<main class="container-narrow" style="text-align:center;">' +
+            '<div class="card" style="padding:36px;">' +
+            '<div style="font-size:56px;">🎉</div>' +
+            '<h2 style="margin:12px 0 6px;font-size:28px;font-weight:900;">Missie voltooid!</h2>' +
+            '<p style="margin:0 0 22px;color:#475569;font-weight:600;">Wat heb je dat goed gedaan, ' + escapeHtml(state.profile.name) + "!</p>" +
+            '<div class="grid-2" style="margin-bottom:24px;">' +
+            '<div style="background:#eef2ff;padding:16px;border-radius:16px;"><div style="font-size:12px;font-weight:800;color:#4338ca;">XP</div><div style="font-size:28px;font-weight:900;color:#1e1b4b;">+' + s.earnedXp + "</div></div>" +
+            '<div style="background:#fffbeb;padding:16px;border-radius:16px;"><div style="font-size:12px;font-weight:800;color:#b45309;">MUNTEN</div><div style="font-size:28px;font-weight:900;color:#451a03;">+' + s.earnedCoins + "</div></div>" +
+            "</div>" +
+            '<button type="button" data-action="go-dashboard" class="btn-primary" style="width:100%;padding:15px;font-size:16px;">Terug naar startscherm</button>' +
+            "</div>" +
+            "</main>"
+          );
+        }
+
+        var problem = s.queue[s.index];
+        var cat = CATEGORIES[problem.category];
+        var pct = Math.round((s.index / Math.max(1, s.queue.length)) * 100);
+        var isDone = Boolean(ui.feedback && ui.feedback.done);
+
+        var fbHtml = "";
+        if (ui.feedback) {
+          var cls = ui.feedback.tone === "success" ? "fb-success" : (ui.feedback.tone === "hint" ? "fb-hint" : (ui.feedback.tone === "explain" ? "fb-explain" : "fb-warn"));
+          fbHtml = '<div class="feedback-box ' + cls + '">' + escapeHtml(ui.feedback.text) + "</div>";
+        }
+
+        var stepsHtml = "";
+        if (ui.attempt === "explained") {
+          var lis = problem.steps.map(function (st) { return "<li>" + escapeHtml(st) + "</li>"; }).join("");
+          stepsHtml =
+            '<div class="steps-box">' +
+            '<div style="font-size:12px;font-weight:900;color:#64748b;text-transform:uppercase;margin-bottom:6px;">Stapsgewijze uitleg</div>' +
+            '<ol style="margin:0;padding-left:20px;font-size:14px;font-weight:700;color:#334155;">' + lis + "</ol>" +
+            "</div>" +
+            visualHtml(problem.visual);
+        }
+
+        return (
+          '<main class="container-narrow">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+          '<button type="button" data-action="go-dashboard" class="btn-secondary">← Stoppen</button>' +
+          '<span style="font-size:12px;font-weight:900;background:#e2e8f0;padding:5px 12px;border-radius:999px;">Som ' + (s.index + 1) + " van " + s.queue.length + "</span>" +
+          "</div>" +
+          '<div class="progress-track-light" style="margin-bottom:20px;"><div class="progress-fill-indigo" style="width:' + pct + '%;"></div></div>' +
+          '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">' +
+          '<span style="font-size:12px;font-weight:900;background:#f1f5f9;padding:5px 12px;border-radius:999px;">' + cat.emoji + " " + escapeHtml(cat.title) + " • Niveau " + problem.difficulty + "</span>" +
+          (problem.type === "fraction" ? '<span style="font-size:12px;font-weight:600;color:#64748b;">Typ als breuk, bijv. 3/4</span>' : "") +
+          "</div>" +
+          '<h2 style="margin:0;font-size:26px;font-weight:900;line-height:1.25;">' + escapeHtml(problem.prompt) + "</h2>" +
+          '<form id="answer-form" class="practice-row">' +
+          '<input id="answer-input" type="text" class="answer-input" value="' + escapeHtml(ui.inputVal) + '" ' + (isDone ? "disabled" : "") + ' placeholder="' + (problem.type === "fraction" ? "Bijv. 3/4" : "Typ je antwoord...") + '" />' +
+          (!isDone
+            ? '<button type="submit" class="btn-primary" style="padding:14px 24px;font-size:16px;">Controleren</button>'
+            : '<button type="button" data-action="next-problem" class="btn-success" style="padding:14px 24px;font-size:16px;">' + (s.index + 1 >= s.queue.length ? "Afronden!" : "Volgende som →") + "</button>") +
+          "</form>" +
+          fbHtml +
+          stepsHtml +
+          "</div>" +
+          "</main>"
+        );
+      }
+
+      function renderShop() {
+        var avail = Math.max(0, state.coins - state.reservedCoins);
+        var body = "";
+
+        if (ui.shopTab === "rewards") {
+          var items = state.rewards.filter(function (r) { return r.active; }).map(function (r) {
+            var ok = avail >= r.price;
+            return (
+              '<div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">' +
+              "<div>" +
+              '<div style="font-size:36px;">' + r.emoji + "</div>" +
+              '<div style="font-size:17px;font-weight:900;margin-top:8px;">' + escapeHtml(r.title) + "</div>" +
+              '<div style="font-size:14px;font-weight:800;color:#b45309;margin-top:4px;">🪙 ' + r.price + " munten</div>" +
+              "</div>" +
+              '<button type="button" data-action="buy-reward" data-reward-id="' + r.id + '" class="' + (ok ? "btn-success" : "btn-secondary") + '" style="margin-top:16px;width:100%;">' +
+              (ok ? "Aanvragen" : "Nog even sparen") +
+              "</button>" +
+              "</div>"
+            );
+          }).join("");
+
+          var reqsHtml = "";
+          if (state.rewardRequests.length > 0) {
+            reqsHtml =
+              '<div class="card" style="margin-top:20px;">' +
+              '<h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">Mijn aanvragen</h3>' +
+              state.rewardRequests.map(function (req) {
+                var statusLabel = req.status === "pending" ? "Wacht op goedkeuring" : (req.status === "approved" ? "Goedgekeurd" : (req.status === "fulfilled" ? "Uitgevoerd" : "Afgewezen"));
+                return (
+                  '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f8fafc;border-radius:12px;margin-bottom:8px;font-size:14px;font-weight:700;">' +
+                  "<span>" + req.emoji + " " + escapeHtml(req.title) + " (" + req.price + " munten)</span>" +
+                  '<span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;">' + statusLabel + "</span>" +
+                  "</div>"
+                );
+              }).join("") +
+              "</div>";
+          }
+          body = '<div class="grid-3">' + items + "</div>" + reqsHtml;
         } else {
-          setPinError('Verkeerde pincode. Probeer het opnieuw.');
+          var avBtns = AVATARS.map(function (a) {
+            var active = state.profile.avatar === a.id;
+            return '<button type="button" data-action="pick-avatar" data-avatar="' + a.id + '" style="font-size:36px;padding:12px 16px;border-radius:16px;border:2px solid ' + (active ? "#4f46e5" : "#e2e8f0") + ";background:" + (active ? "#eef2ff" : "#fff") + ';">' + a.emoji + "</button>";
+          }).join("");
+
+          var accBtns = ACCESSORIES.map(function (ac) {
+            var unlocked = state.xp >= ac.xpRequired;
+            var equipped = state.profile.equippedAccessory === ac.id;
+            return (
+              '<button type="button" ' + (!unlocked ? "disabled" : "") + ' data-action="pick-acc" data-acc="' + ac.id + '" style="padding:14px;border-radius:16px;border:2px solid ' + (equipped ? "#4f46e5" : "#e2e8f0") + ";background:" + (equipped ? "#eef2ff" : "#fff") + ';text-align:center;">' +
+              '<div style="font-size:28px;">' + (ac.emoji || "—") + "</div>" +
+              '<div style="font-size:12px;font-weight:800;margin-top:4px;">' + escapeHtml(ac.label) + "</div>" +
+              '<div style="font-size:11px;color:#64748b;font-weight:700;">' + (unlocked ? (equipped ? "Aan" : "Vrijgespeeld") : ac.xpRequired + " XP") + "</div>" +
+              "</button>"
+            );
+          }).join("");
+
+          body =
+            '<div class="card" style="margin-bottom:16px;"><h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">Kies je avatar</h3><div style="display:flex;flex-wrap:wrap;gap:10px;">' + avBtns + "</div></div>" +
+            '<div class="card"><h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">Accessoires (met XP)</h3><div class="grid-4" style="margin-top:0;">' + accBtns + "</div></div>";
+        }
+
+        return (
+          '<main class="container">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">' +
+          "<div>" +
+          '<h1 style="margin:0;font-size:24px;font-weight:900;">Beloningenwinkel 🛍️</h1>' +
+          '<div style="font-size:14px;color:#475569;font-weight:700;">Beschikbaar: ' + avail + " munten</div>" +
+          "</div>" +
+          '<div style="display:flex;gap:8px;">' +
+          '<button type="button" data-action="shop-tab" data-tab="rewards" class="' + (ui.shopTab === "rewards" ? "btn-primary" : "btn-secondary") + '">Beloningen</button>' +
+          '<button type="button" data-action="shop-tab" data-tab="avatar" class="' + (ui.shopTab === "avatar" ? "btn-primary" : "btn-secondary") + '">Avatar</button>' +
+          "</div>" +
+          "</div>" +
+          body +
+          "</main>"
+        );
+      }
+
+      function renderParentPin() {
+        return (
+          '<main class="container-narrow" style="max-width:440px;">' +
+          '<div class="card" style="text-align:center;padding:32px;">' +
+          '<div style="font-size:40px;">🔒</div>' +
+          '<h2 style="margin:10px 0 6px;font-size:22px;font-weight:900;">Ouder-dashboard</h2>' +
+          '<p style="margin:0 0 18px;font-size:12px;color:#64748b;">Standaard pincode: <b>1234</b>. Let op: een lokale pincode is bedoeld voor gebruiksgemak en biedt geen sterke beveiliging tegen technische toegang tot browseropslag.</p>' +
+          '<form id="pin-form" style="display:flex;flex-direction:column;gap:12px;">' +
+          '<input id="pin-input" type="' + (ui.showPin ? "text" : "password") + '" class="field-input" style="text-align:center;font-size:22px;font-weight:900;letter-spacing:6px;" value="' + escapeHtml(ui.pinInput) + '" placeholder="Pincode" />' +
+          (ui.pinError ? '<div style="color:#be123c;font-size:13px;font-weight:800;">' + escapeHtml(ui.pinError) + "</div>" : "") +
+          '<button type="submit" class="btn-primary" style="padding:13px;">Openen</button>' +
+          '<button type="button" data-action="go-dashboard" class="btn-secondary">Annuleren</button>' +
+          "</form>" +
+          "</div>" +
+          "</main>"
+        );
+      }
+
+      function renderParent() {
+        var catRows = Object.keys(CATEGORIES).map(function (key) {
+          var cat = CATEGORIES[key];
+          var c = state.categories[key];
+          var pctInd = c.attempted > 0 ? Math.round((c.correctIndependent / c.attempted) * 100) : 0;
+          var pctHint = c.attempted > 0 ? Math.round((c.correctWithHint / c.attempted) * 100) : 0;
+          var opts = [1, 2, 3, 4, 5].map(function (lv) {
+            return '<option value="' + lv + '"' + (c.level === lv ? " selected" : "") + ">" + lv + "</option>";
+          }).join("");
+          return (
+            '<div style="padding:14px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:10px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
+            '<span style="font-weight:900;">' + cat.emoji + " " + escapeHtml(cat.title) + "</span>" +
+            '<div style="display:flex;align-items:center;gap:12px;font-size:12px;font-weight:800;">' +
+            "<span>" + c.attempted + " sommen</span>" +
+            "<span>Zelfstandig: " + pctInd + "%</span>" +
+            "<span>Met hint: " + pctHint + "%</span>" +
+            '<label>Niveau: <select data-action="set-cat-level" data-cat="' + key + '" class="field-select" style="padding:5px 8px;">' + opts + "</select></label>" +
+            "</div>" +
+            "</div>" +
+            "</div>"
+          );
+        }).join("");
+
+        var reqRows = state.rewardRequests.length === 0
+          ? '<p style="font-size:14px;color:#64748b;margin:0;">Geen beloningsaanvragen.</p>'
+          : state.rewardRequests.map(function (req) {
+              var btns = "";
+              if (req.status === "pending") {
+                btns =
+                  '<button type="button" data-action="req-approve" data-req="' + req.id + '" class="btn-success" style="padding:7px 12px;font-size:12px;">Goedkeuren</button> ' +
+                  '<button type="button" data-action="req-reject" data-req="' + req.id + '" class="btn-danger" style="padding:7px 12px;font-size:12px;">Afwijzen</button>';
+              } else if (req.status === "approved") {
+                btns = '<button type="button" data-action="req-fulfill" data-req="' + req.id + '" class="btn-primary" style="padding:7px 12px;font-size:12px;">Uitgevoerd</button>';
+              }
+              return (
+                '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#f8fafc;border-radius:12px;margin-bottom:8px;font-size:14px;font-weight:700;">' +
+                "<span>" + req.emoji + " " + escapeHtml(req.title) + " (" + req.price + " munten) — <b>" + escapeHtml(req.status) + "</b></span>" +
+                "<div>" + btns + "</div>" +
+                "</div>"
+              );
+            }).join("");
+
+        var confirmModal = "";
+        if (ui.confirmReset) {
+          confirmModal =
+            '<div style="position:fixed;inset:0;z-index:70;background:rgba(15,23,42,0.5);display:grid;place-items:center;padding:16px;">' +
+            '<div class="card" style="max-width:380px;width:100%;">' +
+            '<h3 style="margin:0 0 8px;font-size:18px;font-weight:900;">Voortgang wissen?</h3>' +
+            '<p style="margin:0 0 18px;font-size:14px;color:#475569;">Weet je zeker dat je alle voortgang wilt resetten?</p>' +
+            '<div style="display:flex;gap:10px;">' +
+            '<button type="button" data-action="cancel-reset" class="btn-secondary" style="flex:1;">Annuleren</button>' +
+            '<button type="button" data-action="do-reset" class="btn-danger" style="flex:1;">Resetten</button>' +
+            "</div>" +
+            "</div>" +
+            "</div>";
+        }
+
+        return (
+          '<main class="container">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">' +
+          '<div><h1 style="margin:0;font-size:24px;font-weight:900;">Ouder-dashboard</h1><div style="font-size:14px;color:#64748b;">Beheer en analyse voor ' + escapeHtml(state.profile.name) + "</div></div>" +
+          '<button type="button" data-action="go-dashboard" class="btn-secondary">Terug naar kind</button>' +
+          "</div>" +
+
+          '<div class="card" style="margin-bottom:20px;"><h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">Analyse & Niveau per onderdeel</h2>' + catRows + "</div>" +
+
+          '<div class="card" style="margin-bottom:20px;"><h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">Beloningsaanvragen</h2>' + reqRows + "</div>" +
+
+          '<div class="card">' +
+          '<h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">Beloning toevoegen & Instellingen</h2>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">' +
+          '<input id="new-reward-title" type="text" class="field-input" style="flex:1;min-width:180px;" value="' + escapeHtml(ui.newRewardTitle) + '" placeholder="Nieuwe beloning..." />' +
+          '<input id="new-reward-price" type="number" class="field-input" style="width:110px;" value="' + Number(ui.newRewardPrice) + '" />' +
+          '<button type="button" data-action="add-reward" class="btn-primary">+ Toevoegen</button>' +
+          "</div>" +
+          '<div class="grid-2" style="margin-bottom:16px;">' +
+          '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800;">Naam van het kind<input id="cfg-name" type="text" class="field-input" value="' + escapeHtml(state.profile.name) + '" /></label>' +
+          '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800;">Pincode ouderomgeving<input id="cfg-pin" type="text" class="field-input" value="' + escapeHtml(state.profile.pin) + '" /></label>' +
+          "</div>" +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
+          '<button type="button" data-action="toggle-sound" class="btn-secondary">Geluid: ' + (state.profile.soundEnabled ? "Aan" : "Uit") + "</button>" +
+          '<button type="button" data-action="toggle-anim" class="btn-secondary">Animaties: ' + (state.profile.animationsEnabled ? "Aan" : "Uit") + "</button>" +
+          '<button type="button" data-action="ask-reset" class="btn-danger">Voortgang resetten</button>' +
+          "</div>" +
+          "</div>" +
+          confirmModal +
+          "</main>"
+        );
+      }
+
+      function renderConfetti() {
+        if (!ui.confetti) return "";
+        var colors = ["#f59e0b", "#10b981", "#4f46e5", "#ec4899", "#0ea5e9"];
+        var pieces = "";
+        for (var i = 0; i < 24; i++) {
+          pieces +=
+            '<div style="position:absolute;top:0;left:' + ((i * 4.1) % 100) + "%;width:10px;height:14px;border-radius:3px;background:" +
+            colors[i % colors.length] + ";animation:confettiDrop " + (1.7 + (i % 5) * 0.25) + "s ease-in " + ((i % 6) * 0.08) + 's forwards;"></div>';
+        }
+        return '<div class="confetti-layer">' + pieces + "</div>";
+      }
+
+      // =====================================================================
+      // RENDER & EVENT DELEGATION
+      // =====================================================================
+      function render() {
+        if (!appEl) return;
+        var mainHtml = "";
+        if (ui.screen === "dashboard") mainHtml = renderDashboard();
+        else if (ui.screen === "practice") mainHtml = renderPractice();
+        else if (ui.screen === "shop") mainHtml = renderShop();
+        else if (ui.screen === "parent_pin") mainHtml = renderParentPin();
+        else if (ui.screen === "parent") mainHtml = renderParent();
+
+        var toastHtml = ui.toast ? '<div class="toast">' + escapeHtml(ui.toast) + "</div>" : "";
+        appEl.innerHTML = renderConfetti() + renderHeader() + mainHtml + toastHtml;
+
+        if (ui.screen === "practice") {
+          var ansInput = document.getElementById("answer-input");
+          if (ansInput && !ansInput.disabled) ansInput.focus();
         }
       }
 
-      function addNewReward() {
-        if (!newRewardTitle.trim()) return;
-        setState((prev) => ({
-          ...prev,
-          rewards: prev.rewards.concat({
-            id: 'r_' + Date.now(),
-            title: newRewardTitle.trim(),
-            price: Number(newRewardPrice) || 100,
-            emoji: '🎁',
-            active: true,
-          }),
-        }));
-        setNewRewardTitle('');
-        setNewRewardPrice(200);
-      }
+      appEl.addEventListener("click", function (ev) {
+        var target = ev.target;
+        while (target && target !== appEl && !target.getAttribute("data-action")) {
+          target = target.parentElement;
+        }
+        if (!target || target === appEl) return;
+        var action = target.getAttribute("data-action");
 
-      const dailyPct = Math.min(100, Math.round((state.dailyCount / state.dailyGoal) * 100));
-
-      return (
-        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-          <ConfettiOverlay active={confetti} />
-
-          {toast && (
-            <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold">
-              {toast}
-            </div>
-          )}
-
-          {/* TOP HEADER */}
-          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-            <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => setScreen('dashboard')}
-                className="flex items-center gap-2.5 text-left"
-              >
-                <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-xl shadow-sm">
-                  🚀
-                </span>
-                <span>
-                  <span className="block font-black text-slate-900 leading-none text-lg">RekenAvontuur</span>
-                  <span className="block text-xs font-semibold text-slate-500">Groep 7 Webapp</span>
-                </span>
-              </button>
-
-              <div className="flex items-center gap-2">
-                <div className="hidden sm:flex items-center gap-1 bg-orange-50 border border-orange-200 text-orange-700 px-3 py-1.5 rounded-full text-sm font-bold">
-                  <span>🔥</span>
-                  <span>{state.streak}</span>
-                </div>
-                <div className="flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-full text-sm font-bold">
-                  <span>🪙</span>
-                  <span>{availableCoins}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setScreen('shop')}
-                  className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-full text-sm font-bold transition"
-                >
-                  🛍️ <span className="hidden sm:inline">Winkel</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setScreen('parent_pin')}
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full text-sm font-bold transition"
-                >
-                  🔒 <span className="hidden md:inline">Ouders</span>
-                </button>
-              </div>
-            </div>
-          </header>
-
-          {/* DASHBOARD */}
-          {screen === 'dashboard' && (
-            <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
-              <section className="bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-                <div className="flex items-center gap-4">
-                  <div className="relative w-20 h-20 rounded-3xl bg-white/20 border-2 border-white/30 flex items-center justify-center text-5xl">
-                    {currentAvatar.emoji}
-                    {currentAccessory.emoji && (
-                      <span className="absolute -top-2 -right-2 text-2xl">{currentAccessory.emoji}</span>
-                    )}
-                  </div>
-                  <div>
-                    <h1 className="text-2xl sm:text-3xl font-black">Hoi {state.profile.name}! 👋</h1>
-                    <p className="text-indigo-100 font-medium text-sm mt-0.5">
-                      Level {levelInfo.level} • {state.missionsCompleted} missies voltooid
-                    </p>
-                    <div className="mt-3 w-56 sm:w-72">
-                      <div className="flex justify-between text-xs font-bold text-indigo-100 mb-1">
-                        <span>XP: {state.xp}</span>
-                        <span>{levelInfo.currentXp}/{levelInfo.nextThreshold} tot Lv {levelInfo.level + 1}</span>
-                      </div>
-                      <div className="h-3 bg-black/25 rounded-full overflow-hidden">
-                        <div className="h-full bg-amber-300 rounded-full transition-all duration-500" style={{ width: levelInfo.percent + '%' }} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => startSession('mission')}
-                  className="w-full lg:w-auto bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 font-black text-lg px-8 py-4 rounded-2xl shadow-lg transition"
-                >
-                  ▶ Start mijn missie!
-                </button>
-              </section>
-
-              <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                  <div className="text-xs font-bold text-slate-500 uppercase">Streak</div>
-                  <div className="text-2xl font-black text-slate-900 mt-1">🔥 {state.streak}</div>
-                  <div className="text-[11px] text-slate-400 font-medium">Reset nooit bij fout</div>
-                </div>
-                <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                  <div className="text-xs font-bold text-slate-500 uppercase">Beschikbare munten</div>
-                  <div className="text-2xl font-black text-slate-900 mt-1">🪙 {availableCoins}</div>
-                  {state.reservedCoins > 0 && (
-                    <div className="text-[11px] text-amber-600 font-semibold">{state.reservedCoins} gereserveerd</div>
-                  )}
-                </div>
-                <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                  <div className="text-xs font-bold text-slate-500 uppercase">Missies</div>
-                  <div className="text-2xl font-black text-slate-900 mt-1">🏆 {state.missionsCompleted}</div>
-                </div>
-                <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                  <div className="text-xs font-bold text-slate-500 uppercase">Dagdoel ({state.dailyCount}/{state.dailyGoal})</div>
-                  <div className="h-3 bg-slate-100 rounded-full overflow-hidden mt-3">
-                    <div className="h-full bg-emerald-500 rounded-full" style={{ width: dailyPct + '%' }} />
-                  </div>
-                  <div className="text-[11px] text-slate-500 font-semibold mt-1">{dailyPct}% vandaag</div>
-                </div>
-              </section>
-
-              <section>
-                <h2 className="text-xl font-black text-slate-900 mb-3">Kies een rekenonderdeel</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {Object.values(CATEGORIES).map((cat) => {
-                    const stats = state.categories[cat.id];
-                    const acc =
-                      stats.attempted > 0
-                        ? Math.round(((stats.correctIndependent + stats.correctWithHint) / stats.attempted) * 100)
-                        : 0;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => startSession('category', cat.id)}
-                        className="text-left bg-white rounded-3xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between"
-                      >
-                        <div>
-                          <div className={'w-12 h-12 rounded-2xl bg-gradient-to-br ' + cat.gradient + ' text-white text-2xl flex items-center justify-center mb-3'}>
-                            {cat.emoji}
-                          </div>
-                          <h3 className="font-black text-slate-900 text-lg">{cat.title}</h3>
-                          <p className="text-xs font-medium text-slate-500 mt-0.5">{cat.subtitle}</p>
-                        </div>
-                        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                          <span className="text-slate-600">Niveau {stats.level}/5</span>
-                          <span className="text-emerald-600">{stats.attempted > 0 ? acc + '% goed' : 'Start!'}</span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-
-              <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  onClick={() => startSession('challenge')}
-                  className="text-left bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-3xl p-5 hover:shadow-md transition"
-                >
-                  <div className="text-xs font-black text-amber-700 uppercase">⚡ Uitdaging van de dag</div>
-                  <div className="text-lg font-black text-slate-900 mt-1">
-                    {state.dailyChallengeDone ? 'Vandaag gehaald!' : 'Los ' + state.dailyChallengeTarget + ' breuksommen op'}
-                  </div>
-                  <div className="text-xs font-semibold text-amber-800 mt-1">Bonus: +80 XP & +40 munten</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => startSession('review')}
-                  className="text-left bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 rounded-3xl p-5 hover:shadow-md transition"
-                >
-                  <div className="text-xs font-black text-sky-700 uppercase">🔁 Herhaalmodus</div>
-                  <div className="text-lg font-black text-slate-900 mt-1">
-                    {state.errorHistory.length > 0
-                      ? state.errorHistory.length + ' sommen om te herhalen'
-                      : 'Geen openstaande fouten'}
-                  </div>
-                  <div className="text-xs font-semibold text-sky-800 mt-1">Oefen lastige sommen opnieuw</div>
-                </button>
-              </section>
-
-              <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
-                  <h3 className="font-black text-slate-900 mb-3">🏅 Persoonlijke records</h3>
-                  <div className="space-y-2 text-sm font-semibold">
-                    <div className="flex justify-between"><span className="text-slate-600">Langste streak</span><span className="font-black">{state.longestStreak}</span></div>
-                    <div className="flex justify-between"><span className="text-slate-600">Meeste sommen / dag</span><span className="font-black">{state.mostProblemsInDay}</span></div>
-                    <div className="flex justify-between"><span className="text-slate-600">Meeste XP in sessie</span><span className="font-black">{state.sessionBestXp}</span></div>
-                    <div className="flex justify-between"><span className="text-slate-600">Voltooide missies</span><span className="font-black">{state.missionsCompleted}</span></div>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-2 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
-                  <h3 className="font-black text-slate-900 mb-3">🌟 Badges ({state.badges.length}/{BADGES.length})</h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {BADGES.map((b) => {
-                      const earned = state.badges.includes(b.id);
-                      return (
-                        <div
-                          key={b.id}
-                          className={
-                            'rounded-2xl p-3 border text-center ' +
-                            (earned ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-100 opacity-50 grayscale')
-                          }
-                        >
-                          <div className="text-2xl mb-1">{b.emoji}</div>
-                          <div className="text-xs font-black text-slate-900">{b.title}</div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </section>
-            </main>
-          )}
-
-          {/* PRACTICE */}
-          {screen === 'practice' && session && (
-            <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-6">
-              {session.finished ? (
-                <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center">
-                  <div className="text-6xl mb-4">🎉</div>
-                  <h2 className="text-3xl font-black text-slate-900">Missie voltooid!</h2>
-                  <p className="text-slate-600 font-medium mt-2">Wat heb je dat goed gedaan, {state.profile.name}!</p>
-                  <div className="grid grid-cols-2 gap-4 my-6">
-                    <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
-                      <div className="text-xs font-bold text-indigo-600 uppercase">Verdiende XP</div>
-                      <div className="text-3xl font-black text-indigo-900">+{session.earnedXp}</div>
-                    </div>
-                    <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4">
-                      <div className="text-xs font-bold text-amber-600 uppercase">Verdiende Munten</div>
-                      <div className="text-3xl font-black text-amber-900">+{session.earnedCoins}</div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setScreen('dashboard')}
-                    className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 rounded-2xl shadow-md transition"
-                  >
-                    Terug naar startscherm
-                  </button>
-                </div>
-              ) : (
-                (() => {
-                  const problem = session.queue[session.index];
-                  const cat = CATEGORIES[problem.category];
-                  const progressPct = Math.round((session.index / session.queue.length) * 100);
-                  return (
-                    <>
-                      <div className="flex items-center justify-between mb-3">
-                        <button
-                          type="button"
-                          onClick={() => setScreen('dashboard')}
-                          className="text-sm font-bold text-slate-600 hover:text-slate-900"
-                        >
-                          ← Stoppen
-                        </button>
-                        <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-200 text-slate-700">
-                          Som {session.index + 1} van {session.queue.length}
-                        </span>
-                      </div>
-
-                      <div className="h-3 bg-slate-200 rounded-full overflow-hidden mb-6">
-                        <div className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300" style={{ width: progressPct + '%' }} />
-                      </div>
-
-                      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-lg">
-                        <div className="flex items-center justify-between gap-2 mb-4">
-                          <span className={'text-xs font-black px-3 py-1 rounded-full border ' + cat.badgeClass}>
-                            {cat.emoji} {cat.title} • Niveau {problem.difficulty}
-                          </span>
-                          {problem.type === 'fraction' && (
-                            <span className="text-xs font-semibold text-slate-500">Antwoord als breuk, bijv. 3/4</span>
-                          )}
-                        </div>
-
-                        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-snug mb-6">
-                          {problem.prompt}
-                        </h2>
-
-                        <form onSubmit={handleCheck} className="flex flex-col sm:flex-row gap-3">
-                          <input
-                            type="text"
-                            value={inputVal}
-                            onChange={(e) => setInputVal(e.target.value)}
-                            disabled={Boolean(feedback && feedback.done)}
-                            placeholder={problem.type === 'fraction' ? 'Bijv. 3/4' : 'Typ je antwoord...'}
-                            className="flex-1 text-xl font-bold px-5 py-4 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none disabled:bg-slate-50"
-                          />
-                          {!(feedback && feedback.done) ? (
-                            <button
-                              type="submit"
-                              className="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-lg px-8 py-4 rounded-2xl shadow-md transition"
-                            >
-                              Controleren
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={handleNext}
-                              className="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-lg px-8 py-4 rounded-2xl shadow-md transition"
-                            >
-                              {session.index + 1 >= session.queue.length ? 'Afronden!' : 'Volgende som →'}
-                            </button>
-                          )}
-                        </form>
-
-                        {feedback && (
-                          <div
-                            className={
-                              'mt-5 rounded-2xl p-4 border font-semibold text-sm sm:text-base ' +
-                              (feedback.tone === 'success'
-                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                                : feedback.tone === 'hint'
-                                ? 'bg-amber-50 border-amber-200 text-amber-900'
-                                : feedback.tone === 'explain'
-                                ? 'bg-blue-50 border-blue-200 text-blue-900'
-                                : 'bg-slate-50 border-slate-200 text-slate-800')
-                            }
-                          >
-                            {feedback.text}
-                          </div>
-                        )}
-
-                        {attempt === 'explained' && (
-                          <div className="mt-4 space-y-3">
-                            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200">
-                              <div className="text-xs font-black text-slate-500 uppercase mb-2">Stapsgewijze uitleg</div>
-                              <ol className="list-decimal list-inside space-y-1 text-sm font-semibold text-slate-700">
-                                {problem.steps.map((s, idx) => (
-                                  <li key={idx}>{s}</li>
-                                ))}
-                              </ol>
-                            </div>
-                            <VisualModel visual={problem.visual} />
-                          </div>
-                        )}
-                      </div>
-                    </>
-                  );
-                })()
-              )}
-            </main>
-          )}
-
-          {/* SHOP */}
-          {screen === 'shop' && (
-            <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h1 className="text-2xl font-black text-slate-900">Beloningenwinkel 🛍️</h1>
-                  <p className="text-sm font-medium text-slate-600">
-                    Beschikbaar: <b>{availableCoins} munten</b> {state.reservedCoins > 0 && '(' + state.reservedCoins + ' gereserveerd)'}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShopTab('rewards')}
-                    className={
-                      'px-4 py-2 rounded-xl text-sm font-bold transition ' +
-                      (shopTab === 'rewards' ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-700')
-                    }
-                  >
-                    Beloningen
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShopTab('avatar')}
-                    className={
-                      'px-4 py-2 rounded-xl text-sm font-bold transition ' +
-                      (shopTab === 'avatar' ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-700')
-                    }
-                  >
-                    Avatar & Accessoires
-                  </button>
-                </div>
-              </div>
-
-              {shopTab === 'rewards' ? (
-                <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {state.rewards
-                      .filter((r) => r.active)
-                      .map((r) => {
-                        const canAfford = availableCoins >= r.price;
-                        return (
-                          <div key={r.id} className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
-                            <div>
-                              <div className="text-4xl mb-2">{r.emoji}</div>
-                              <h3 className="font-black text-slate-900 text-lg">{r.title}</h3>
-                              <div className="text-sm font-bold text-amber-600 mt-1">🪙 {r.price} munten</div>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => buyReward(r)}
-                              disabled={!canAfford}
-                              className={
-                                'mt-4 w-full py-3 rounded-2xl font-black text-sm transition ' +
-                                (canAfford ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-400 cursor-not-allowed')
-                              }
-                            >
-                              {canAfford ? 'Aanvragen' : 'Nog even sparen'}
-                            </button>
-                          </div>
-                        );
-                      })}
-                  </div>
-
-                  {state.rewardRequests.length > 0 && (
-                    <div className="bg-white rounded-3xl p-5 border border-slate-200">
-                      <h3 className="font-black text-slate-900 mb-3">Mijn aanvragen</h3>
-                      <div className="space-y-2">
-                        {state.rewardRequests.map((req) => (
-                          <div key={req.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-2xl text-sm">
-                            <span className="font-bold">
-                              {req.emoji} {req.title} ({req.price} munten)
-                            </span>
-                            <span className="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800">
-                              {req.status === 'pending'
-                                ? 'Wacht op goedkeuring'
-                                : req.status === 'approved'
-                                ? 'Goedgekeurd'
-                                : req.status === 'fulfilled'
-                                ? 'Uitgevoerd'
-                                : 'Afgewezen'}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="space-y-6">
-                  <div className="bg-white rounded-3xl p-6 border border-slate-200">
-                    <h3 className="font-black text-slate-900 mb-3">Kies je avatar</h3>
-                    <div className="flex flex-wrap gap-3">
-                      {AVATARS.map((av) => (
-                        <button
-                          key={av.id}
-                          type="button"
-                          onClick={() => setState((p) => ({ ...p, profile: { ...p.profile, avatar: av.id } }))}
-                          className={
-                            'p-4 rounded-2xl border-2 text-4xl transition ' +
-                            (state.profile.avatar === av.id ? 'border-indigo-600 bg-indigo-50 scale-105' : 'border-slate-200')
-                          }
-                        >
-                          {av.emoji}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="bg-white rounded-3xl p-6 border border-slate-200">
-                    <h3 className="font-black text-slate-900 mb-3">Accessoires (vrijspelen met XP)</h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      {ACCESSORIES.map((acc) => {
-                        const unlocked = state.xp >= acc.xpRequired;
-                        const equipped = state.profile.equippedAccessory === acc.id;
-                        return (
-                          <button
-                            key={acc.id}
-                            type="button"
-                            disabled={!unlocked}
-                            onClick={() => setState((p) => ({ ...p, profile: { ...p.profile, equippedAccessory: acc.id } }))}
-                            className={
-                              'p-4 rounded-2xl border-2 text-center transition ' +
-                              (equipped
-                                ? 'border-indigo-600 bg-indigo-50'
-                                : unlocked
-                                ? 'border-slate-200'
-                                : 'border-slate-100 bg-slate-50 opacity-50')
-                            }
-                          >
-                            <div className="text-3xl mb-1">{acc.emoji || '—'}</div>
-                            <div className="text-xs font-black text-slate-900">{acc.label}</div>
-                            <div className="text-[11px] font-semibold text-slate-500 mt-0.5">
-                              {unlocked ? (equipped ? 'Aan' : 'Vrijgespeeld') : acc.xpRequired + ' XP nodig'}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </main>
-          )}
-
-          {/* PARENT PIN */}
-          {screen === 'parent_pin' && (
-            <main className="flex-1 max-w-md w-full mx-auto px-4 py-12">
-              <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-lg text-center">
-                <div className="text-4xl mb-3">🔒</div>
-                <h2 className="text-2xl font-black text-slate-900">Ouder-dashboard</h2>
-                <p className="text-xs text-slate-500 mt-2 mb-6">
-                  Standaard pincode: <b>1234</b>. Een lokale pincode is bedoeld voor gebruiksgemak en biedt geen sterke beveiliging tegen technische toegang tot browseropslag.
-                </p>
-                <form onSubmit={unlockPin} className="space-y-3">
-                  <div className="relative">
-                    <input
-                      type={showPin ? 'text' : 'password'}
-                      value={pinInput}
-                      onChange={(e) => setPinInput(e.target.value)}
-                      placeholder="Pincode"
-                      className="w-full text-center text-2xl font-black tracking-widest px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPin(!showPin)}
-                      className="absolute right-3 top-3.5 text-xs font-bold text-slate-500"
-                    >
-                      {showPin ? 'Verberg' : 'Toon'}
-                    </button>
-                  </div>
-                  {pinError && <p className="text-sm font-bold text-rose-600">{pinError}</p>}
-                  <button
-                    type="submit"
-                    className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-2xl shadow"
-                  >
-                    Openen
-                  </button>
-                </form>
-              </div>
-            </main>
-          )}
-
-          {/* PARENT DASHBOARD */}
-          {screen === 'parent' && (
-            <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-2xl font-black text-slate-900">Ouder-dashboard</h1>
-                  <p className="text-sm text-slate-500">Voortgang en instellingen voor {state.profile.name}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setScreen('dashboard')}
-                  className="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-sm"
-                >
-                  Terug naar kind
-                </button>
-              </div>
-
-              <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
-                <h2 className="font-black text-lg">Analyse & Niveau per onderdeel</h2>
-                {Object.values(CATEGORIES).map((cat) => {
-                  const c = state.categories[cat.id];
-                  const pctInd = c.attempted > 0 ? Math.round((c.correctIndependent / c.attempted) * 100) : 0;
-                  const pctHint = c.attempted > 0 ? Math.round((c.correctWithHint / c.attempted) * 100) : 0;
-                  return (
-                    <div key={cat.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                      <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
-                        <span className="font-black text-slate-900">
-                          {cat.emoji} {cat.title}
-                        </span>
-                        <div className="flex items-center gap-3 text-xs font-bold">
-                          <span>{c.attempted} gemaakt</span>
-                          <span>Zelfstandig: {pctInd}%</span>
-                          <span>Met hint: {pctHint}%</span>
-                          <label>
-                            Niveau:
-                            <select
-                              value={c.level}
-                              onChange={(e) =>
-                                setState((prev) => ({
-                                  ...prev,
-                                  categories: {
-                                    ...prev.categories,
-                                    [cat.id]: { ...prev.categories[cat.id], level: Number(e.target.value) },
-                                  },
-                                }))
-                              }
-                              className="ml-1 px-2 py-1 rounded-lg border border-slate-300 bg-white"
-                            >
-                              {[1, 2, 3, 4, 5].map((l) => (
-                                <option key={l} value={l}>
-                                  {l}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="bg-white p-6 rounded-3xl border border-slate-200">
-                <h2 className="font-black text-lg mb-3">Beloningsaanvragen</h2>
-                {state.rewardRequests.length === 0 ? (
-                  <p className="text-sm text-slate-500">Geen beloningsaanvragen.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {state.rewardRequests.map((req) => (
-                      <div key={req.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                        <span className="font-bold text-sm">
-                          {req.emoji} {req.title} ({req.price} munten) — <b>{req.status}</b>
-                        </span>
-                        <div className="flex gap-2">
-                          {req.status === 'pending' && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => handleParentRequestAction(req.id, 'approve')}
-                                className="px-3 py-1 bg-emerald-500 text-white rounded-xl text-xs font-bold"
-                              >
-                                Goedkeuren
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleParentRequestAction(req.id, 'reject')}
-                                className="px-3 py-1 bg-rose-500 text-white rounded-xl text-xs font-bold"
-                              >
-                                Afwijzen
-                              </button>
-                            </>
-                          )}
-                          {req.status === 'approved' && (
-                            <button
-                              type="button"
-                              onClick={() => handleParentRequestAction(req.id, 'fulfill')}
-                              className="px-3 py-1 bg-blue-500 text-white rounded-xl text-xs font-bold"
-                            >
-                              Uitgevoerd
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
-                <h2 className="font-black text-lg">Beloningen & Instellingen</h2>
-                <div className="flex flex-wrap gap-2">
-                  <input
-                    type="text"
-                    placeholder="Nieuwe beloning..."
-                    value={newRewardTitle}
-                    onChange={(e) => setNewRewardTitle(e.target.value)}
-                    className="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 text-sm"
-                  />
-                  <input
-                    type="number"
-                    value={newRewardPrice}
-                    onChange={(e) => setNewRewardPrice(e.target.value)}
-                    className="w-28 px-3 py-2 rounded-xl border border-slate-300 text-sm"
-                  />
-                  <button
-                    type="button"
-                    onClick={addNewReward}
-                    className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold"
-                  >
-                    + Toevoegen
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                  <label className="text-sm font-bold text-slate-700">
-                    Naam van het kind
-                    <input
-                      type="text"
-                      value={state.profile.name}
-                      onChange={(e) => setState((p) => ({ ...p, profile: { ...p.profile, name: e.target.value } }))}
-                      className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300"
-                    />
-                  </label>
-                  <label className="text-sm font-bold text-slate-700">
-                    Pincode ouderomgeving
-                    <input
-                      type="text"
-                      value={state.profile.pin}
-                      onChange={(e) => setState((p) => ({ ...p, profile: { ...p.profile, pin: e.target.value } }))}
-                      className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300"
-                    />
-                  </label>
-                </div>
-
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setState((p) => ({ ...p, profile: { ...p.profile, soundEnabled: !p.profile.soundEnabled } }))}
-                    className="px-4 py-2 rounded-xl text-sm font-bold border bg-slate-50 border-slate-200"
-                  >
-                    Geluid: {state.profile.soundEnabled ? 'Aan' : 'Uit'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setState((p) => ({ ...p, profile: { ...p.profile, animationsEnabled: !p.profile.animationsEnabled } }))}
-                    className="px-4 py-2 rounded-xl text-sm font-bold border bg-slate-50 border-slate-200"
-                  >
-                    Animaties: {state.profile.animationsEnabled ? 'Aan' : 'Uit'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setResetConfirmOpen(true)}
-                    className="px-4 py-2 rounded-xl text-sm font-bold bg-rose-50 border border-rose-200 text-rose-700"
-                  >
-                    Voortgang resetten
-                  </button>
-                </div>
-              </div>
-
-              {resetConfirmOpen && (
-                <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-                  <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl">
-                    <h3 className="text-lg font-black text-slate-900">Voortgang wissen?</h3>
-                    <p className="text-sm text-slate-600 mt-2">
-                      Weet je zeker dat je alle voortgang wilt resetten?
-                    </p>
-                    <div className="flex gap-3 mt-5">
-                      <button
-                        type="button"
-                        onClick={() => setResetConfirmOpen(false)}
-                        className="flex-1 py-2.5 rounded-xl bg-slate-100 font-bold text-slate-700"
-                      >
-                        Annuleren
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          clearSavedData();
-                          setState(createInitialState());
-                          setResetConfirmOpen(false);
-                          showToast('Voortgang gereset.');
-                        }}
-                        className="flex-1 py-2.5 rounded-xl bg-rose-600 font-bold text-white"
-                      >
-                        Resetten
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </main>
-          )}
-        </div>
-      );
-    }
-
-    const rootEl = document.getElementById('root');
-    ReactDOM.createRoot(rootEl).render(
-      <AppErrorBoundary>
-        <RekenAvontuurWebApp />
-      </AppErrorBoundary>
-    );
-  </script>
-  <script>
-    (function () {
-      try {
-        var sourceEl = document.getElementById('rekenavontuur-source');
-        var code = sourceEl ? sourceEl.textContent : '';
-        if (window.Babel && typeof window.Babel.transform === 'function') {
-          var compiled = window.Babel.transform(code, {
-            presets: ['react'],
-            filename: 'rekenavontuur.jsx'
+        if (action === "go-dashboard") {
+          ui.screen = "dashboard";
+          render();
+        } else if (action === "go-shop") {
+          ui.screen = "shop";
+          render();
+        } else if (action === "go-parent-pin") {
+          ui.pinInput = "";
+          ui.pinError = "";
+          ui.screen = "parent_pin";
+          render();
+        } else if (action === "start-mission") {
+          startSession("mission");
+        } else if (action === "start-cat") {
+          startSession("category", target.getAttribute("data-cat"));
+        } else if (action === "start-challenge") {
+          startSession("challenge");
+        } else if (action === "start-review") {
+          startSession("review");
+        } else if (action === "next-problem") {
+          var s = ui.session;
+          if (!s) return;
+          if (s.index + 1 >= s.queue.length) {
+            var bXp = s.mode === "mission" ? 60 : (s.mode === "challenge" ? 80 : 30);
+            var bCoins = s.mode === "mission" ? 30 : (s.mode === "challenge" ? 40 : 15);
+            commitState(function (st) {
+              st.xp += bXp;
+              st.coins += bCoins;
+              if (s.mode === "mission") st.missionsCompleted += 1;
+              if (s.mode === "challenge") st.dailyChallengeDone = true;
+              checkBadges();
+            });
+            s.earnedXp += bXp;
+            s.earnedCoins += bCoins;
+            s.finished = true;
+            triggerConfetti();
+            playSound("mission", state.profile.soundEnabled);
+            render();
+          } else {
+            s.index += 1;
+            ui.inputVal = "";
+            ui.attempt = 1;
+            ui.feedback = null;
+            render();
+          }
+        } else if (action === "shop-tab") {
+          ui.shopTab = target.getAttribute("data-tab") || "rewards";
+          render();
+        } else if (action === "pick-avatar") {
+          var avId = target.getAttribute("data-avatar");
+          commitState(function (st) { st.profile.avatar = avId; });
+          render();
+        } else if (action === "pick-acc") {
+          var accId = target.getAttribute("data-acc");
+          commitState(function (st) { st.profile.equippedAccessory = accId; });
+          render();
+        } else if (action === "buy-reward") {
+          var rId = target.getAttribute("data-reward-id");
+          var reward = state.rewards.find(function (item) { return item.id === rId; });
+          var avail = Math.max(0, state.coins - state.reservedCoins);
+          if (!reward || avail < reward.price) {
+            showToast("Nog niet genoeg beschikbare munten.");
+            return;
+          }
+          commitState(function (st) {
+            st.reservedCoins += reward.price;
+            st.rewardRequests = [{
+              id: "req_" + Date.now() + "_" + randInt(10, 99),
+              rewardId: reward.id,
+              title: reward.title,
+              emoji: reward.emoji,
+              price: reward.price,
+              status: "pending"
+            }].concat(st.rewardRequests);
           });
-          var runner = new Function('React', 'ReactDOM', compiled.code);
-          runner(window.React, window.ReactDOM);
+          showToast("Aanvraag verstuurd! Wacht op goedkeuring.");
+        } else if (action === "req-approve" || action === "req-reject" || action === "req-fulfill") {
+          var reqId = target.getAttribute("data-req");
+          commitState(function (st) {
+            var found = st.rewardRequests.find(function (r) { return r.id === reqId; });
+            if (!found) return;
+            if (action === "req-approve" && found.status === "pending") {
+              found.status = "approved";
+              st.reservedCoins = Math.max(0, st.reservedCoins - found.price);
+              st.coins = Math.max(0, st.coins - found.price);
+            } else if (action === "req-reject" && found.status === "pending") {
+              found.status = "rejected";
+              st.reservedCoins = Math.max(0, st.reservedCoins - found.price);
+            } else if (action === "req-fulfill" && found.status === "approved") {
+              found.status = "fulfilled";
+            }
+          });
+          render();
+        } else if (action === "add-reward") {
+          var titleEl = document.getElementById("new-reward-title");
+          var priceEl = document.getElementById("new-reward-price");
+          var tVal = titleEl ? titleEl.value.trim() : "";
+          var pVal = priceEl ? Number(priceEl.value) : 200;
+          if (!tVal) return;
+          commitState(function (st) {
+            st.rewards.push({
+              id: "r_" + Date.now() + "_" + randInt(10, 99),
+              title: tVal,
+              price: pVal > 0 ? pVal : 100,
+              emoji: "🎁",
+              active: true
+            });
+          });
+          ui.newRewardTitle = "";
+          ui.newRewardPrice = 200;
+          showToast("Beloning toegevoegd!");
+        } else if (action === "toggle-sound") {
+          commitState(function (st) { st.profile.soundEnabled = !st.profile.soundEnabled; });
+          render();
+        } else if (action === "toggle-anim") {
+          commitState(function (st) { st.profile.animationsEnabled = !st.profile.animationsEnabled; });
+          render();
+        } else if (action === "ask-reset") {
+          ui.confirmReset = true;
+          render();
+        } else if (action === "cancel-reset") {
+          ui.confirmReset = false;
+          render();
+        } else if (action === "do-reset") {
+          wipeStorage();
+          state = createInitialState();
+          ui.confirmReset = false;
+          showToast("Voortgang is gereset.");
         }
-      } catch (err) {
-        var root = document.getElementById('root');
-        if (root) {
-          root.innerHTML =
-            '<div style="max-width:460px;margin:48px auto;padding:24px;background:#fff;border:1px solid #e2e8f0;border-radius:20px;font-family:Inter,sans-serif;text-align:center;">' +
-            '<h2 style="margin:0 0 8px;font-size:18px;font-weight:800;">Kon app niet starten</h2>' +
-            '<p style="margin:0;color:#475569;font-size:14px;">' + (err && err.message ? err.message : 'Onbekende fout') + '</p>' +
-            '</div>';
+      });
+
+      appEl.addEventListener("change", function (ev) {
+        var target = ev.target;
+        if (!target) return;
+        var action = target.getAttribute("data-action");
+        if (action === "set-cat-level") {
+          var catKey = target.getAttribute("data-cat");
+          var lv = Number(target.value) || 1;
+          commitState(function (st) {
+            if (st.categories[catKey]) st.categories[catKey].level = lv;
+          });
+          render();
+        } else if (target.id === "cfg-name") {
+          var n = target.value.trim() || "Daan";
+          commitState(function (st) { st.profile.name = n; });
+          render();
+        } else if (target.id === "cfg-pin") {
+          var pin = target.value.trim();
+          if (pin.length >= 4) {
+            commitState(function (st) { st.profile.pin = pin; });
+            showToast("Pincode opgeslagen.");
+          }
         }
-      }
+      });
+
+      appEl.addEventListener("submit", function (ev) {
+        var form = ev.target;
+        if (!form) return;
+        if (form.id === "answer-form") {
+          ev.preventDefault();
+          var inp = document.getElementById("answer-input");
+          ui.inputVal = inp ? inp.value : "";
+          if (!ui.session || ui.session.finished || ui.attempt === "explained") return;
+          var prob = ui.session.queue[ui.session.index];
+          var check = checkAnswer(prob, ui.inputVal);
+          if (!check.valid) {
+            ui.feedback = { tone: "warn", text: "Typ eerst een geldig getal of breuk (bijv. 3/4 of 1494)." };
+            render();
+            return;
+          }
+          if (check.correct) {
+            var type = ui.attempt === 1 ? "independent" : "hint";
+            var out = applyAnswerOutcome(prob, type, ui.attempt > 1);
+            playSound("correct", state.profile.soundEnabled);
+            var simpTip = check.needsSimplify ? " Vereenvoudigd is dit " + prob.answerDisplay + "." : "";
+            ui.feedback = {
+              tone: "success",
+              text: pick(POSITIVE_MSGS) + " +" + out.gainedXp + " XP, +" + out.gainedCoins + " munten." + out.bonusText + simpTip,
+              done: true
+            };
+          } else if (ui.attempt === 1) {
+            playSound("hint", state.profile.soundEnabled);
+            ui.attempt = 2;
+            ui.feedback = { tone: "hint", text: pick(HINT_MSGS) + " Hint: " + prob.hint };
+          } else {
+            playSound("hint", state.profile.soundEnabled);
+            var wrongOut = applyAnswerOutcome(prob, "wrong", true);
+            ui.attempt = "explained";
+            ui.feedback = {
+              tone: "explain",
+              text: "Goed geprobeerd! +" + wrongOut.gainedXp + " XP en +" + wrongOut.gainedCoins + " munten voor je inzet. Bekijk de stappen:",
+              done: true
+            };
+          }
+          render();
+        } else if (form.id === "pin-form") {
+          ev.preventDefault();
+          var pinEl = document.getElementById("pin-input");
+          ui.pinInput = pinEl ? pinEl.value : "";
+          if (ui.pinInput === state.profile.pin) {
+            ui.pinError = "";
+            ui.pinInput = "";
+            ui.screen = "parent";
+          } else {
+            ui.pinError = "Verkeerde pincode. Probeer het opnieuw.";
+          }
+          render();
+        }
+      });
+
+      // Start de app direct
+      render();
     })();
   </script>
 </body>
