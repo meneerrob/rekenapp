@@ -694,12 +694,109 @@
       outline: 2px solid var(--primary);
       outline-offset: 1px;
     }
+
+    /* =====================================================================
+       V1.3.0: INLOGSCHERM & CLOUD-STATUS
+       ===================================================================== */
+    .auth-card {
+      max-width: 440px;
+      margin: 40px auto;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .auth-input:focus {
+      border-color: var(--primary);
+    }
+
+    .pill-logout {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #be123c;
+    }
+
+    .pill-logout:hover {
+      background: #ffe4e6;
+    }
+
+    .cloud-pill {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: #3730a3;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
   <div id="app"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =====================================================================
+    // PLAK HIERONDER JOUW EIGEN FIREBASE CONFIG (UIT DE FIREBASE CONSOLE)
+    // =====================================================================
+    var firebaseConfig = {
+      apiKey: "PLAK_HIER_JOUW_API_KEY",
+      authDomain: "PLAK_HIER_JOUW_AUTH_DOMAIN",
+      projectId: "PLAK_HIER_JOUW_PROJECT_ID",
+      storageBucket: "PLAK_HIER_JOUW_STORAGE_BUCKET",
+      messagingSenderId: "PLAK_HIER_JOUW_MESSAGING_SENDER_ID",
+      appId: "PLAK_HIER_JOUW_APP_ID"
+    };
+
+    var isFirebaseConfigured =
+      firebaseConfig.apiKey &&
+      firebaseConfig.apiKey.indexOf("PLAK_HIER") === -1;
+
+    var fbApp = null;
+    var fbAuth = null;
+    var fbDb = null;
+
+    if (isFirebaseConfigured) {
+      try {
+        fbApp = initializeApp(firebaseConfig);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+      } catch (e) {
+        console.error("Firebase initialisatie fout:", e);
+      }
+    }
+
+    // Maakt van een naam zoals "Daan" een geldig e-mailadres voor Firebase Auth
+    function nameToEmail(name) {
+      var clean = String(name || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+      if (!clean) clean = "speler";
+      return clean + "@rekenavontuur.lokaal";
+    }
+
     (function () {
       "use strict";
 
@@ -736,8 +833,16 @@
       // OPSLAG (LOCALSTORAGE MET FALLBACK)
       // =====================================================================
       var STORAGE_KEY = "rekenavontuur_groeps7_standalone_v1";
-      var APP_VERSION = "v1.2.0";
+      var APP_VERSION = "v1.3.0";
       var RELEASE_NOTES = [
+        {
+          version: "v1.3.0",
+          date: "Dec 2026",
+          items: [
+            "Inloggen en account aanmaken met alleen een naam en wachtwoord via Firebase.",
+            "Voortgang, XP, munten, badges en beloningen worden automatisch opgeslagen in de cloud (Firestore)."
+          ]
+        },
         {
           version: "v1.2.0",
           date: "Dec 2026",
@@ -787,6 +892,23 @@
           }
         } catch (e) {
           // Fallback actief
+        }
+        // Sla ook direct op in Firebase Firestore als de gebruiker is ingelogd
+        if (fbDb && currentUser) {
+          ui.syncStatus = "Opslaan...";
+          var userDocRef = doc(fbDb, "users", currentUser.uid);
+          setDoc(userDocRef, data, { merge: true })
+            .then(function () {
+              ui.syncStatus = "☁️ Opgeslagen";
+              var el = document.getElementById("cloud-status-pill");
+              if (el) el.textContent = ui.syncStatus;
+            })
+            .catch(function (err) {
+              console.error("Firestore opslaan fout:", err);
+              ui.syncStatus = "⚠️ Lokaal";
+              var el = document.getElementById("cloud-status-pill");
+              if (el) el.textContent = ui.syncStatus;
+            });
         }
       }
 
@@ -1379,15 +1501,21 @@
           }
           if (!merged.activityDays || typeof merged.activityDays !== "object") merged.activityDays = {};
           if (!Array.isArray(merged.recentMistakes)) merged.recentMistakes = [];
-          if (typeof merged.bossReady !== "boolean") merged.bossReady = false;
-          if (typeof merged.bossWins !== "number") merged.bossWins = 0;
           return merged;
         }
         return base;
       })();
 
+      var currentUser = null;
+
       var ui = {
-        screen: "dashboard", // dashboard | practice | shop | parent_pin | parent
+        screen: "auth", // auth | dashboard | practice | shop | parent_pin | parent
+        authMode: "login", // login | register
+        authName: "",
+        authPassword: "",
+        authError: "",
+        authLoading: false,
+        syncStatus: isFirebaseConfigured ? "☁️ Klaar" : "⚠️ Config nodig",
         shopTab: "rewards", // rewards | avatar
         toast: "",
         confetti: false,
@@ -1645,13 +1773,56 @@
           '<span><span class="brand-title">RekenAvontuur <span class="version-badge">' + APP_VERSION + '</span></span><span class="brand-sub">Groep 7 Webapp</span></span>' +
           "</button>" +
           '<div class="hud-group">' +
-          '<span class="pill pill-streak">🔥 ' + state.streak + "</span>" +
-          '<span class="pill pill-coins">🪙 ' + avail + "</span>" +
-          '<button type="button" data-action="go-shop" class="pill pill-shop">🛍️ Winkel</button>' +
-          '<button type="button" data-action="go-parent-pin" class="pill pill-parent">🔒 Ouders</button>' +
+          '<span id="cloud-status-pill" class="pill cloud-pill">' + escapeHtml(ui.syncStatus) + "</span>" +
+          (currentUser || ui.screen !== "auth"
+            ? '<span class="pill pill-streak">🔥 ' + state.streak + "</span>" +
+              '<span class="pill pill-coins">🪙 ' + avail + "</span>" +
+              '<button type="button" data-action="go-shop" class="pill pill-shop">🛍️ Winkel</button>' +
+              '<button type="button" data-action="go-parent-pin" class="pill pill-parent">🔒 Ouders</button>' +
+              (currentUser ? '<button type="button" data-action="logout" class="pill pill-logout">Uitloggen</button>' : "")
+            : "") +
           "</div>" +
           "</div>" +
           "</header>"
+        );
+      }
+
+      function renderAuth() {
+        var isLogin = ui.authMode === "login";
+        var configWarning = !isFirebaseConfigured
+          ? '<div style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:12px;border-radius:14px;font-size:13px;font-weight:700;margin-bottom:16px;text-align:left;">' +
+            '⚠️ <b>Firebase is nog niet ingesteld.</b> Plak jouw <code>firebaseConfig</code> bovenin <code>index.html</code> om inloggen en cloud-opslag te activeren. ' +
+            'Wil je eerst even testen? <button type="button" data-action="skip-auth-demo" style="text-decoration:underline;font-weight:900;color:#4f46e5;">Start zonder inloggen</button>.' +
+            "</div>"
+          : "";
+
+        return (
+          '<main class="container-narrow">' +
+          '<div class="card auth-card">' +
+          '<div style="font-size:48px;margin-bottom:6px;">🚀</div>' +
+          '<h1 style="margin:0 0 6px;font-size:26px;font-weight:900;">' + (isLogin ? "Welkom terug!" : "Account aanmaken") + "</h1>" +
+          '<p style="margin:0 0 20px;color:#64748b;font-size:14px;font-weight:600;">' +
+          (isLogin ? "Log in met je naam en wachtwoord om verder te rekenen." : "Kies een naam en wachtwoord zodat je voortgang altijd bewaard blijft.") +
+          "</p>" +
+          configWarning +
+          '<form id="auth-form" style="text-align:left;">' +
+          '<label style="display:block;font-size:13px;font-weight:800;margin-bottom:4px;">Naam</label>' +
+          '<input id="auth-name" type="text" class="auth-input" placeholder="Bijv. Daan" value="' + escapeHtml(ui.authName) + '" required />' +
+          '<label style="display:block;font-size:13px;font-weight:800;margin-bottom:4px;">Wachtwoord (minimaal 6 tekens)</label>' +
+          '<input id="auth-pass" type="password" class="auth-input" placeholder="••••••" value="' + escapeHtml(ui.authPassword) + '" required />' +
+          (ui.authError ? '<div style="color:#be123c;font-size:13px;font-weight:800;margin-bottom:12px;">' + escapeHtml(ui.authError) + "</div>" : "") +
+          '<button type="submit" class="btn-primary" style="width:100%;padding:14px;font-size:16px;" ' + (ui.authLoading ? "disabled" : "") + ">" +
+          (ui.authLoading ? "Even geduld..." : (isLogin ? "Inloggen" : "Account maken & starten")) +
+          "</button>" +
+          "</form>" +
+          '<div style="margin-top:16px;font-size:14px;font-weight:700;color:#475569;">' +
+          (isLogin ? "Nog geen account? " : "Heb je al een account? ") +
+          '<button type="button" data-action="toggle-auth-mode" style="color:#4f46e5;font-weight:900;text-decoration:underline;">' +
+          (isLogin ? "Maak er een aan" : "Log in") +
+          "</button>" +
+          "</div>" +
+          "</div>" +
+          "</main>"
         );
       }
 
@@ -2140,7 +2311,8 @@
       function render() {
         if (!appEl) return;
         var mainHtml = "";
-        if (ui.screen === "dashboard") mainHtml = renderDashboard();
+        if (ui.screen === "auth") mainHtml = renderAuth();
+        else if (ui.screen === "dashboard") mainHtml = renderDashboard();
         else if (ui.screen === "practice") mainHtml = renderPractice();
         else if (ui.screen === "shop") mainHtml = renderShop();
         else if (ui.screen === "parent_pin") mainHtml = renderParentPin();
@@ -2179,7 +2351,29 @@
         if (!target || target === appEl) return;
         var action = target.getAttribute("data-action");
 
-        if (action === "go-dashboard") {
+        if (action === "toggle-auth-mode") {
+          ui.authMode = ui.authMode === "login" ? "register" : "login";
+          ui.authError = "";
+          render();
+        } else if (action === "skip-auth-demo") {
+          ui.screen = "dashboard";
+          render();
+        } else if (action === "logout") {
+          if (fbAuth) {
+            signOut(fbAuth).then(function () {
+              currentUser = null;
+              ui.screen = "auth";
+              ui.authName = "";
+              ui.authPassword = "";
+              showToast("Je bent uitgelogd.");
+              render();
+            });
+          } else {
+            currentUser = null;
+            ui.screen = "auth";
+            render();
+          }
+        } else if (action === "go-dashboard") {
           ui.screen = "dashboard";
           render();
         } else if (action === "go-shop") {
@@ -2422,11 +2616,113 @@
             ui.pinError = "Verkeerde pincode. Probeer het opnieuw.";
           }
           render();
+        } else if (form.id === "auth-form") {
+          ev.preventDefault();
+          var nameEl = document.getElementById("auth-name");
+          var passEl = document.getElementById("auth-pass");
+          ui.authName = nameEl ? nameEl.value.trim() : "";
+          ui.authPassword = passEl ? passEl.value : "";
+          ui.authError = "";
+
+          if (!isFirebaseConfigured || !fbAuth) {
+            ui.authError = "Vul eerst jouw firebaseConfig in bovenin index.html.";
+            render();
+            return;
+          }
+          if (ui.authName.length < 2) {
+            ui.authError = "Vul een naam in van minimaal 2 letters.";
+            render();
+            return;
+          }
+          if (ui.authPassword.length < 6) {
+            ui.authError = "Het wachtwoord moet minimaal 6 tekens lang zijn.";
+            render();
+            return;
+          }
+
+          ui.authLoading = true;
+          render();
+          var email = nameToEmail(ui.authName);
+
+          var promise = ui.authMode === "register"
+            ? createUserWithEmailAndPassword(fbAuth, email, ui.authPassword)
+            : signInWithEmailAndPassword(fbAuth, email, ui.authPassword);
+
+          promise
+            .then(function (cred) {
+              currentUser = cred.user;
+              ui.authLoading = false;
+              if (ui.authMode === "register") {
+                state = createInitialState();
+                state.profile.name = ui.authName;
+                writeStorage(state);
+              }
+              loadUserDataFromFirestore(currentUser.uid, ui.authName);
+            })
+            .catch(function (err) {
+              ui.authLoading = false;
+              var code = err && err.code ? err.code : "";
+              if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+                ui.authError = "Naam of wachtwoord klopt niet.";
+              } else if (code === "auth/email-already-in-use") {
+                ui.authError = "Deze naam bestaat al. Kies 'Log in' in plaats van account aanmaken.";
+              } else if (code === "auth/weak-password") {
+                ui.authError = "Kies een wachtwoord van minimaal 6 tekens.";
+              } else {
+                ui.authError = "Inloggen mislukt: " + (err.message || code);
+              }
+              render();
+            });
         }
       });
 
-      // Start de app direct
-      render();
+      function loadUserDataFromFirestore(uid, fallbackName) {
+        if (!fbDb) {
+          ui.screen = "dashboard";
+          render();
+          return;
+        }
+        var ref = doc(fbDb, "users", uid);
+        getDoc(ref)
+          .then(function (snap) {
+            if (snap.exists()) {
+              var remote = snap.data();
+              var base = createInitialState();
+              state = Object.assign({}, base, remote);
+              state.profile = Object.assign({}, base.profile, remote.profile || {});
+              state.categories = Object.assign({}, base.categories, remote.categories || {});
+            } else {
+              if (fallbackName) state.profile.name = fallbackName;
+              setDoc(ref, state, { merge: true });
+            }
+            ui.syncStatus = "☁️ Opgeslagen";
+            ui.screen = "dashboard";
+            render();
+          })
+          .catch(function (err) {
+            console.error("Fout bij laden uit Firestore:", err);
+            ui.syncStatus = "⚠️ Lokaal";
+            ui.screen = "dashboard";
+            render();
+          });
+      }
+
+      // Luister of iemand al is ingelogd
+      if (fbAuth) {
+        onAuthStateChanged(fbAuth, function (user) {
+          if (user) {
+            currentUser = user;
+            loadUserDataFromFirestore(user.uid);
+          } else {
+            currentUser = null;
+            ui.screen = "auth";
+            render();
+          }
+        });
+      } else {
+        // Geen config ingevuld: toon het inlogscherm met uitleg
+        render();
+      }
     })();
   </script>
 </body>
