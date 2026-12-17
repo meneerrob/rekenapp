@@ -543,6 +543,157 @@
       font-size: 14px;
       background: #fff;
     }
+
+    /* =====================================================================
+       V1.2.0: ONDER ELKAAR KLADBLOK, BREUKENINVOER, EINDBAAS & KALENDER
+       ===================================================================== */
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .fraction-input-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 8px 16px;
+      min-width: 110px;
+    }
+
+    .fraction-input-wrap:focus-within {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .frac-box {
+      width: 72px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      border: none;
+      background: transparent;
+      outline: none;
+      padding: 2px 0;
+    }
+
+    .frac-line {
+      width: 100%;
+      height: 3px;
+      background: var(--text);
+      border-radius: 999px;
+      margin: 2px 0;
+    }
+
+    .scratchpad-box {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .stacked-mul {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.2;
+      padding: 8px 18px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .stacked-mul-line {
+      width: 100%;
+      border-top: 3px solid var(--text);
+      margin-top: 4px;
+    }
+
+    .split-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      max-width: 300px;
+    }
+
+    .split-mini-input {
+      width: 96px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: right;
+      background: #fff;
+    }
+
+    .split-mini-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .boss-banner {
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 55%, #ea580c 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .cal-day {
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .cal-day.active {
+      background: #d1fae5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .cal-day.today {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
   </style>
 </head>
 <body>
@@ -585,6 +736,29 @@
       // OPSLAG (LOCALSTORAGE MET FALLBACK)
       // =====================================================================
       var STORAGE_KEY = "rekenavontuur_groeps7_standalone_v1";
+      var APP_VERSION = "v1.2.0";
+      var RELEASE_NOTES = [
+        {
+          version: "v1.2.0",
+          date: "Dec 2026",
+          items: [
+            "Interactief onder-elkaar splitskladblok bij vermenigvuldigen (18 boven 83 → 3×8, 3×10, 80×8, 80×10 → optellen).",
+            "Visuele breukeninvoer (teller boven noemer met deelstreep) bij alle breuksommen.",
+            "Eindbaas-gevecht ('De Breuken-Draak') aan het einde van een level voor extra munten.",
+            "Ouder-dashboard uitgebreid met een 14-daagse activiteitenkalender en een lijst met de laatste 5 lastige sommen.",
+            "Direct na de uitleg van een foute som kun je nu kiezen voor 'Probeer een soortgelijke!'.",
+            "Versienummer in de header en Release Notes in het ouder-dashboard toegevoegd."
+          ]
+        },
+        {
+          version: "v1.1.0",
+          date: "Dec 2026",
+          items: [
+            "Volledig zelfstandige HTML/JS webapp zonder externe dependencies voor stabiele preview.",
+            "Adaptief niveau, 6-stappen hulpmechanisme met SVG-modellen, streaks, badges en beloningenwinkel."
+          ]
+        }
+      ];
       var memStore = {};
 
       function readStorage() {
@@ -721,7 +895,7 @@
       function createInitialState() {
         return {
           profile: {
-            name: "Mick",
+            name: "Daan",
             avatar: "fox",
             equippedAccessory: "none",
             pin: "1234",
@@ -753,7 +927,11 @@
           errorHistory: [],
           badges: [],
           rewards: JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
-          rewardRequests: []
+          rewardRequests: [],
+          activityDays: {},
+          recentMistakes: [],
+          bossReady: false,
+          bossWins: 0
         };
       }
 
@@ -895,8 +1073,12 @@
         var b = randInt(12, 24 + diff * 12);
         var tens = Math.floor(b / 10) * 10;
         var ones = b % 10;
-        var part1 = a * tens;
-        var part2 = a * ones;
+        var aTens = Math.floor(a / 10) * 10;
+        var aOnes = a % 10;
+        var p1 = ones * aOnes;
+        var p2 = ones * aTens;
+        var p3 = tens * aOnes;
+        var p4 = tens * aTens;
         var ans = a * b;
         return {
           id: "mul_" + Date.now() + "_" + randInt(100, 999),
@@ -906,14 +1088,16 @@
           prompt: "Hoeveel is " + a + " × " + b + "?",
           expected: ans,
           answerDisplay: String(ans),
-          hint: "Splits " + b + " in " + tens + " en " + ones + ". Reken eerst " + a + " × " + tens + " uit!",
+          hint: "Zet " + a + " boven " + b + " en reken uit: " + ones + "×" + aOnes + ", " + ones + "×" + aTens + ", " + tens + "×" + aOnes + " en " + tens + "×" + aTens + ".",
           steps: [
-            "Splits " + b + " in " + tens + " + " + ones + ".",
-            "Stap 1: " + a + " × " + tens + " = " + part1,
-            "Stap 2: " + a + " × " + ones + " = " + part2,
-            "Tel op: " + part1 + " + " + part2 + " = " + ans
+            "Schrijf " + a + " boven " + b + " onder elkaar.",
+            ones + " × " + aOnes + " = " + p1,
+            ones + " × " + aTens + " = " + p2,
+            tens + " × " + aOnes + " = " + p3,
+            tens + " × " + aTens + " = " + p4,
+            "Tel alles bij elkaar op: " + p1 + " + " + p2 + " + " + p3 + " + " + p4 + " = " + ans
           ],
-          visual: { type: "split", a: a, tens: tens, ones: ones, part1: part1, part2: part2, ans: ans }
+          visual: { type: "split", a: a, b: b, aTens: aTens, aOnes: aOnes, tens: tens, ones: ones, p1: p1, p2: p2, p3: p3, p4: p4, ans: ans }
         };
       }
 
@@ -1126,12 +1310,19 @@
         if (visual.type === "split") {
           return (
             '<div class="visual-box">' +
-            '<div style="font-size:12px;font-weight:800;color:#1d4ed8;text-transform:uppercase;">Splitsmodel</div>' +
-            '<div style="margin-top:8px;font-weight:800;">' +
-            visual.a + " × " + visual.tens + " = " + visual.part1 + " &nbsp;|&nbsp; " +
-            visual.a + " × " + visual.ones + " = " + visual.part2 +
+            '<div style="font-size:12px;font-weight:800;color:#1d4ed8;text-transform:uppercase;margin-bottom:8px;">Onder elkaar splitsen</div>' +
+            '<div class="stacked-mul">' +
+            "<div>" + visual.a + "</div>" +
+            "<div>× " + visual.b + "</div>" +
+            '<div class="stacked-mul-line"></div>' +
             "</div>" +
-            '<div style="margin-top:6px;font-size:14px;color:#334155;">Totaal: ' + visual.part1 + " + " + visual.part2 + " = <b>" + visual.ans + "</b></div>" +
+            '<div style="font-size:14px;font-weight:800;color:#334155;line-height:1.8;">' +
+            visual.ones + " × " + visual.aOnes + " = " + visual.p1 + "<br/>" +
+            visual.ones + " × " + visual.aTens + " = " + visual.p2 + "<br/>" +
+            visual.tens + " × " + visual.aOnes + " = " + visual.p3 + "<br/>" +
+            visual.tens + " × " + visual.aTens + " = " + visual.p4 + "<br/>" +
+            '<span style="color:#1d4ed8;">Totaal: ' + visual.p1 + " + " + visual.p2 + " + " + visual.p3 + " + " + visual.p4 + " = <b>" + visual.ans + "</b></span>" +
+            "</div>" +
             "</div>"
           );
         }
@@ -1186,6 +1377,10 @@
             merged.dailyChallengeProgress = 0;
             merged.dailyChallengeDone = false;
           }
+          if (!merged.activityDays || typeof merged.activityDays !== "object") merged.activityDays = {};
+          if (!Array.isArray(merged.recentMistakes)) merged.recentMistakes = [];
+          if (typeof merged.bossReady !== "boolean") merged.bossReady = false;
+          if (typeof merged.bossWins !== "number") merged.bossWins = 0;
           return merged;
         }
         return base;
@@ -1198,6 +1393,10 @@
         confetti: false,
         session: null,
         inputVal: "",
+        fracNum: "",
+        fracDen: "",
+        showScratchpad: false,
+        splitVals: { p1: "", p2: "", p3: "", p4: "", sum: "" },
         attempt: 1, // 1 | 2 | "explained"
         feedback: null,
         pinInput: "",
@@ -1288,6 +1487,12 @@
           }
         } else if (mode === "review") {
           queue = state.errorHistory.slice(0, 6);
+        } else if (mode === "boss") {
+          var bossCats = ["multiply", "fractions_add", "fractions_mul", "word_problems", "fractions_add"];
+          for (var b = 0; b < bossCats.length; b++) {
+            var bc = bossCats[b];
+            queue.push(generateProblem(bc, Math.min(5, state.categories[bc].level + 1)));
+          }
         }
 
         if (queue.length === 0) {
@@ -1302,16 +1507,22 @@
           index: 0,
           earnedXp: 0,
           earnedCoins: 0,
+          bossHearts: mode === "boss" ? queue.length : 0,
+          bossMaxHearts: mode === "boss" ? queue.length : 0,
           finished: false
         };
         ui.inputVal = "";
+        ui.fracNum = "";
+        ui.fracDen = "";
+        ui.showScratchpad = false;
+        ui.splitVals = { p1: "", p2: "", p3: "", p4: "", sum: "" };
         ui.attempt = 1;
         ui.feedback = null;
         ui.screen = "practice";
         render();
       }
 
-      function applyAnswerOutcome(problem, outcomeType, usedHint) {
+      function applyAnswerOutcome(problem, outcomeType, usedHint, rawUserAnswer) {
         var prevLevel = getLevelInfo(state.xp).level;
         var gainedXp = 0;
         var gainedCoins = 0;
@@ -1345,6 +1556,13 @@
             if (!exists) {
               s.errorHistory = [problem].concat(s.errorHistory).slice(0, 25);
             }
+            s.recentMistakes = [{
+              prompt: problem.prompt,
+              userAnswer: rawUserAnswer || "—",
+              correctAnswer: problem.answerDisplay,
+              category: problem.category,
+              date: todayKey()
+            }].concat(s.recentMistakes || []).slice(0, 5);
           }
 
           if (outcomeType !== "wrong") {
@@ -1356,6 +1574,10 @@
             gainedCoins += 15;
             bonusText = " 🔥 Streak-bonus (" + s.streak + " op rij): +30 XP!";
           }
+
+          var tKey = todayKey();
+          if (!s.activityDays) s.activityDays = {};
+          s.activityDays[tKey] = (s.activityDays[tKey] || 0) + 1;
 
           s.longestStreak = Math.max(s.longestStreak, s.streak);
           s.dailyCount += 1;
@@ -1381,12 +1603,19 @@
             }
           }
 
+          if (getLevelInfo(s.xp).level > prevLevel) {
+            s.bossReady = true;
+          }
+
           unlockedBadge = checkBadges();
         });
 
         if (ui.session) {
           ui.session.earnedXp += gainedXp;
           ui.session.earnedCoins += gainedCoins;
+          if (ui.session.mode === "boss" && outcomeType !== "wrong") {
+            ui.session.bossHearts = Math.max(0, ui.session.bossHearts - 1);
+          }
         }
 
         var newLevel = getLevelInfo(state.xp).level;
@@ -1394,7 +1623,7 @@
           triggerConfetti();
           playSound("mission", state.profile.soundEnabled);
           if (newLevel > prevLevel) {
-            showToast("LEVEL UP! Je bent nu level " + newLevel + "!");
+            showToast("LEVEL UP! Level " + newLevel + "! De Breuken-Draak staat klaar!");
           } else {
             showToast("Nieuwe badge ontgrendeld!");
           }
@@ -1413,7 +1642,7 @@
           '<div class="topbar-inner">' +
           '<button type="button" data-action="go-dashboard" class="brand">' +
           '<span class="brand-logo">🚀</span>' +
-          '<span><span class="brand-title">RekenAvontuur</span><span class="brand-sub">Groep 7 Webapp</span></span>' +
+          '<span><span class="brand-title">RekenAvontuur <span class="version-badge">' + APP_VERSION + '</span></span><span class="brand-sub">Groep 7 Webapp</span></span>' +
           "</button>" +
           '<div class="hud-group">' +
           '<span class="pill pill-streak">🔥 ' + state.streak + "</span>" +
@@ -1505,6 +1734,19 @@
           "</button>" +
           "</section>" +
 
+          (state.bossReady
+            ? '<section style="margin-top:20px;">' +
+              '<button type="button" data-action="start-boss" class="boss-banner" style="width:100%;text-align:left;">' +
+              "<div>" +
+              '<div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0.05em;opacity:0.9;">🐉 EINDBAAS-GEVECHT VRIJGESPEELD!</div>' +
+              '<div style="font-size:22px;font-weight:900;margin-top:2px;">Versla De Breuken-Draak</div>' +
+              '<div style="font-size:13px;font-weight:700;opacity:0.95;margin-top:2px;">Elke goede som haalt een hartje weg. Bonus: +100 munten & +120 XP!</div>' +
+              "</div>" +
+              '<span style="background:#fef3c7;color:#78350f;padding:12px 20px;border-radius:14px;font-weight:900;font-size:15px;">⚔️ Vecht nu!</span>' +
+              "</button>" +
+              "</section>"
+            : "") +
+
           '<section class="grid-2" style="margin-top:20px;">' +
           '<div class="card">' +
           '<h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">🏅 Persoonlijke records</h3>' +
@@ -1562,7 +1804,61 @@
             '<div style="font-size:12px;font-weight:900;color:#64748b;text-transform:uppercase;margin-bottom:6px;">Stapsgewijze uitleg</div>' +
             '<ol style="margin:0;padding-left:20px;font-size:14px;font-weight:700;color:#334155;">' + lis + "</ol>" +
             "</div>" +
-            visualHtml(problem.visual);
+            visualHtml(problem.visual) +
+            '<div style="margin-top:12px;text-align:right;">' +
+            '<button type="button" data-action="practice-similar" class="btn-secondary" style="background:#eef2ff;color:#4338ca;border-color:#c7d2fe;">🔁 Probeer een soortgelijke!</button>' +
+            "</div>";
+        }
+
+        var bossBarHtml = "";
+        if (s.mode === "boss") {
+          var hearts = "";
+          for (var h = 0; h < s.bossMaxHearts; h++) {
+            hearts += h < s.bossHearts ? "❤️" : "🖤";
+          }
+          bossBarHtml =
+            '<div class="boss-banner">' +
+            '<div style="font-weight:900;font-size:18px;">🐉 De Breuken-Draak</div>' +
+            '<div style="font-size:20px;letter-spacing:3px;">' + hearts + "</div>" +
+            "</div>";
+        }
+
+        var inputControlHtml = "";
+        if (problem.type === "fraction") {
+          inputControlHtml =
+            '<div class="fraction-input-wrap">' +
+            '<input id="frac-num" type="text" inputmode="numeric" class="frac-box" value="' + escapeHtml(ui.fracNum) + '" ' + (isDone ? "disabled" : "") + ' placeholder="teller" />' +
+            '<div class="frac-line"></div>' +
+            '<input id="frac-den" type="text" inputmode="numeric" class="frac-box" value="' + escapeHtml(ui.fracDen) + '" ' + (isDone ? "disabled" : "") + ' placeholder="noemer" />' +
+            "</div>";
+        } else {
+          inputControlHtml =
+            '<input id="answer-input" type="text" class="answer-input" value="' + escapeHtml(ui.inputVal) + '" ' + (isDone ? "disabled" : "") + ' placeholder="Typ je antwoord..." />';
+        }
+
+        var scratchpadHtml = "";
+        if (problem.category === "multiply" && problem.visual && problem.visual.type === "split" && !isDone) {
+          var v = problem.visual;
+          scratchpadHtml =
+            '<div style="margin-top:14px;">' +
+            '<button type="button" data-action="toggle-scratchpad" class="btn-secondary" style="font-size:13px;padding:8px 14px;">' +
+            (ui.showScratchpad ? "✖ Verberg kladblok" : "📝 Hulp bij splitsen (onder elkaar)") +
+            "</button>" +
+            (ui.showScratchpad
+              ? '<div class="scratchpad-box">' +
+                '<div class="stacked-mul">' +
+                "<div>" + v.a + "</div>" +
+                "<div>× " + v.b + "</div>" +
+                '<div class="stacked-mul-line"></div>' +
+                "</div>" +
+                '<div class="split-row"><span>' + v.ones + " × " + v.aOnes + ' =</span><input type="text" inputmode="numeric" data-split="p1" class="split-mini-input" value="' + escapeHtml(ui.splitVals.p1) + '" /></div>' +
+                '<div class="split-row"><span>' + v.ones + " × " + v.aTens + ' =</span><input type="text" inputmode="numeric" data-split="p2" class="split-mini-input" value="' + escapeHtml(ui.splitVals.p2) + '" /></div>' +
+                '<div class="split-row"><span>' + v.tens + " × " + v.aOnes + ' =</span><input type="text" inputmode="numeric" data-split="p3" class="split-mini-input" value="' + escapeHtml(ui.splitVals.p3) + '" /></div>' +
+                '<div class="split-row"><span>' + v.tens + " × " + v.aTens + ' =</span><input type="text" inputmode="numeric" data-split="p4" class="split-mini-input" value="' + escapeHtml(ui.splitVals.p4) + '" /></div>' +
+                '<div class="split-row" style="border-top:2px solid #cbd5e1;padding-top:8px;margin-top:8px;"><span>Samen =</span><input type="text" inputmode="numeric" data-split="sum" class="split-mini-input" value="' + escapeHtml(ui.splitVals.sum) + '" /></div>' +
+                "</div>"
+              : "") +
+            "</div>";
         }
 
         return (
@@ -1571,15 +1867,17 @@
           '<button type="button" data-action="go-dashboard" class="btn-secondary">← Stoppen</button>' +
           '<span style="font-size:12px;font-weight:900;background:#e2e8f0;padding:5px 12px;border-radius:999px;">Som ' + (s.index + 1) + " van " + s.queue.length + "</span>" +
           "</div>" +
+          bossBarHtml +
           '<div class="progress-track-light" style="margin-bottom:20px;"><div class="progress-fill-indigo" style="width:' + pct + '%;"></div></div>' +
           '<div class="card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">' +
           '<span style="font-size:12px;font-weight:900;background:#f1f5f9;padding:5px 12px;border-radius:999px;">' + cat.emoji + " " + escapeHtml(cat.title) + " • Niveau " + problem.difficulty + "</span>" +
-          (problem.type === "fraction" ? '<span style="font-size:12px;font-weight:600;color:#64748b;">Typ als breuk, bijv. 3/4</span>' : "") +
+          (problem.type === "fraction" ? '<span style="font-size:12px;font-weight:600;color:#64748b;">Vul teller en noemer in</span>' : "") +
           "</div>" +
           '<h2 style="margin:0;font-size:26px;font-weight:900;line-height:1.25;">' + escapeHtml(problem.prompt) + "</h2>" +
-          '<form id="answer-form" class="practice-row">' +
-          '<input id="answer-input" type="text" class="answer-input" value="' + escapeHtml(ui.inputVal) + '" ' + (isDone ? "disabled" : "") + ' placeholder="' + (problem.type === "fraction" ? "Bijv. 3/4" : "Typ je antwoord...") + '" />' +
+          scratchpadHtml +
+          '<form id="answer-form" class="practice-row" style="align-items:center;">' +
+          inputControlHtml +
           (!isDone
             ? '<button type="submit" class="btn-primary" style="padding:14px 24px;font-size:16px;">Controleren</button>'
             : '<button type="button" data-action="next-problem" class="btn-success" style="padding:14px 24px;font-size:16px;">' + (s.index + 1 >= s.queue.length ? "Afronden!" : "Volgende som →") + "</button>") +
@@ -1745,18 +2043,62 @@
             "</div>";
         }
 
+        // 14-daagse activiteitenkalender
+        var calDaysHtml = "";
+        var tDate = new Date();
+        var tStr = todayKey();
+        for (var dOff = 13; dOff >= 0; dOff--) {
+          var dt = new Date(tDate.getTime() - dOff * 86400000);
+          var dKey = dt.toISOString().slice(0, 10);
+          var cnt = (state.activityDays && state.activityDays[dKey]) || 0;
+          var label = dt.getDate() + "/" + (dt.getMonth() + 1);
+          calDaysHtml +=
+            '<div class="cal-day' + (cnt > 0 ? " active" : "") + (dKey === tStr ? " today" : "") + '">' +
+            "<div>" + label + "</div>" +
+            '<div style="font-size:13px;font-weight:900;margin-top:2px;">' + (cnt > 0 ? cnt : "—") + "</div>" +
+            "</div>";
+        }
+
+        // Laatste 5 lastige sommen
+        var mistakesHtml = (!state.recentMistakes || state.recentMistakes.length === 0)
+          ? '<p style="font-size:14px;color:#64748b;margin:0;">Nog geen lastige sommen geregistreerd.</p>'
+          : state.recentMistakes.map(function (m) {
+              return (
+                '<div style="padding:10px 12px;background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;margin-bottom:8px;font-size:13px;">' +
+                '<div style="font-weight:800;color:#0f172a;">' + escapeHtml(m.prompt) + "</div>" +
+                '<div style="margin-top:3px;color:#475569;">Ingevuld: <b style="color:#be123c;">' + escapeHtml(m.userAnswer) + '</b> &nbsp;|&nbsp; Juist: <b style="color:#047857;">' + escapeHtml(m.correctAnswer) + "</b></div>" +
+                "</div>"
+              );
+            }).join("");
+
+        // Release notes
+        var releaseHtml = RELEASE_NOTES.map(function (rn) {
+          var items = rn.items.map(function (it) { return "<li>" + escapeHtml(it) + "</li>"; }).join("");
+          return (
+            '<div style="padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:10px;">' +
+            '<div style="font-weight:900;font-size:14px;margin-bottom:4px;">' + escapeHtml(rn.version) + ' <span style="color:#64748b;font-weight:600;">(' + escapeHtml(rn.date) + ")</span></div>" +
+            '<ul style="margin:0;padding-left:18px;font-size:13px;color:#334155;line-height:1.6;">' + items + "</ul>" +
+            "</div>"
+          );
+        }).join("");
+
         return (
           '<main class="container">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">' +
-          '<div><h1 style="margin:0;font-size:24px;font-weight:900;">Ouder-dashboard</h1><div style="font-size:14px;color:#64748b;">Beheer en analyse voor ' + escapeHtml(state.profile.name) + "</div></div>" +
+          '<div><h1 style="margin:0;font-size:24px;font-weight:900;">Ouder-dashboard <span class="version-badge">' + APP_VERSION + '</span></h1><div style="font-size:14px;color:#64748b;">Beheer en analyse voor ' + escapeHtml(state.profile.name) + "</div></div>" +
           '<button type="button" data-action="go-dashboard" class="btn-secondary">Terug naar kind</button>' +
           "</div>" +
 
           '<div class="card" style="margin-bottom:20px;"><h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">Analyse & Niveau per onderdeel</h2>' + catRows + "</div>" +
 
+          '<div class="grid-2" style="margin-bottom:20px;">' +
+          '<div class="card"><h2 style="margin:0 0 8px;font-size:18px;font-weight:900;">📅 Activiteitenkalender (14 dagen)</h2><div class="calendar-grid">' + calDaysHtml + "</div></div>" +
+          '<div class="card"><h2 style="margin:0 0 10px;font-size:18px;font-weight:900;">🔍 Laatste 5 lastige sommen</h2>' + mistakesHtml + "</div>" +
+          "</div>" +
+
           '<div class="card" style="margin-bottom:20px;"><h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">Beloningsaanvragen</h2>' + reqRows + "</div>" +
 
-          '<div class="card">' +
+          '<div class="card" style="margin-bottom:20px;">' +
           '<h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">Beloning toevoegen & Instellingen</h2>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">' +
           '<input id="new-reward-title" type="text" class="field-input" style="flex:1;min-width:180px;" value="' + escapeHtml(ui.newRewardTitle) + '" placeholder="Nieuwe beloning..." />' +
@@ -1773,6 +2115,8 @@
           '<button type="button" data-action="ask-reset" class="btn-danger">Voortgang resetten</button>' +
           "</div>" +
           "</div>" +
+
+          '<div class="card"><h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">📝 Release Notes</h2>' + releaseHtml + "</div>" +
           confirmModal +
           "</main>"
         );
@@ -1806,10 +2150,26 @@
         appEl.innerHTML = renderConfetti() + renderHeader() + mainHtml + toastHtml;
 
         if (ui.screen === "practice") {
+          var fracNumEl = document.getElementById("frac-num");
           var ansInput = document.getElementById("answer-input");
-          if (ansInput && !ansInput.disabled) ansInput.focus();
+          if (fracNumEl && !fracNumEl.disabled) fracNumEl.focus();
+          else if (ansInput && !ansInput.disabled) ansInput.focus();
         }
       }
+
+      appEl.addEventListener("input", function (ev) {
+        var target = ev.target;
+        if (!target) return;
+        var splitKey = target.getAttribute("data-split");
+        if (splitKey) {
+          ui.splitVals[splitKey] = target.value;
+          if (splitKey === "sum") {
+            ui.inputVal = target.value;
+            var mainInp = document.getElementById("answer-input");
+            if (mainInp) mainInp.value = target.value;
+          }
+        }
+      });
 
       appEl.addEventListener("click", function (ev) {
         var target = ev.target;
@@ -1838,17 +2198,41 @@
           startSession("challenge");
         } else if (action === "start-review") {
           startSession("review");
+        } else if (action === "start-boss") {
+          startSession("boss");
+        } else if (action === "toggle-scratchpad") {
+          ui.showScratchpad = !ui.showScratchpad;
+          render();
+        } else if (action === "practice-similar") {
+          var curS = ui.session;
+          if (!curS) return;
+          var curP = curS.queue[curS.index];
+          var simP = generateProblem(curP.category, curP.difficulty);
+          curS.queue.splice(curS.index + 1, 0, simP);
+          curS.index += 1;
+          ui.inputVal = "";
+          ui.fracNum = "";
+          ui.fracDen = "";
+          ui.showScratchpad = false;
+          ui.splitVals = { p1: "", p2: "", p3: "", p4: "", sum: "" };
+          ui.attempt = 1;
+          ui.feedback = null;
+          render();
         } else if (action === "next-problem") {
           var s = ui.session;
           if (!s) return;
           if (s.index + 1 >= s.queue.length) {
-            var bXp = s.mode === "mission" ? 60 : (s.mode === "challenge" ? 80 : 30);
-            var bCoins = s.mode === "mission" ? 30 : (s.mode === "challenge" ? 40 : 15);
+            var bXp = s.mode === "mission" ? 60 : (s.mode === "challenge" ? 80 : (s.mode === "boss" ? 120 : 30));
+            var bCoins = s.mode === "mission" ? 30 : (s.mode === "challenge" ? 40 : (s.mode === "boss" ? 100 : 15));
             commitState(function (st) {
               st.xp += bXp;
               st.coins += bCoins;
               if (s.mode === "mission") st.missionsCompleted += 1;
               if (s.mode === "challenge") st.dailyChallengeDone = true;
+              if (s.mode === "boss") {
+                st.bossReady = false;
+                st.bossWins = (st.bossWins || 0) + 1;
+              }
               checkBadges();
             });
             s.earnedXp += bXp;
@@ -1860,6 +2244,10 @@
           } else {
             s.index += 1;
             ui.inputVal = "";
+            ui.fracNum = "";
+            ui.fracDen = "";
+            ui.showScratchpad = false;
+            ui.splitVals = { p1: "", p2: "", p3: "", p4: "", sum: "" };
             ui.attempt = 1;
             ui.feedback = null;
             render();
@@ -1962,7 +2350,7 @@
           });
           render();
         } else if (target.id === "cfg-name") {
-          var n = target.value.trim() || "Mick";
+          var n = target.value.trim() || "Daan";
           commitState(function (st) { st.profile.name = n; });
           render();
         } else if (target.id === "cfg-pin") {
@@ -1979,19 +2367,27 @@
         if (!form) return;
         if (form.id === "answer-form") {
           ev.preventDefault();
-          var inp = document.getElementById("answer-input");
-          ui.inputVal = inp ? inp.value : "";
           if (!ui.session || ui.session.finished || ui.attempt === "explained") return;
           var prob = ui.session.queue[ui.session.index];
+          if (prob.type === "fraction") {
+            var fNumEl = document.getElementById("frac-num");
+            var fDenEl = document.getElementById("frac-den");
+            ui.fracNum = fNumEl ? fNumEl.value.trim() : "";
+            ui.fracDen = fDenEl ? fDenEl.value.trim() : "";
+            ui.inputVal = ui.fracDen ? (ui.fracNum + "/" + ui.fracDen) : ui.fracNum;
+          } else {
+            var inp = document.getElementById("answer-input");
+            ui.inputVal = inp ? inp.value : "";
+          }
           var check = checkAnswer(prob, ui.inputVal);
           if (!check.valid) {
-            ui.feedback = { tone: "warn", text: "Typ eerst een geldig getal of breuk (bijv. 3/4 of 1494)." };
+            ui.feedback = { tone: "warn", text: prob.type === "fraction" ? "Vul een geldige teller en noemer in." : "Typ eerst een geldig getal." };
             render();
             return;
           }
           if (check.correct) {
             var type = ui.attempt === 1 ? "independent" : "hint";
-            var out = applyAnswerOutcome(prob, type, ui.attempt > 1);
+            var out = applyAnswerOutcome(prob, type, ui.attempt > 1, ui.inputVal);
             playSound("correct", state.profile.soundEnabled);
             var simpTip = check.needsSimplify ? " Vereenvoudigd is dit " + prob.answerDisplay + "." : "";
             ui.feedback = {
@@ -2005,7 +2401,7 @@
             ui.feedback = { tone: "hint", text: pick(HINT_MSGS) + " Hint: " + prob.hint };
           } else {
             playSound("hint", state.profile.soundEnabled);
-            var wrongOut = applyAnswerOutcome(prob, "wrong", true);
+            var wrongOut = applyAnswerOutcome(prob, "wrong", true, ui.inputVal);
             ui.attempt = "explained";
             ui.feedback = {
               tone: "explain",
