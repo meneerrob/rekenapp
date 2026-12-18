@@ -761,12 +761,12 @@
     // PLAK HIERONDER JOUW EIGEN FIREBASE CONFIG (UIT DE FIREBASE CONSOLE)
     // =====================================================================
     var firebaseConfig = {
-      apiKey: "AIzaSyDG1o06AXeXahWfkMWrIKqfiBG3fkavVsg",
-      authDomain: "rekenapp-c6fca.firebaseapp.com",
-      projectId: "rekenapp-c6fca",
-      storageBucket: "rekenapp-c6fca.firebasestorage.app",
-      messagingSenderId: "1038711623857",
-      appId: "1:1038711623857:web:08fd2c2b9cffb52da51290"
+      apiKey: "PLAK_HIER_JOUW_API_KEY",
+      authDomain: "PLAK_HIER_JOUW_AUTH_DOMAIN",
+      projectId: "PLAK_HIER_JOUW_PROJECT_ID",
+      storageBucket: "PLAK_HIER_JOUW_STORAGE_BUCKET",
+      messagingSenderId: "PLAK_HIER_JOUW_MESSAGING_SENDER_ID",
+      appId: "PLAK_HIER_JOUW_APP_ID"
     };
 
     var isFirebaseConfigured =
@@ -833,8 +833,18 @@
       // OPSLAG (LOCALSTORAGE MET FALLBACK)
       // =====================================================================
       var STORAGE_KEY = "rekenavontuur_groeps7_standalone_v1";
-      var APP_VERSION = "v1.3.0";
+      var APP_VERSION = "v1.4.0";
       var RELEASE_NOTES = [
+        {
+          version: "v1.4.0",
+          date: "Dec 2026",
+          items: [
+            "De knop 'Hulp bij splitsen (onder elkaar)' verschijnt nu pas nadat de eerste poging niet goed was.",
+            "Tegen De Breuken-Draak kan je niet af gaan: er blijven nieuwe sommen komen tot alle 5 de hartjes weg zijn.",
+            "Nieuwe muntenbalans: 5 munten per goede som en 10 munten bonus voor een voltooide missie.",
+            "Beloningen en prijzen in de winkel bijgewerkt."
+          ]
+        },
         {
           version: "v1.3.0",
           date: "Dec 2026",
@@ -984,15 +994,13 @@
       ];
 
       var DEFAULT_REWARDS = [
-        { id: "r1", title: "15 minuten extra schermtijd", price: 100, emoji: "📱", active: true },
-        { id: "r2", title: "Zelf het avondeten kiezen", price: 250, emoji: "🍝", active: true },
-        { id: "r3", title: "Een filmavond kiezen", price: 300, emoji: "🎬", active: true },
-        { id: "r4", title: "Vriendje uitnodigen om te gamen", price: 400, emoji: "🎮", active: true },
+        { id: "r1", title: "15 minuten extra schermtijd", price: 150, emoji: "📱", active: true },
+        { id: "r2", title: "Zelf het avondeten kiezen", price: 300, emoji: "🍝", active: true },
+        { id: "r3", title: "Een filmavond kiezen", price: 500, emoji: "🎬", active: true },
         { id: "r5", title: "Een ijsje halen", price: 450, emoji: "🍦", active: true },
-        { id: "r6", title: "Pizza bestellen", price: 750, emoji: "🍕", active: true },
-        { id: "r7", title: "Robux-budget", price: 1000, emoji: "🟩", active: true },
-        { id: "r8", title: "Een uitje met papa", price: 1500, emoji: "🎡", active: true },
-        { id: "r9", title: "Een groter cadeau", price: 3000, emoji: "🎁", active: true }
+        { id: "r6", title: "Eten bestellen", price: 750, emoji: "🍕", active: true },
+        { id: "r7", title: "Robux-budget", price: 1500, emoji: "🟩", active: true },
+        { id: "r8", title: "Een uitje met een van de ouders", price: 2500, emoji: "🎡", active: true }
       ];
 
       var POSITIVE_MSGS = [
@@ -1667,19 +1675,19 @@
             c.recent = c.recent.slice(-3).concat(1);
             s.streak += 1;
             gainedXp = 20 + problem.difficulty * 5;
-            gainedCoins = 10 + problem.difficulty * 2;
+            gainedCoins = 5;
           } else if (outcomeType === "hint") {
             c.correctWithHint += 1;
             c.recent = c.recent.slice(-3).concat(0.7);
             s.streak += 1;
             gainedXp = 12 + problem.difficulty * 3;
-            gainedCoins = 6;
+            gainedCoins = 5;
           } else {
             c.wrongAfterExplain += 1;
             c.recent = c.recent.slice(-3).concat(0);
             // Streak wordt bewust nooit verbroken door een fout antwoord
             gainedXp = 5;
-            gainedCoins = 2;
+            gainedCoins = 0;
             var exists = s.errorHistory.some(function (item) { return item.prompt === problem.prompt; });
             if (!exists) {
               s.errorHistory = [problem].concat(s.errorHistory).slice(0, 25);
@@ -1699,7 +1707,6 @@
 
           if (outcomeType !== "wrong" && (s.streak === 5 || s.streak === 10 || s.streak === 20)) {
             gainedXp += 30;
-            gainedCoins += 15;
             bonusText = " 🔥 Streak-bonus (" + s.streak + " op rij): +30 XP!";
           }
 
@@ -2008,7 +2015,7 @@
         }
 
         var scratchpadHtml = "";
-        if (problem.category === "multiply" && problem.visual && problem.visual.type === "split" && !isDone) {
+        if (problem.category === "multiply" && problem.visual && problem.visual.type === "split" && !isDone && ui.attempt >= 2) {
           var v = problem.visual;
           scratchpadHtml =
             '<div style="margin-top:14px;">' +
@@ -2051,7 +2058,7 @@
           inputControlHtml +
           (!isDone
             ? '<button type="submit" class="btn-primary" style="padding:14px 24px;font-size:16px;">Controleren</button>'
-            : '<button type="button" data-action="next-problem" class="btn-success" style="padding:14px 24px;font-size:16px;">' + (s.index + 1 >= s.queue.length ? "Afronden!" : "Volgende som →") + "</button>") +
+            : '<button type="button" data-action="next-problem" class="btn-success" style="padding:14px 24px;font-size:16px;">' + ((s.mode === "boss" ? s.bossHearts === 0 : s.index + 1 >= s.queue.length) ? "Afronden!" : "Volgende som →") + "</button>") +
           "</form>" +
           fbHtml +
           stepsHtml +
@@ -2415,9 +2422,13 @@
         } else if (action === "next-problem") {
           var s = ui.session;
           if (!s) return;
-          if (s.index + 1 >= s.queue.length) {
+          if (s.mode === "boss" && s.bossHearts > 0 && s.index + 1 >= s.queue.length) {
+            var nextCat = pick(["multiply", "fractions_add", "fractions_mul", "word_problems"]);
+            s.queue.push(generateProblem(nextCat, Math.min(5, state.categories[nextCat].level + 1)));
+          }
+          if (s.mode === "boss" ? s.bossHearts === 0 : s.index + 1 >= s.queue.length) {
             var bXp = s.mode === "mission" ? 60 : (s.mode === "challenge" ? 80 : (s.mode === "boss" ? 120 : 30));
-            var bCoins = s.mode === "mission" ? 30 : (s.mode === "challenge" ? 40 : (s.mode === "boss" ? 100 : 15));
+            var bCoins = s.mode === "mission" ? 10 : (s.mode === "challenge" ? 15 : (s.mode === "boss" ? 25 : 5));
             commitState(function (st) {
               st.xp += bXp;
               st.coins += bCoins;
