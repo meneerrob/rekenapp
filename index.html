@@ -6,354 +6,379 @@
   <title>RekenAvontuur – Gamified Reken-Webapp Groep 7</title>
   <style>
     /* =====================================================================
-       FASE 4: GAME-UITSTRALING & KLEURENPALET (100% ZELFSTANDIG)
+       RekenAvontuur - ontwerpsysteem
+       Eén warme hoofdkleur (mandarijn) + 4 accenten, één per rekenonderdeel.
+       Kindgedeelte: ronde, speelse stijl. Ouderdeel (.mode-parent): zakelijk.
        ===================================================================== */
     :root {
-      --bg: #f3f6ff;
-      --surface: #ffffff;
-      --surface-soft: #eef2ff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #dbe4ff;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --accent: #f59e0b;
-      --success: #10b981;
-      --danger: #e11d48;
-      --radius-lg: 26px;
-      --radius-md: 18px;
-      --radius-sm: 12px;
-      --shadow: 0 14px 30px -12px rgba(79, 70, 229, 0.2);
+      --main: #FF7A1A;
+      --main-dark: #D95F00;
+      --main-soft: #FFE8D1;
+      --ink: #2B2340;
+      --muted: #655C7A;
+      --bg: #FFF6EA;
+      --surface: #FFFFFF;
+      --line: #EADFCF;
+
+      --c-mul: #2F6FED;  --c-mul-s: #E4EDFF;  --c-mul-d: #1B3F96;
+      --c-add: #0B8A64;  --c-add-s: #DDF5EA;  --c-add-d: #075D43;
+      --c-frm: #8B4FE0;  --c-frm-s: #EFE6FF;  --c-frm-d: #4F2A92;
+      --c-wrd: #D6336C;  --c-wrd-s: #FFE3EE;  --c-wrd-d: #8E1F47;
+
+      --good: #0B8A64;   --good-s: #DDF5EA;
+      --soft-blue: #E4EDFF; --soft-blue-d: #1B3F96;
+      --soft-orange: #FFEBD2; --soft-orange-d: #8A4300;
+
+      --radius: 24px;
+      --radius-sm: 16px;
+      --shadow: 0 10px 26px -10px rgba(90, 55, 20, 0.28);
+      --font-round: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+      --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
+    .cat-multiply { --c: var(--c-mul); --cs: var(--c-mul-s); --cd: var(--c-mul-d); }
+    .cat-fractions_add { --c: var(--c-add); --cs: var(--c-add-s); --cd: var(--c-add-d); }
+    .cat-fractions_mul { --c: var(--c-frm); --cs: var(--c-frm-s); --cd: var(--c-frm-d); }
+    .cat-word_problems { --c: var(--c-wrd); --cs: var(--c-wrd-s); --cd: var(--c-wrd-d); }
 
     * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #fdf4ff 100%);
-      color: var(--text);
-      line-height: 1.5;
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-text);
+      font-size: 18px;
+      line-height: 1.45;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, #FFE2BF 0, transparent 32%),
+        radial-gradient(circle at 96% 8%, #DCEBFF 0, transparent 30%),
+        radial-gradient(circle at 80% 100%, #F2E4FF 0, transparent 34%),
+        var(--bg);
+      background-attachment: fixed;
       -webkit-font-smoothing: antialiased;
     }
+    h1, h2, h3, .round { font-family: var(--font-round); font-weight: 800; letter-spacing: -0.01em; margin: 0; }
+    button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: none; padding: 0; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    :focus-visible { outline: 4px solid #1B3F96; outline-offset: 3px; border-radius: 12px; }
+    .ico { display: inline-block; vertical-align: middle; flex: none; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    button, input, select, textarea { font-family: inherit; }
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    /* ---------- knoppen ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 52px; padding: 12px 24px; border-radius: 18px;
+      font-family: var(--font-round); font-weight: 800; font-size: 19px; line-height: 1.1;
+      border-bottom: 5px solid rgba(0, 0, 0, .18);
+      transition: transform .12s ease, filter .15s ease, box-shadow .15s ease;
     }
-    button:active:not(:disabled) { transform: scale(0.97); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: 3px; }
+    .btn-primary { background: var(--main); color: var(--ink); border-bottom-color: var(--main-dark); }
+    .btn-success { background: var(--good); color: #fff; border-bottom-color: var(--c-add-d); }
+    .btn-secondary { background: #fff; color: var(--ink); border: 2px solid var(--line); border-bottom: 5px solid var(--line); font-weight: 700; }
+    .btn-soft { background: var(--main-soft); color: var(--soft-orange-d); border-bottom-color: #F2C79B; }
+    .btn-danger { background: #fff; color: #8E1F47; border: 2px solid #F0B7CB; border-bottom: 5px solid #F0B7CB; }
+    .btn-big { min-height: 72px; padding: 16px 40px; font-size: 28px; border-radius: 24px; }
+    .btn-small { min-height: 44px; padding: 8px 16px; font-size: 18px; border-radius: 14px; }
 
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 2px solid var(--border);
-    }
-
-    .topbar-inner {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand { display: flex; align-items: center; gap: 10px; text-align: left; padding: 4px; }
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #4f46e5, #ec4899);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
-    }
-    .brand-title { font-weight: 900; font-size: 19px; line-height: 1.1; display: block; }
-    .brand-sub { font-size: 12px; font-weight: 700; color: var(--muted); display: block; }
-
-    .hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    /* ---------- kop ---------- */
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); border-bottom: 2px solid var(--line); }
+    .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-align: left; border-radius: 16px; min-height: 48px; }
+    .brand-logo { width: 46px; height: 46px; border-radius: 16px; background: var(--main); display: grid; place-items: center; box-shadow: inset 0 -4px 0 var(--main-dark); }
+    .brand-title { font-family: var(--font-round); font-weight: 900; font-size: 22px; line-height: 1; display: block; }
+    .hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 800;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
+      position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 16px;
+      border-radius: 999px; font-family: var(--font-round); font-weight: 800; font-size: 20px; background: #fff; border: 2px solid var(--line);
     }
-    .pill-streak { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
-    .pill-coins { background: #fffbeb; border-color: #fde68a; color: #92400e; }
-    .pill-shop { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-    .pill-parent { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
-    .pill-logout { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
-    .cloud-pill { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; font-size: 12px; }
+    .pill-streak { background: #FFF1E2; border-color: #FFD3A8; }
+    .pill-coins { background: #FFF6D6; border-color: #FFE08A; }
+    .pill-shop { background: var(--c-add-s); border-color: #A8E3CB; color: var(--c-add-d); }
+    .pill-quiet { background: #fff; color: var(--muted); font-size: 18px; font-weight: 700; }
+    .pill-icon { width: 46px; padding: 0; justify-content: center; }
+    .notif-dot { position: absolute; top: -6px; right: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--c-mul); color: #fff; font-size: 15px; font-weight: 900; display: grid; place-items: center; }
+    .sync-dot { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 999px; background: #fff; border: 2px solid var(--line); }
 
-    .notif-dot {
-      position: absolute;
-      top: -5px;
-      right: -5px;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: #e11d48;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 900;
-      display: grid;
-      place-items: center;
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 20px 64px; }
+    .container-narrow { max-width: 900px; margin: 0 auto; padding: 12px 20px 64px; }
+
+    .card { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+    .card h2, .card h3 { font-size: 24px; margin-bottom: 14px; }
+    .section-title { font-size: 28px; margin: 32px 0 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+
+    .banner { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--radius-sm); font-weight: 700; margin-bottom: 18px; }
+    .banner-good { background: var(--good-s); color: var(--c-add-d); border: 2px solid #A8E3CB; }
+    .banner-soft { background: var(--soft-blue); color: var(--soft-blue-d); border: 2px solid #BFD3FF; }
+    .banner .btn { margin-left: auto; }
+
+    /* ---------- startscherm: de wereld ---------- */
+    .world-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+    .world-top h1 { font-size: 36px; }
+    .world-sub { color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .chips { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .chip { display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 6px 16px 6px 8px; min-height: 48px; font-family: var(--font-round); font-weight: 800; }
+    .chip-lvl { background: var(--main); border-color: var(--main-dark); color: var(--ink); padding: 6px 18px; }
+    .xpbar { display: flex; align-items: center; gap: 10px; }
+    .xpbar .track { width: 150px; height: 14px; background: #F0E6D6; border-radius: 999px; overflow: hidden; }
+    .xpbar .fill { height: 100%; background: linear-gradient(90deg, #FFC531, var(--main)); border-radius: 999px; transition: width .5s ease; }
+    .xpbar span { font-size: 18px; }
+
+    .scene { position: relative; width: 100%; aspect-ratio: 900 / 250; border-radius: 32px; overflow: hidden; border: 3px solid #fff; box-shadow: var(--shadow); background: #CFEBFF; }
+    .scene > svg.scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .stop { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .stop-disc { width: clamp(44px, 6.4vw, 74px); height: clamp(44px, 6.4vw, 74px); border-radius: 50%; display: grid; place-items: center; background: #fff; border: 4px solid #fff; box-shadow: 0 6px 12px rgba(40, 30, 60, .22); position: relative; }
+    .stop-disc svg { width: 70%; height: 70%; }
+    .stop.done .stop-disc { background: #DDF5EA; border-color: #0B8A64; }
+    .stop.now .stop-disc { background: var(--main-soft); border-color: var(--main); transform: scale(1.12); }
+    .stop.next .stop-disc { border: 4px dashed var(--main-dark); background: rgba(255, 255, 255, .85); }
+    .stop.far .stop-disc { opacity: .75; }
+    .stop-tick { position: absolute; right: -6px; bottom: -6px; width: 28px; height: 28px; border-radius: 50%; background: #0B8A64; color: #fff; display: grid; place-items: center; border: 3px solid #fff; }
+    .stop-label { font-family: var(--font-round); font-weight: 800; font-size: 18px; background: rgba(255, 255, 255, .94); padding: 1px 12px; border-radius: 999px; white-space: nowrap; }
+    .stop-tag { font-weight: 800; font-size: 18px; background: var(--ink); color: #fff; padding: 1px 12px; border-radius: 999px; white-space: nowrap; }
+    .scene-avatar { position: absolute; transform: translate(-50%, -88%); width: clamp(54px, 7.2vw, 92px); pointer-events: none; z-index: 3; }
+    .start-row { display: flex; justify-content: center; margin: -34px 0 0; position: relative; z-index: 4; }
+    .btn-start { animation: pulse 2.4s ease-in-out infinite; box-shadow: 0 14px 28px -10px rgba(217, 95, 0, .65); }
+    .extras { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+    .boss-card { margin-top: 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: linear-gradient(135deg, #3B2A6B, #6B3FB5); color: #fff; padding: 16px 22px; border-radius: var(--radius); box-shadow: var(--shadow); }
+    .boss-card .t { font-family: var(--font-round); font-weight: 900; font-size: 24px; }
+    .boss-card .btn { margin-left: auto; }
+
+    /* ---------- onderdeel-kaarten ---------- */
+    .cat-card { display: flex; flex-direction: column; text-align: left; gap: 12px; padding: 18px; border-radius: var(--radius); background: var(--cs); border: 3px solid transparent; box-shadow: var(--shadow); transition: transform .15s ease, border-color .15s ease; width: 100%; }
+    .cat-card:hover { transform: translateY(-4px); border-color: var(--c); }
+    .cat-art { height: 96px; border-radius: 18px; background: #fff; display: grid; place-items: center; }
+    .cat-art svg { height: 82px; width: auto; }
+    .cat-title { font-family: var(--font-round); font-weight: 900; font-size: 22px; overflow-wrap: anywhere; color: var(--cd); line-height: 1.1; }
+    .cat-sub { color: var(--cd); font-weight: 600; margin-top: -6px; }
+    .stars { display: flex; gap: 3px; align-items: center; }
+    .cat-foot { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: var(--cd); gap: 8px; flex-wrap: wrap; }
+    .cat-go { background: var(--c); color: #fff; border-radius: 999px; padding: 4px 16px; font-family: var(--font-round); font-weight: 800; }
+    .cat-word_problems .cat-go, .cat-fractions_mul .cat-go { color: #fff; }
+
+    /* ---------- dagdoelen ---------- */
+    .goal { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center; padding: 10px 0; }
+    .goal + .goal { border-top: 2px dashed var(--line); }
+    .goal-tick { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--line); display: grid; place-items: center; color: #fff; background: #fff; }
+    .goal.done .goal-tick { background: var(--good); border-color: var(--good); }
+    .goal-text { font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+    .mini-bar { height: 10px; background: #F0E6D6; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .mini-bar > div { height: 100%; background: var(--good); border-radius: 999px; transition: width .4s ease; }
+
+    /* ---------- badges ---------- */
+    .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .badge { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 12px; border-radius: var(--radius-sm); background: #FFF9EC; border: 2px solid #FFE08A; }
+    .badge.locked { background: #F6F3F8; border: 2px dashed #CFC7DA; }
+    .badge-title { font-family: var(--font-round); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+    .badge-how { color: var(--muted); font-size: 18px; line-height: 1.25; margin-top: 2px; }
+
+    /* ---------- vraagscherm ---------- */
+    .practice-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 10px; }
+    .som-count { font-family: var(--font-round); font-weight: 800; color: var(--muted); }
+    .route { position: relative; margin: 2px 30px 12px; height: 62px; }
+    .route-line { position: absolute; left: 0; right: 0; top: 38px; height: 14px; background: #F0E6D6; border-radius: 999px; }
+    .route-fill { position: absolute; left: 0; top: 38px; height: 14px; background: var(--c, var(--main)); border-radius: 999px; transition: width .6s ease; }
+    .route-dot { position: absolute; top: 42px; width: 6px; height: 6px; margin-left: -3px; background: #fff; border-radius: 50%; opacity: .9; }
+    .route-me { position: absolute; top: -4px; width: 54px; margin-left: -27px; transition: left .6s ease; }
+    .route-flag { position: absolute; right: -26px; top: 12px; }
+    .q-card { background: #fff; border: 3px solid var(--cs); border-radius: 32px; padding: 20px 32px 24px; box-shadow: var(--shadow); }
+    .q-chip { display: inline-flex; align-items: center; gap: 10px; background: var(--cs); color: var(--cd); font-family: var(--font-round); font-weight: 800; padding: 4px 16px 4px 6px; border-radius: 999px; }
+    .q-chip .ci { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+    .q-chip .ci svg { width: 28px; height: 28px; }
+    .q-body { text-align: center; padding: 8px 0 0; }
+    .sum-label { font-size: 22px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+    .sum-big { font-family: var(--font-round); font-weight: 900; font-size: 56px; line-height: 1.15; color: var(--ink); }
+    .sum-big .eq { color: var(--c); margin-left: 12px; }
+    .story { font-size: 28px; line-height: 1.6; font-weight: 600; max-width: 700px; margin: 0 auto; }
+    .story .frac, .step-text .frac { font-size: .9em; font-weight: 800; color: var(--cd); }
+
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 .14em; text-align: center; }
+    .frac .fn { padding: 0 .22em .06em; border-bottom: .09em solid currentColor; }
+    .frac .fd { padding: .06em .22em 0; }
+    .sum-big .frac { font-size: .82em; }
+
+    .answer-row { display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+    .answer-input { width: 300px; max-width: 100%; height: 76px; text-align: center; font-family: var(--font-round); font-size: 36px; font-weight: 900; border-radius: 20px; border: 3px solid #D9CFE6; background: #FBF9FD; outline: none; }
+    .answer-input:focus, .answer-input:focus-visible, .whole-input:focus, .frac-box:focus { border-color: var(--c); background: #fff; box-shadow: 0 0 0 5px var(--cs); outline: none; }
+    .fraction-group { display: inline-flex; align-items: center; gap: 14px; }
+    .whole-input { width: 96px; height: 76px; text-align: center; font-family: var(--font-round); font-size: 34px; font-weight: 900; border-radius: 20px; border: 3px solid #D9CFE6; background: #FBF9FD; }
+    .fraction-input-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
+    .frac-box { width: 120px; height: 62px; text-align: center; font-family: var(--font-round); font-size: 32px; font-weight: 900; border-radius: 16px; border: 3px solid #D9CFE6; background: #FBF9FD; }
+    .frac-line { width: 130px; height: 6px; border-radius: 99px; background: var(--ink); }
+    .whole-input::placeholder, .frac-box::placeholder, .answer-input::placeholder { color: #9A90AE; font-size: 18px; font-weight: 700; font-family: var(--font-text); }
+    .answer-row .btn { min-height: 76px; font-size: 26px; padding: 12px 40px; border-radius: 22px; }
+    .hint-small { text-align: center; color: var(--muted); margin-top: 6px; }
+
+    .talk { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: end; margin-top: 16px; }
+    .bubble { position: relative; padding: 16px 20px; border-radius: 24px; font-weight: 700; border: 3px solid transparent; }
+    .bubble::before { content: ""; position: absolute; left: -14px; bottom: 26px; width: 22px; height: 22px; background: inherit; border-left: 3px solid; border-bottom: 3px solid; border-color: inherit; transform: rotate(45deg); border-radius: 0 0 0 6px; }
+    .bubble .b-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-round); font-weight: 900; font-size: 24px; margin-bottom: 4px; }
+    .bubble-success { background: var(--good-s); border-color: #7FD3B4; color: var(--c-add-d); }
+    .bubble-hint { background: var(--soft-blue); border-color: #9DBBFF; color: var(--soft-blue-d); }
+    .bubble-explain { background: var(--soft-orange); border-color: #FFC48A; color: var(--soft-orange-d); }
+    .bubble-warn { background: #F3F0F8; border-color: #CFC7DA; color: var(--ink); }
+    .rewards { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .rchip { display: inline-flex; align-items: center; gap: 8px; background: #fff; border-radius: 999px; padding: 2px 14px 2px 8px; font-family: var(--font-round); font-weight: 900; font-size: 20px; color: var(--ink); border: 2px solid rgba(0, 0, 0, .06); }
+    .newbadge { display: inline-flex; align-items: center; gap: 8px; background: #FFF6D6; border: 2px solid #FFE08A; color: var(--ink); border-radius: 999px; padding: 2px 14px 2px 6px; font-weight: 800; }
+
+    .steps { margin-top: 22px; background: var(--cs); border-radius: 24px; padding: 20px 24px; }
+    .steps h3 { color: var(--cd); font-size: 22px; margin-bottom: 10px; }
+    .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; padding: 8px 0; animation: rise .35s ease both; }
+    .step-n { width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #fff; font-family: var(--font-round); font-weight: 900; display: grid; place-items: center; font-size: 20px; }
+    .step-text { font-size: 22px; font-weight: 600; padding-top: 5px; }
+    .why { margin-top: 10px; background: #fff; border-radius: 16px; padding: 10px 16px; font-weight: 600; }
+    .steps-actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+    .visual-box { margin-top: 20px; background: var(--cs); border-radius: 24px; padding: 20px; text-align: center; }
+    .visual-title { color: var(--cd); font-family: var(--font-round); font-weight: 800; margin-bottom: 10px; }
+    .vis-row { display: flex; justify-content: center; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+    .vis-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--font-round); font-weight: 900; font-size: 26px; }
+    .vis-op { font-family: var(--font-round); font-weight: 900; font-size: 40px; padding-bottom: 36px; color: var(--cd); }
+    .scratch { margin-top: 18px; background: #FBF9FD; border: 3px dashed #CFC7DA; border-radius: 24px; padding: 18px; }
+    .stacked-mul { display: inline-flex; flex-direction: column; align-items: flex-end; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 30px; font-weight: 900; padding: 8px 18px; background: #fff; border-radius: 14px; margin-bottom: 12px; }
+    .stacked-mul-line { width: 100%; border-top: 4px solid var(--ink); margin-top: 4px; }
+    .split-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 800; margin-bottom: 8px; max-width: 380px; }
+    .split-mini-input { width: 130px; height: 48px; padding: 6px 12px; border-radius: 12px; border: 3px solid #D9CFE6; font-size: 22px; font-weight: 800; text-align: right; background: #fff; }
+
+    .hearts { display: flex; gap: 6px; }
+    .boss-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: linear-gradient(135deg, #3B2A6B, #6B3FB5); color: #fff; padding: 12px 20px; border-radius: 20px; margin-bottom: 14px; font-family: var(--font-round); font-weight: 900; font-size: 24px; }
+
+    /* ---------- eindscherm / level-up ---------- */
+    .finish { text-align: center; padding: 18px 32px 24px; background: #fff; border: 3px solid #FFE08A; border-radius: 36px; box-shadow: var(--shadow); }
+    .finish h1 { font-size: 40px; margin-top: 2px; }
+    .finish-line { font-size: 22px; font-weight: 700; margin: 6px auto 14px; max-width: 560px; }
+    .finish-stats { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .bigstat { display: flex; align-items: center; gap: 12px; background: #FFF6D6; border-radius: 22px; padding: 6px 22px 6px 12px; font-family: var(--font-round); font-weight: 900; font-size: 30px; line-height: 1.1; }
+    .bigstat small { display: block; font-size: 18px; font-weight: 700; color: var(--muted); font-family: var(--font-text); }
+    .finish-badges { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .overlay { position: fixed; inset: 0; z-index: 90; background: rgba(43, 35, 64, .62); display: grid; place-items: center; padding: 16px; overflow: auto; }
+    .levelup { width: min(920px, 100%); background: #fff; border-radius: 36px; padding: 26px 28px 30px; text-align: center; border: 4px solid var(--main); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); }
+    .levelup h1 { font-size: 52px; color: var(--main-dark); }
+    .levelup .scene { margin: 12px 0 18px; }
+
+    /* ---------- winkel ---------- */
+    .shop-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+    .shop-head h1 { font-size: 36px; }
+    .tabs { display: flex; gap: 10px; }
+    .reward { display: flex; flex-direction: column; gap: 12px; padding: 0 0 20px; overflow: hidden; }
+    .reward-pic { height: 150px; display: grid; place-items: center; font-size: 76px; background: var(--r-bg, #FFF1E2); }
+    .reward-body { padding: 0 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .reward-title { font-family: var(--font-round); font-weight: 800; font-size: 23px; line-height: 1.15; }
+    .price { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-round); font-weight: 900; font-size: 26px; }
+    .save-bar { height: 16px; background: #F0E6D6; border-radius: 999px; overflow: hidden; }
+    .save-bar > div { height: 100%; background: linear-gradient(90deg, #FFC531, var(--main)); border-radius: 999px; }
+    .save-note { font-weight: 700; color: var(--muted); }
+    .reward .btn { margin: 0 20px; }
+    .req { display: grid; grid-template-columns: 56px 1fr; gap: 14px; padding: 14px; border-radius: var(--radius-sm); margin-bottom: 12px; align-items: center; }
+    .req-pic { width: 56px; height: 56px; border-radius: 16px; background: #fff; display: grid; place-items: center; font-size: 32px; }
+    .req-state { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-round); font-weight: 900; font-size: 20px; }
+    .req.pending { background: var(--soft-blue); color: var(--soft-blue-d); }
+    .req.approved, .req.fulfilled { background: var(--good-s); color: var(--c-add-d); }
+    .req.rejected { background: var(--soft-orange); color: var(--soft-orange-d); }
+    .req-note { margin-top: 4px; font-weight: 600; }
+    .av-editor { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; }
+    .av-preview { background: linear-gradient(180deg, #FFE9C7, #DCEBFF); border-radius: 28px; padding: 16px; display: grid; place-items: center; position: sticky; top: 90px; }
+    .opt-title { font-family: var(--font-round); font-weight: 800; font-size: 22px; margin: 14px 0 8px; }
+    .opt-title:first-child { margin-top: 0; }
+    .opts { display: flex; gap: 10px; flex-wrap: wrap; }
+    .swatch { width: 52px; height: 52px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 2px var(--line); display: grid; place-items: center; color: #fff; }
+    .swatch.on { box-shadow: 0 0 0 4px var(--ink); }
+    .swatch .ico { filter: drop-shadow(0 0 2px rgba(0, 0, 0, .6)); }
+    .opt { min-height: 52px; padding: 6px 16px; border-radius: 16px; border: 3px solid var(--line); background: #fff; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
+    .opt.on { border-color: var(--ink); background: var(--main-soft); }
+    .acc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .acc { padding: 12px; border-radius: 18px; border: 3px solid var(--line); background: #fff; text-align: center; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .acc.on { border-color: var(--ink); background: var(--main-soft); }
+    .acc:disabled { background: #F6F3F8; border-style: dashed; opacity: 1; color: var(--muted); }
+    .acc small { font-weight: 700; color: var(--muted); font-size: 18px; }
+
+    /* ---------- inlog ---------- */
+    .auth-card { max-width: 480px; margin: 28px auto; text-align: center; padding: 30px; }
+    .auth-card label { display: block; text-align: left; font-weight: 800; margin: 12px 0 6px; }
+    .auth-input { width: 100%; min-height: 56px; padding: 10px 16px; border-radius: 16px; border: 3px solid #D9CFE6; font-size: 20px; font-weight: 700; outline: none; background: #FBF9FD; }
+    .auth-input:focus { border-color: var(--main); background: #fff; }
+    .auth-err { color: #8E1F47; font-weight: 800; margin-top: 10px; text-align: left; }
+    .linkbtn { color: var(--c-mul-d); font-weight: 800; text-decoration: underline; min-height: 44px; padding: 0 6px; }
+
+    /* ---------- feedback & beweging ---------- */
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 70; background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 16px; font-weight: 700; box-shadow: var(--shadow); max-width: 90vw; }
+    .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
+    .fly { position: fixed; z-index: 95; pointer-events: none; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-round); font-weight: 900; font-size: 22px; background: #fff; border-radius: 999px; padding: 2px 12px 2px 6px; box-shadow: var(--shadow); }
+    @keyframes confettiDrop { 0% { transform: translateY(-24px) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(720deg); opacity: 0; } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-16px); } 55% { transform: translateY(0); } 70% { transform: translateY(-6px); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes spark { 0% { transform: scale(.6); opacity: 0; } 40% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .av { display: block; width: 100%; height: auto; overflow: visible; }
+    .av-idle .av-body, .av-neutral .av-body { animation: bob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .av-happy .av-body { animation: hop .9s ease both; transform-box: fill-box; transform-origin: center; }
+    .av-party .av-body { animation: hop .9s ease infinite; transform-box: fill-box; transform-origin: center; }
+    .bubble { animation: rise .3s ease both; }
+    .rchip.xp { animation: spark .6s ease both; }
+    html.no-anim *, html.no-anim *::before, html.no-anim *::after { animation: none !important; transition: none !important; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+    /* ---------- kleiner scherm ---------- */
+    @media (max-width: 900px) {
+      .sum-big { font-size: 48px; } .story { font-size: 24px; }
+      .av-editor { grid-template-columns: 1fr; } .av-preview { position: static; }
+      .stop-label { display: none; } .stop.next .stop-label { display: inline-block; font-size: 18px; }
+      .world-top h1 { font-size: 30px; }
     }
-
-    .container { max-width: 1160px; margin: 0 auto; padding: 24px 16px 64px; }
-    .container-narrow { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
-
-    .card {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
-    }
-
-    .hero {
-      background: linear-gradient(135deg, #4338ca 0%, #7c3aed 50%, #ec4899 100%);
-      color: #fff;
-      border-radius: 32px;
-      padding: 28px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-    .hero-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    .avatar-box {
-      position: relative;
-      width: 98px;
-      height: 98px;
-      border-radius: 28px;
-      background: rgba(255, 255, 255, 0.22);
-      border: 3px solid rgba(255, 255, 255, 0.45);
-      display: grid;
-      place-items: center;
-      font-size: 56px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
-    }
-    .avatar-acc { position: absolute; top: -10px; right: -10px; font-size: 30px; }
-    .hero h1 { margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -0.02em; }
-    .hero p { margin: 4px 0 0; color: #f5d0fe; font-size: 14px; font-weight: 700; }
-
-    .route-track {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-    .route-node {
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      font-weight: 900;
-      background: rgba(255, 255, 255, 0.2);
-      border: 2px solid rgba(255, 255, 255, 0.35);
-    }
-    .route-node.done { background: #34d399; color: #064e3b; border-color: #ecfdf5; }
-    .route-node.current { background: #fbbf24; color: #0f172a; border-color: #fff; transform: scale(1.12); }
-
-    .progress-wrap { margin-top: 12px; width: 290px; max-width: 100%; }
-    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #fae8ff; margin-bottom: 5px; }
-    .progress-track { height: 12px; background: rgba(0, 0, 0, 0.24); border-radius: 999px; overflow: hidden; }
-    .progress-track-light { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .progress-fill-amber { height: 100%; background: #fbbf24; border-radius: 999px; transition: width 0.35s ease; }
-    .progress-fill-green { height: 100%; background: #10b981; border-radius: 999px; transition: width 0.35s ease; }
-    .progress-fill-indigo { height: 100%; background: linear-gradient(90deg, #4f46e5, #ec4899); border-radius: 999px; transition: width 0.35s ease; }
-
-    .btn-mission {
-      background: #fbbf24;
-      color: #0f172a;
-      font-weight: 900;
-      font-size: 18px;
-      padding: 16px 28px;
-      border-radius: 20px;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
-    }
-    .btn-mission:hover { background: #fde047; transform: translateY(-2px); }
-
-    .btn-primary { background: var(--primary); color: #fff; font-weight: 800; padding: 12px 20px; border-radius: 14px; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; font-weight: 800; padding: 12px 20px; border-radius: 14px; }
-    .btn-success:hover { background: #059669; }
-    .btn-secondary { background: var(--surface-soft); color: var(--text); font-weight: 700; padding: 10px 16px; border-radius: 12px; border: 1.5px solid var(--border); }
-    .btn-secondary:hover { background: #e0e7ff; }
-    .btn-danger { background: #ffe4e6; color: #be123c; font-weight: 800; padding: 10px 16px; border-radius: 12px; border: 1.5px solid #fecdd3; }
-
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
-    .section-title { font-size: 21px; font-weight: 900; margin: 28px 0 12px; }
-
-    .cat-card {
-      text-align: left;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      width: 100%;
-    }
-    .cat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-    .cat-icon { width: 52px; height: 52px; border-radius: 18px; color: #fff; display: grid; place-items: center; font-size: 24px; margin-bottom: 10px; }
-    .cat-icon-multiply { background: linear-gradient(135deg, #3b82f6, #4f46e5); }
-    .cat-icon-fractions_add { background: linear-gradient(135deg, #10b981, #0d9488); }
-    .cat-icon-fractions_mul { background: linear-gradient(135deg, #a855f7, #ec4899); }
-    .cat-icon-word_problems { background: linear-gradient(135deg, #f59e0b, #ea580c); }
-    .cat-footer { border-top: 1px solid var(--border); padding-top: 10px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; }
-
-    .badge-item { border-radius: 18px; padding: 12px; text-align: center; border: 1.5px solid var(--border); background: var(--surface-soft); }
-    .badge-item.earned { background: #fffbeb; border-color: #fde68a; }
-    .badge-item.locked { opacity: 0.48; filter: grayscale(1); }
-
-    .practice-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-    .answer-input { flex: 1; min-width: 220px; font-size: 20px; font-weight: 800; padding: 14px 18px; border-radius: 16px; border: 2px solid #cbd5e1; outline: none; }
-    .answer-input:focus { border-color: var(--primary); }
-
-    .fraction-group { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .whole-input { width: 74px; text-align: center; font-size: 20px; font-weight: 900; padding: 12px; border-radius: 16px; border: 2px solid #cbd5e1; }
-    .whole-input:focus { border-color: var(--primary); outline: none; }
-
-    .fraction-input-wrap {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #f8fafc;
-      border: 2px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 6px 14px;
-      min-width: 104px;
-    }
-    .fraction-input-wrap:focus-within { border-color: var(--primary); background: #fff; }
-    .frac-box { width: 74px; text-align: center; font-size: 19px; font-weight: 900; border: none; background: transparent; outline: none; padding: 2px 0; }
-    .frac-line { width: 100%; height: 3px; background: var(--text); border-radius: 999px; margin: 2px 0; }
-
-    .feedback-box { margin-top: 18px; padding: 14px 16px; border-radius: 16px; font-weight: 700; border: 1.5px solid transparent; }
-    .fb-success { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-    .fb-hint { background: #fffbeb; border-color: #fde68a; color: #92400e; }
-    .fb-explain { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
-    .fb-warn { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
-
-    .steps-box { margin-top: 14px; background: #f8fafc; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; }
-    .visual-box { margin-top: 12px; background: #f8fafc; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; }
-
-    .area-model-svg-wrap { margin-top: 10px; display: flex; justify-content: center; }
-
-    .scratchpad-box { margin-top: 14px; background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 18px; padding: 16px; }
-    .stacked-mul {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: flex-end;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 22px;
-      font-weight: 900;
-      padding: 8px 18px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 12px;
-    }
-    .stacked-mul-line { width: 100%; border-top: 3px solid var(--text); margin-top: 4px; }
-    .split-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 800; margin-bottom: 8px; max-width: 320px; }
-    .split-mini-input { width: 104px; padding: 7px 10px; border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 15px; font-weight: 800; text-align: right; background: #fff; }
-
-    .boss-banner {
-      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 55%, #ea580c 100%);
-      color: #fff;
-      border-radius: 22px;
-      padding: 18px 22px;
-      margin-bottom: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      box-shadow: var(--shadow);
-    }
-
-    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-    .cal-day { border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 11px; font-weight: 800; border: 1px solid var(--border); background: #f8fafc; color: #64748b; }
-    .cal-day.active { background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
-    .cal-day.today { outline: 2px solid var(--primary); outline-offset: 1px; }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 70;
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 14px;
-      font-weight: 800;
-      font-size: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
-    @keyframes confettiDrop {
-      0% { transform: translateY(-24px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
-    }
-
-    .field-input, .field-select, .field-textarea {
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
-      font-size: 14px;
-      background: #fff;
+    @media (max-width: 600px) {
+      .container, .container-narrow { padding: 14px 12px 48px; }
+      .q-card { padding: 20px 16px 22px; } .sum-big { font-size: 40px; }
+      .talk { grid-template-columns: 64px 1fr; } .answer-row .btn { width: 100%; }
+      .btn-big { font-size: 24px; padding: 14px 24px; width: 100%; }
+      .scene { aspect-ratio: 900 / 330; } .route { margin-left: 22px; margin-right: 28px; }
+      .stop-tag { display: none; } .brand-title { font-size: 19px; } .sync-dot { display: none; }
+      .pill { font-size: 18px; padding: 6px 12px; } .xpbar .track { width: 90px; }
     }
 
-    .auth-card { max-width: 450px; margin: 36px auto; padding: 32px; text-align: center; }
-    .auth-input { width: 100%; padding: 13px 16px; border-radius: 14px; border: 2px solid #cbd5e1; font-size: 16px; font-weight: 700; outline: none; margin-bottom: 12px; }
-    .auth-input:focus { border-color: var(--primary); }
-
-    .version-badge {
-      display: inline-flex;
-      align-items: center;
-      background: #eef2ff;
-      color: #4338ca;
-      border: 1px solid #c7d2fe;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-left: 6px;
-    }
-
-    .daily-goal-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #f8fafc; border: 1px solid var(--border); margin-bottom: 8px; font-size: 14px; font-weight: 800; }
+    /* =====================================================================
+       OUDERDASHBOARD: bewust zakelijk, rustig, geen gamedecoratie
+       ===================================================================== */
+    body.mode-parent { background: #F3F5F8; font-family: var(--font-text); font-size: 16px; color: #1F2933; background-attachment: scroll; }
+    body.mode-parent h1, body.mode-parent h2, body.mode-parent h3 { font-family: var(--font-text); font-weight: 700; letter-spacing: 0; }
+    .ptop { background: #1F2A37; color: #fff; }
+    .ptop-inner { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .ptop h1 { font-size: 20px; font-weight: 700; margin-right: auto; display: flex; align-items: center; gap: 10px; }
+    .ptag { background: #3A4A5E; color: #E4E9F0; font-size: 13px; padding: 2px 10px; border-radius: 6px; font-weight: 600; }
+    .pbtn { min-height: 40px; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 15px; border: 1px solid #C5CED9; background: #fff; color: #1F2933; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+    .pbtn:hover { background: #EEF2F7; }
+    .pbtn-primary { background: #2F5D9E; border-color: #2F5D9E; color: #fff; }
+    .pbtn-primary:hover { background: #274F88; }
+    .pbtn-good { background: #1E7A55; border-color: #1E7A55; color: #fff; } .pbtn-good:hover { background: #17633F; }
+    .pbtn-danger { color: #9B2C2C; border-color: #E3B5B5; } .pbtn-danger:hover { background: #FBEDED; }
+    .ptop .pbtn { background: transparent; color: #fff; border-color: #5B6B80; } .ptop .pbtn:hover { background: #2C3A4B; }
+    .pcard { background: #fff; border: 1px solid #D9E0E8; border-radius: 10px; padding: 20px; margin-bottom: 18px; box-shadow: none; }
+    .pcard h2 { font-size: 17px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid #E4E9EF; }
+    .pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: #fff; border: 1px solid #D9E0E8; border-radius: 10px; padding: 14px 16px; }
+    .kpi b { display: block; font-size: 26px; font-weight: 700; } .kpi span { color: #5B6775; font-size: 14px; }
+    .ptable { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .ptable th { text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: #5B6775; padding: 8px 10px; border-bottom: 2px solid #D9E0E8; }
+    .ptable td { padding: 10px; border-bottom: 1px solid #E8EDF2; vertical-align: top; }
+    .ptable tr:last-child td { border-bottom: 0; }
+    .pfield { padding: 8px 10px; border: 1px solid #B7C2CF; border-radius: 6px; background: #fff; font-size: 15px; min-height: 40px; }
+    .pfield:focus { outline: 2px solid #2F5D9E; outline-offset: 1px; border-color: #2F5D9E; }
+    .plabel { display: block; font-size: 14px; font-weight: 600; color: #3E4A59; }
+    .plabel .pfield { display: block; width: 100%; margin-top: 4px; }
+    .pstatus { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; }
+    .pstatus.pending { background: #FFF3CD; color: #7A5B00; } .pstatus.approved, .pstatus.fulfilled { background: #DDF1E6; color: #17633F; } .pstatus.rejected { background: #EDEFF2; color: #4A5563; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .cal-day { border-radius: 6px; padding: 6px 2px; text-align: center; font-size: 12px; font-weight: 600; border: 1px solid #D9E0E8; background: #F7F9FB; color: #5B6775; }
+    .cal-day.active { background: #DCEAF9; border-color: #9DBBE0; color: #1E3F6B; } .cal-day.today { outline: 2px solid #2F5D9E; outline-offset: 1px; }
+    .pmodal { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, .5); display: grid; place-items: center; padding: 16px; }
+    .pmodal .pcard { max-width: 420px; width: 100%; margin: 0; }
+    .pin-card { max-width: 440px; margin: 40px auto; }
+    .pin-card .pfield { width: 100%; text-align: center; font-size: 20px; min-height: 48px; margin-bottom: 10px; }
+    .pnote { color: #5B6775; font-size: 14px; }
+    .perr { color: #9B2C2C; font-weight: 600; font-size: 14px; margin: 6px 0; }
   </style>
 </head>
 <body>
@@ -422,13 +447,13 @@
       }
 
       function triggerConfetti() {
-        if (!state.profile.animationsEnabled) return;
+        if (!animOn()) return;
         var layer = document.getElementById("live-confetti");
         if (layer) layer.remove();
         layer = document.createElement("div");
         layer.id = "live-confetti";
         layer.className = "confetti-layer";
-        var colors = ["#f59e0b", "#10b981", "#4f46e5", "#ec4899", "#0ea5e9"];
+        var colors = ["#FF7A1A", "#FFC531", "#2F6FED", "#0B8A64", "#8B4FE0", "#D6336C"];
         var html = "";
         for (var i = 0; i < 28; i++) {
           html +=
@@ -481,6 +506,12 @@
             note(659.25, 0.08, 0.18);
           } else if (kind === "hint") {
             note(392, 0, 0.15);
+          } else if (kind === "levelup") {
+            note(392, 0, 0.12);
+            note(523.25, 0.1, 0.12);
+            note(659.25, 0.2, 0.12);
+            note(783.99, 0.3, 0.12);
+            note(1046.5, 0.42, 0.35);
           } else if (kind === "mission") {
             note(523.25, 0, 0.12);
             note(659.25, 0.1, 0.12);
@@ -588,16 +619,16 @@
       ];
 
       var BADGES = [
-        { id: "first_mission", title: "Eerste Missie", emoji: "🎯" },
-        { id: "ten_correct", title: "10 Goed", emoji: "🌟" },
-        { id: "streak_5", title: "Streak van 5", emoji: "🔥" },
-        { id: "streak_10", title: "Streak van 10", emoji: "💥" },
-        { id: "hundred_total", title: "Echte Rekenaar", emoji: "💯" },
-        { id: "fraction_boss", title: "Breukenbaas", emoji: "🍕" },
-        { id: "mul_champ", title: "Splitskampioen", emoji: "⚡" },
-        { id: "perseverer", title: "Doorzetter", emoji: "💪" },
-        { id: "week_champ", title: "Weekkampioen", emoji: "🗓️" },
-        { id: "record_breaker", title: "Eigen record verbeterd", emoji: "🏅" }
+        { id: "first_mission", title: "Eerste Missie", how: "Maak je eerste missie af." },
+        { id: "ten_correct", title: "10 Goed", how: "Los 10 sommen goed op." },
+        { id: "streak_5", title: "Streak van 5", how: "Haal een streak van 5." },
+        { id: "streak_10", title: "Streak van 10", how: "Haal een streak van 10." },
+        { id: "hundred_total", title: "Echte Rekenaar", how: "Maak 100 sommen." },
+        { id: "fraction_boss", title: "Breukenbaas", how: "Los 15 breuksommen goed op." },
+        { id: "mul_champ", title: "Splitskampioen", how: "Los 15 keersommen goed op." },
+        { id: "perseverer", title: "Doorzetter", how: "Los 5 sommen goed op na een hint." },
+        { id: "week_champ", title: "Weekkampioen", how: "Oefen in 2 verschillende weken." },
+        { id: "record_breaker", title: "Eigen record verbeterd", how: "Verbeter een eigen record." }
       ];
 
       var DEFAULT_REWARDS = [
@@ -641,6 +672,10 @@
             name: "Daan",
             parentEmail: "",
             avatar: "fox",
+            skin: 1,
+            hairStyle: 0,
+            hairColor: 1,
+            outfit: 0,
             equippedAccessory: "none",
             pinHash: "",
             pinSalt: "",
@@ -1102,8 +1137,245 @@
       // =====================================================================
       // VISUELE SVG-MODELLEN (GEEN TEKST-SPLITSMODEL, WEL BREUKENSTROKEN)
       // =====================================================================
+      // =====================================================================
+      // ONTWERP-HULPFUNCTIES: iconen, gestapelde breuken, avatar, route, badges
+      // =====================================================================
+      var CAT_COLOR = { multiply: "#2F6FED", fractions_add: "#0B8A64", fractions_mul: "#8B4FE0", word_problems: "#D6336C" };
+      var EMPTY_FILL = "#E9E4F0";
+
+      var ICONS = {
+        flame: '<path d="M12 2.5c.6 3.6 5.2 5.4 5.2 10.2a5.2 5.2 0 0 1-10.4 0c0-2.2 1-3.6 2.2-4.6.1 1.8.9 2.8 1.9 3 .3-3.2-.6-5.4 1.1-8.6z" fill="#FF7A1A"/><path d="M12 12c.4 1.6 2.300 2.200 2.300 4.100a2.300 2.300 0 0 1-4.600 0c0-1.200.7-1.900 1.400-2.500.3.800.6 1.100.9 1.200.1-1 0-1.900 0-2.800z" fill="#FFD166"/>',
+        coin: '<circle cx="12" cy="12" r="9.5" fill="#FFC531" stroke="#C98A00" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#E0A000" stroke-width="1.4"/><path d="M12 8.2l1.150 2.400 2.600.3-1.900 1.800.5 2.600-2.350-1.300-2.350 1.300.5-2.600-1.900-1.800 2.600-.3z" fill="#C98A00"/>',
+        star: '<path d="M12 2.8l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 16.600 6.600 19.500l1.100-6.100-4.500-4.200 6.100-.8z" fill="#FFC531" stroke="#C98A00" stroke-width="1.500" stroke-linejoin="round"/>',
+        bag: '<path d="M5 8h14l-1 12H6z" fill="#3FB9A0" stroke="#0B8A64" stroke-width="1.600" stroke-linejoin="round"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8" fill="none" stroke="#0B8A64" stroke-width="2" stroke-linecap="round"/>',
+        lock: '<rect x="5" y="10.500" width="14" height="10" rx="3" fill="#8A819C"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500" fill="none" stroke="#8A819C" stroke-width="2.200" stroke-linecap="round"/>',
+        check: '<path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/>',
+        soundon: '<path d="M4 9.500h4l5-4v13l-5-4H4z" fill="#655C7A"/><path d="M16 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11" fill="none" stroke="#655C7A" stroke-width="2" stroke-linecap="round"/>',
+        soundoff: '<path d="M4 9.500h4l5-4v13l-5-4H4z" fill="#655C7A"/><path d="M16 9.500l5 5M21 9.500l-5 5" fill="none" stroke="#655C7A" stroke-width="2.200" stroke-linecap="round"/>',
+        bulb: '<path d="M12 3a6 6 0 0 0-3.500 10.900c.6.500 1 1.200 1 2V17h5v-1.100c0-.8.400-1.500 1-2A6 6 0 0 0 12 3z" fill="#FFC531" stroke="#C98A00" stroke-width="1.500"/><path d="M9.800 20h4.400" stroke="#8A819C" stroke-width="2" stroke-linecap="round"/>',
+        clock: '<circle cx="12" cy="12" r="9" fill="#fff" stroke="currentColor" stroke-width="2.200"/><path d="M12 7v5.500l3.500 2" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',
+        heart: '<path d="M12 20.500s-8-4.800-8-10.600A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.900c0 5.800-8 10.600-8 10.600z" fill="#FF6FA0" stroke="#D6336C" stroke-width="1.500" stroke-linejoin="round"/>',
+        heartempty: '<path d="M12 20.500s-8-4.800-8-10.600A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.900c0 5.800-8 10.600-8 10.600z" fill="none" stroke="#B9B1C4" stroke-width="2" stroke-dasharray="3 2.500" stroke-linejoin="round"/>',
+        info: '<circle cx="12" cy="12" r="9.500" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.200v.1" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/>',
+        cloud: '<path d="M7 18a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.600 1.500A3.300 3.300 0 0 1 17 18z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+        flag: '<path d="M6 21V4" stroke="#2B2340" stroke-width="2.600" stroke-linecap="round"/><path d="M6 4.500h12l-2.500 3.500 2.500 3.500H6z" fill="#FF7A1A" stroke="#D95F00" stroke-width="1.400" stroke-linejoin="round"/>',
+        spark: '<path d="M12 2l1.800 6.200L20 10l-6.200 1.800L12 18l-1.800-6.200L4 10l6.200-1.800z" fill="#FFC531"/>',
+        dragon: '<path d="M4 18c0-6 4-10 10-10 2 0 3.500.7 4.500 1.700L21 8l-.5 4c.4.8.5 1.700.5 2.500 0 2.500-2 3.500-4 3.500z" fill="#B79CFF" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"/><circle cx="16.500" cy="11.500" r="1.200" fill="#2B2340"/><path d="M8 8l1-3 2 2.500M12 7l1.500-3 1.500 3" fill="#FFC531" stroke="#fff" stroke-width="1"/>'
+      };
+      function ico(name, size) {
+        var s = size || 24;
+        return '<svg class="ico" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
+      }
+
+      // Gestapelde breuken: "3/4" wordt teller boven noemer
+      function fracHtml(n, d) {
+        return '<span class="frac"><span class="fn">' + n + '</span><span class="fd">' + d + "</span></span>";
+      }
+      function richText(str) {
+        return escapeHtml(str).replace(/(\d+)\/(\d+)/g, function (m, n, d) { return fracHtml(n, d); }).replace(/ - /g, " \u2212 ");
+      }
+
+      // ---------- avatar: zelfgetekende SVG-figuur ----------
+      var SKINS = ["#FFDCC2", "#F5C49B", "#DDA877", "#B87A4B", "#7E4B2B"];
+      var HAIR_COLORS = ["#2B1B12", "#6B3E1F", "#B5651D", "#F2C14E", "#E8548C"];
+      var OUTFITS = ["#FF7A1A", "#2F6FED", "#0B8A64", "#8B4FE0", "#D6336C", "#2B2340"];
+      var HAIR_STYLES = [{ id: 0, label: "Kort" }, { id: 1, label: "Krullen" }, { id: 2, label: "Lang" }, { id: 3, label: "Pet" }];
+      var SKIN_NAMES = ["Heel licht", "Licht", "Middel", "Donker", "Heel donker"];
+      var HAIR_NAMES = ["Zwart", "Bruin", "Kastanje", "Blond", "Roze"];
+      var OUTFIT_NAMES = ["Oranje", "Blauw", "Groen", "Paars", "Roze", "Donker"];
+
+      function avatarSvg(o) {
+        o = o || {};
+        var p = state.profile || {};
+        var skin = SKINS[o.skin != null ? o.skin : (p.skin != null ? p.skin : 1)] || SKINS[1];
+        var hairC = HAIR_COLORS[o.hairColor != null ? o.hairColor : (p.hairColor != null ? p.hairColor : 1)] || HAIR_COLORS[1];
+        var hairS = o.hairStyle != null ? o.hairStyle : (p.hairStyle != null ? p.hairStyle : 0);
+        var outfit = OUTFITS[o.outfit != null ? o.outfit : (p.outfit != null ? p.outfit : 0)] || OUTFITS[0];
+        var acc = o.acc != null ? o.acc : (p.equippedAccessory || "none");
+        var mood = o.mood || "neutral";
+        var ink = "#2B2340";
+
+        var hair = "";
+        var hairBack = "";
+        if (hairS === 1) {
+          hair = '<g fill="' + hairC + '"><circle cx="33" cy="48" r="12"/><circle cx="44" cy="34" r="13"/><circle cx="60" cy="29" r="13"/><circle cx="76" cy="34" r="13"/><circle cx="87" cy="48" r="12"/><circle cx="31" cy="62" r="8"/><circle cx="89" cy="62" r="8"/></g>';
+        } else if (hairS === 2) {
+          hairBack = '<path d="M27 58C24 90 28 112 38 118L48 100 44 60z" fill="' + hairC + '"/><path d="M93 58C96 90 92 112 82 118L72 100 76 60z" fill="' + hairC + '"/>';
+          hair = '<path d="M28 60C25 30 44 22 60 22s35 8 32 38c-5-14-15-20-32-20S33 46 28 60z" fill="' + hairC + '"/>';
+        } else if (hairS === 3) {
+          hair = '<path d="M30 52C28 24 92 24 90 52z" fill="' + outfit + '"/><ellipse cx="80" cy="52" rx="24" ry="5.500" fill="' + outfit + '"/><path d="M30 52C28 24 92 24 90 52" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="2"/><circle cx="60" cy="27" r="3.500" fill="rgba(0,0,0,.18)"/>';
+        } else {
+          hair = '<path d="M29 58C27 30 46 22 60 22c16 0 34 10 31 36-5-12-15-18-31-18S34 46 29 58z" fill="' + hairC + '"/>';
+        }
+
+        var eyes, mouth, brows = "";
+        if (mood === "happy" || mood === "party") {
+          eyes = '<path d="M42 66q6-9 12 0M66 66q6-9 12 0" fill="none" stroke="' + ink + '" stroke-width="3.400" stroke-linecap="round"/>';
+          mouth = '<path d="M47 76q13 20 26 0z" fill="#7A2E2E"/><path d="M53 85q7 5 14 0" fill="#FF8FA3"/>';
+        } else if (mood === "encourage") {
+          eyes = '<ellipse cx="48" cy="65" rx="3.800" ry="4.600" fill="' + ink + '"/><ellipse cx="72" cy="65" rx="3.800" ry="4.600" fill="' + ink + '"/><circle cx="49.300" cy="63.500" r="1.300" fill="#fff"/><circle cx="73.300" cy="63.500" r="1.300" fill="#fff"/>';
+          brows = '<path d="M41 55l11-3M68 52l11 3" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>';
+          mouth = '<path d="M51 79q9 7 18 0" fill="none" stroke="' + ink + '" stroke-width="3.400" stroke-linecap="round"/>';
+        } else {
+          eyes = '<ellipse cx="48" cy="65" rx="3.800" ry="4.600" fill="' + ink + '"/><ellipse cx="72" cy="65" rx="3.800" ry="4.600" fill="' + ink + '"/><circle cx="49.300" cy="63.500" r="1.300" fill="#fff"/><circle cx="73.300" cy="63.500" r="1.300" fill="#fff"/>';
+          mouth = '<path d="M51 78q9 7 18 0" fill="none" stroke="' + ink + '" stroke-width="3.400" stroke-linecap="round"/>';
+        }
+
+        var accSvg = "";
+        if (acc === "sunglasses") {
+          accSvg = '<g><rect x="38" y="57" width="20" height="14" rx="6" fill="' + ink + '"/><rect x="62" y="57" width="20" height="14" rx="6" fill="' + ink + '"/><path d="M58 62h4" stroke="' + ink + '" stroke-width="3"/><path d="M42 61l6 0M66 61l6 0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/></g>';
+        } else if (acc === "crown") {
+          accSvg = '<path d="M39 29l3-16 11 9 7-14 7 14 11-9 3 16z" fill="#FFC531" stroke="#C98A00" stroke-width="2.400" stroke-linejoin="round"/><circle cx="60" cy="22" r="2.800" fill="#D6336C"/><circle cx="46" cy="24" r="2.200" fill="#2F6FED"/><circle cx="74" cy="24" r="2.200" fill="#2F6FED"/>';
+        } else if (acc === "lightning") {
+          accSvg = '<path d="M66 108L50 128h9l-5 16 20-24h-10z" fill="#FFC531" stroke="#C98A00" stroke-width="2" stroke-linejoin="round"/>';
+        } else if (acc === "rocket") {
+          accSvg = '<g transform="translate(60 124) rotate(35)"><path d="M0-16c7 6 7 18 0 26-7-8-7-20 0-26z" fill="#fff" stroke="' + ink + '" stroke-width="2"/><circle cx="0" cy="-4" r="3.500" fill="#2F6FED"/><path d="M-6 6l-6 8 7-2zM6 6l6 8-7-2z" fill="#FF7A1A" stroke="' + ink + '" stroke-width="1.500" stroke-linejoin="round"/></g>';
+        } else if (acc === "diamond") {
+          accSvg = '<path d="M44 104q16 26 32 0" fill="none" stroke="#C98A00" stroke-width="2.400"/><path d="M60 128l-9-9 4-6h10l4 6z" fill="#7ADCF0" stroke="#2B8FB0" stroke-width="2" stroke-linejoin="round"/>';
+        } else if (acc === "trophy") {
+          accSvg = '<g transform="translate(92 118)"><path d="M-8-12h16v8a8 8 0 0 1-16 0z" fill="#FFC531" stroke="#C98A00" stroke-width="2"/><path d="M-8-9h-5q0 8 6 8M8-9h5q0 8-6 8" fill="none" stroke="#C98A00" stroke-width="2"/><path d="M0 4v6M-6 12h12" stroke="#C98A00" stroke-width="3" stroke-linecap="round"/></g>';
+        }
+
+        var cls = "av av-" + mood;
+        var size = o.size ? ' style="width:' + o.size + 'px"' : "";
+        return (
+          '<svg class="' + cls + '"' + size + ' viewBox="' + (o.head ? "6 6 108 106" : "0 0 120 150") + '" role="img" aria-label="Jouw figuur">' +
+          '<g class="av-body">' + hairBack +
+          '<path d="M18 150C18 120 36 104 60 104s42 16 42 46z" fill="' + outfit + '"/>' +
+          '<path d="M46 104q14 14 28 0" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="3"/>' +
+          '<rect x="51" y="88" width="18" height="20" rx="8" fill="' + skin + '"/><rect x="51" y="88" width="18" height="20" rx="8" fill="rgba(0,0,0,.08)"/>' +
+          '<circle cx="29" cy="66" r="6" fill="' + skin + '"/><circle cx="91" cy="66" r="6" fill="' + skin + '"/>' +
+          '<ellipse cx="60" cy="62" rx="31" ry="33" fill="' + skin + '"/>' +
+          hair + brows + eyes +
+          '<circle cx="40" cy="76" r="5" fill="#FF8FA3" opacity=".35"/><circle cx="80" cy="76" r="5" fill="#FF8FA3" opacity=".35"/>' +
+          mouth + accSvg + "</g></svg>"
+        );
+      }
+      function avatarWrap(o, px) {
+        return '<div style="width:' + px + 'px;max-width:100%;">' + avatarSvg(o) + "</div>";
+      }
+
+      // ---------- rekenonderdeel-illustraties ----------
+      function catArt(id) {
+        if (id === "multiply") {
+          return '<svg viewBox="0 0 96 80" aria-hidden="true"><rect x="8" y="14" width="34" height="22" rx="6" fill="#2F6FED"/><rect x="46" y="14" width="42" height="22" rx="6" fill="#8FB3FF"/><rect x="8" y="40" width="34" height="26" rx="6" fill="#8FB3FF"/><rect x="46" y="40" width="42" height="26" rx="6" fill="#2F6FED"/><text x="25" y="31" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="sans-serif">18×80</text><text x="67" y="31" text-anchor="middle" font-size="11" font-weight="900" fill="#1B3F96" font-family="sans-serif">18×3</text></svg>';
+        }
+        if (id === "fractions_add") {
+          return '<svg viewBox="0 0 96 80" aria-hidden="true"><circle cx="34" cy="40" r="28" fill="#FFD9A0" stroke="#C98A00" stroke-width="3"/><path d="M34 40L34 12A28 28 0 0 1 62 40z" fill="#0B8A64"/><path d="M34 40L62 40A28 28 0 0 1 34 68z" fill="#0B8A64"/><path d="M34 12v56M6 40h56" stroke="#fff" stroke-width="3"/><path d="M70 24h20M80 14v20" stroke="#0B8A64" stroke-width="5" stroke-linecap="round"/><path d="M70 58h20" stroke="#0B8A64" stroke-width="5" stroke-linecap="round"/></svg>';
+        }
+        if (id === "fractions_mul") {
+          var cells = "";
+          for (var r = 0; r < 4; r++) for (var c = 0; c < 5; c++) {
+            var f = r < 3 && c < 3 ? "#8B4FE0" : (r < 3 ? "#D5C2F7" : (c < 3 ? "#C3A6F2" : "#EFE6FF"));
+            cells += '<rect x="' + (8 + c * 16) + '" y="' + (6 + r * 16) + '" width="14" height="14" rx="3" fill="' + f + '"/>';
+          }
+          return '<svg viewBox="0 0 96 80" aria-hidden="true">' + cells + "</svg>";
+        }
+        return '<svg viewBox="0 0 96 80" aria-hidden="true"><circle cx="48" cy="40" r="32" fill="#fff" stroke="#2B2340" stroke-width="3"/><path d="M48 24l13 9-5 15H40l-5-15z" fill="#2B2340"/><path d="M48 24V8M61 33l16-6M56 48l10 14M40 48L30 62M35 33L19 27" stroke="#2B2340" stroke-width="3" stroke-linecap="round"/><circle cx="76" cy="14" r="9" fill="#D6336C"/><path d="M76 9v10M71 14h10" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg>';
+      }
+      function starsHtml(n, total) {
+        var out = "";
+        for (var i = 1; i <= total; i++) {
+          out += '<svg class="ico" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 16.600 6.600 19.500l1.100-6.100-4.500-4.200 6.100-.8z" fill="' + (i <= n ? "#FFC531" : "#fff") + '" stroke="' + (i <= n ? "#C98A00" : "#B9B1C4") + '" stroke-width="1.600" stroke-linejoin="round"/></svg>';
+        }
+        return '<span class="stars" role="img" aria-label="Niveau ' + n + ' van ' + total + '">' + out + "</span>";
+      }
+
+      // ---------- route: plekken per level ----------
+      var PLACES = [
+        { name: "Thuis", color: "#FFB27A" },
+        { name: "Speeltuin", color: "#7FD3B4" },
+        { name: "Voetbalveld", color: "#8FD36A" },
+        { name: "Skatepark", color: "#8FB3FF" },
+        { name: "Stad", color: "#C3A6F2" },
+        { name: "Strand", color: "#FFD166" }
+      ];
+      var STOP_POS = [[8, 66], [24, 38], [41, 68], [58, 36], [75, 66], [92, 36]];
+      function placeIcon(i) {
+        var s = [
+          '<path d="M6 24L24 8l18 16" fill="#E8548C" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><rect x="11" y="23" width="26" height="18" rx="2" fill="#fff" stroke="#2B2340" stroke-width="2.500"/><rect x="20" y="30" width="8" height="11" fill="#FF7A1A"/>',
+          '<path d="M8 40L18 10M36 40L26 10" stroke="#2B2340" stroke-width="3" stroke-linecap="round"/><path d="M16 12h12M20 18h8" stroke="#2B2340" stroke-width="3" stroke-linecap="round"/><path d="M20 20q4 14 18 20" fill="none" stroke="#2F6FED" stroke-width="5" stroke-linecap="round"/>',
+          '<rect x="6" y="12" width="36" height="24" rx="3" fill="none" stroke="#2B2340" stroke-width="3"/><path d="M6 20h36M6 28h36M16 12v24M26 12v24M36 12v24" stroke="#B9B1C4" stroke-width="1.500"/><circle cx="34" cy="36" r="6" fill="#fff" stroke="#2B2340" stroke-width="2.500"/>',
+          '<path d="M6 36C22 36 30 30 36 12h6v24z" fill="#8B4FE0" stroke="#2B2340" stroke-width="2.500" stroke-linejoin="round"/><circle cx="14" cy="38" r="4" fill="#FF7A1A"/>',
+          '<rect x="6" y="20" width="12" height="22" fill="#2F6FED" stroke="#2B2340" stroke-width="2.500"/><rect x="18" y="8" width="14" height="34" fill="#E8548C" stroke="#2B2340" stroke-width="2.500"/><rect x="32" y="24" width="10" height="18" fill="#FFC531" stroke="#2B2340" stroke-width="2.500"/><path d="M22 14h6M22 22h6M22 30h6" stroke="#fff" stroke-width="3"/>',
+          '<circle cx="34" cy="14" r="8" fill="#FFC531"/><path d="M4 32q6-6 12 0t12 0 12 0v10H4z" fill="#2F9BE0"/><path d="M4 38q6-5 12 0t12 0 12 0" fill="none" stroke="#fff" stroke-width="2.500"/>'
+        ][i % 6];
+        return '<svg viewBox="0 0 48 48" aria-hidden="true">' + s + "</svg>";
+      }
+      function placeIndexForLevel(level) { return (level - 1) % 6; }
+
+      function sceneHtml(level, opts) {
+        opts = opts || {};
+        var info = getLevelInfo(state.xp);
+        var L0 = Math.floor((level - 1) / 6) * 6 + 1;
+        var pathPts = STOP_POS.map(function (p) { return (p[0] * 9) + "," + (p[1] * 2.5); });
+        var d = "M" + pathPts[0];
+        for (var i = 1; i < pathPts.length; i++) {
+          var a = pathPts[i - 1].split(","), b = pathPts[i].split(",");
+          var mx = (Number(a[0]) + Number(b[0])) / 2;
+          d += " C" + mx + "," + a[1] + " " + mx + "," + b[1] + " " + b[0] + "," + b[1];
+        }
+        var bg =
+          '<svg class="scene-bg" viewBox="0 0 900 250" preserveAspectRatio="none" aria-hidden="true">' +
+          '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFEBFF"/><stop offset="1" stop-color="#FFF0D6"/></linearGradient></defs>' +
+          '<rect width="900" height="250" fill="url(#sky)"/>' +
+          '<circle cx="690" cy="44" r="24" fill="#FFD166"/><circle cx="690" cy="44" r="36" fill="#FFD166" opacity=".25"/>' +
+          '<g fill="#fff" opacity=".9"><ellipse cx="150" cy="40" rx="42" ry="13"/><ellipse cx="180" cy="32" rx="26" ry="12"/><ellipse cx="520" cy="30" rx="46" ry="12"/><ellipse cx="550" cy="22" rx="26" ry="11"/></g>' +
+          '<path d="M0 170C120 120 220 150 330 140S560 110 680 140 820 150 900 120V250H0z" fill="#BDE8C5"/>' +
+          '<path d="M0 205C140 165 260 195 400 180S660 160 780 188 860 190 900 176V250H0z" fill="#8FD3A1"/>' +
+          '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" opacity=".95"/>' +
+          '<path d="' + d + '" fill="none" stroke="#F0C98E" stroke-width="18" stroke-linecap="round"/>' +
+          '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round"/>' +
+          "</svg>";
+        var stops = "", me = "";
+        for (var k = 0; k < 6; k++) {
+          var lv = L0 + k;
+          var cls = lv < level ? "done" : (lv === level ? "now" : (lv === level + 1 ? "next" : "far"));
+          var pl = PLACES[placeIndexForLevel(lv)];
+          var pos = STOP_POS[k];
+          var tag = "";
+          if (cls === "next") tag = '<span class="stop-tag">Nog ' + Math.max(0, info.nextThreshold - info.currentXp) + " XP</span>";
+          stops += '<div class="stop ' + cls + '" style="left:' + pos[0] + "%;top:" + pos[1] + '%;"><div class="stop-disc" style="--pc:' + pl.color + '">' + placeIcon(placeIndexForLevel(lv)) + (cls === "done" ? '<span class="stop-tick">' + ico("check", 16) + "</span>" : "") + '</div><span class="stop-label">' + pl.name + "</span>" + tag + "</div>";
+          if (lv === level) {
+            me = '<div class="scene-avatar" style="left:' + (pos[0] + (k === 5 ? -8.5 : 8.5)) + "%;top:" + (pos[1] + 16) + '%;">' + avatarSvg({ mood: opts.mood || "idle" }) + "</div>";
+          }
+        }
+        return '<div class="scene" role="img" aria-label="Kaart met jouw route. Je bent nu bij ' + PLACES[placeIndexForLevel(level)].name + '.">' + bg + stops + me + "</div>";
+      }
+
+      // ---------- badges als kleine illustraties ----------
+      var BADGE_ART = {
+        first_mission: { shape: "shield", color: "#2F6FED", text: "1" },
+        ten_correct: { shape: "star", color: "#FFC531", text: "10", dark: true },
+        streak_5: { shape: "medal", color: "#FF7A1A", text: "5×", dark: true },
+        streak_10: { shape: "medal", color: "#D6336C", text: "10×" },
+        hundred_total: { shape: "hex", color: "#8B4FE0", text: "100" },
+        fraction_boss: { shape: "shield", color: "#0B8A64", text: "½" },
+        mul_champ: { shape: "star", color: "#2F6FED", text: "×" },
+        perseverer: { shape: "shield", color: "#FF7A1A", text: "+", dark: true },
+        week_champ: { shape: "medal", color: "#0B8A64", text: "7" },
+        record_breaker: { shape: "hex", color: "#FFC531", text: "#1", dark: true }
+      };
+      function badgeSvg(id, earned) {
+        var a = BADGE_ART[id] || { shape: "shield", color: "#2F6FED", text: "?" };
+        var fill = earned ? a.color : "#ECE7F1";
+        var stroke = earned ? "rgba(0,0,0,.22)" : "#B9B1C4";
+        var dash = earned ? "" : ' stroke-dasharray="4 4"';
+        var shape;
+        if (a.shape === "shield") shape = '<path d="M32 5l23 8v19c0 14-10 23-23 28C19 55 9 46 9 32V13z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3"' + dash + ' stroke-linejoin="round"/>';
+        else if (a.shape === "star") shape = '<path d="M32 4l8.500 17.500 19 2.500-14 13 3.500 19L32 47.500 14.500 56l3.500-19-14-13 19-2.500z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3"' + dash + ' stroke-linejoin="round"/>';
+        else if (a.shape === "hex") shape = '<path d="M32 4l24 14v28L32 60 8 46V18z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3"' + dash + ' stroke-linejoin="round"/>';
+        else shape = '<path d="M20 4h10l4 16h-10zM44 4H34l-4 16h10z" fill="' + (earned ? "#2B2340" : "#CFC7DA") + '" opacity=".8"/><circle cx="32" cy="38" r="21" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3"' + dash + "/>";
+        var ty = a.shape === "medal" ? 45 : (a.shape === "star" ? 38 : 40);
+        var inner = earned
+          ? '<text x="32" y="' + ty + '" text-anchor="middle" font-size="' + (a.text.length > 2 ? 17 : 22) + '" font-weight="900" fill="' + (a.dark ? "#2B2340" : "#fff") + '" font-family="ui-rounded,Arial Rounded MT Bold,system-ui,sans-serif">' + a.text + "</text>"
+          : '<g transform="translate(20 ' + (ty - 22) + ') scale(1)"><rect x="6" y="14" width="16" height="12" rx="3" fill="#B9B1C4"/><path d="M9 14v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#B9B1C4" stroke-width="3" stroke-linecap="round"/></g>';
+        return '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">' + shape + inner + "</svg>";
+      }
+
+      // ---------- visuele modellen (rekenmodellen in de kleur van het onderdeel) ----------
       function circleSvgHtml(n, d, color, label) {
-        var size = 92, r = size / 2 - 6, cx = size / 2, cy = size / 2, paths = "";
+        var size = 116, r = size / 2 - 6, cx = size / 2, cy = size / 2, paths = "";
         for (var i = 0; i < d; i++) {
           var a1 = (i / d) * 2 * Math.PI - Math.PI / 2;
           var a2 = ((i + 1) / d) * 2 * Math.PI - Math.PI / 2;
@@ -1113,76 +1385,62 @@
           var pathD = d === 1
             ? "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 1 0 " + cx + " " + (cy + r) + " A " + r + " " + r + " 0 1 0 " + cx + " " + (cy - r)
             : "M " + cx + " " + cy + " L " + x1 + " " + y1 + " A " + r + " " + r + " 0 " + large + " 1 " + x2 + " " + y2 + " Z";
-          paths += '<path d="' + pathD + '" fill="' + (i < n ? color : "#e2e8f0") + '" stroke="#ffffff" stroke-width="2" />';
+          paths += '<path d="' + pathD + '" fill="' + (i < n ? color : EMPTY_FILL) + '" stroke="#ffffff" stroke-width="3" />';
         }
-        return '<div style="display:inline-flex;flex-direction:column;align-items:center;margin:4px 8px;"><svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">' + paths + "</svg>" + (label ? '<span style="font-size:12px;font-weight:700;color:#475569;">' + escapeHtml(label) + "</span>" : "") + "</div>";
+        return '<div class="vis-item"><svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '" aria-hidden="true">' + paths + "</svg>" + (label || "") + "</div>";
       }
-
       function barSvgHtml(n, d, color) {
-        var w = 180, h = 24, segW = w / d, rects = "";
+        var w = 300, h = 32, segW = w / d, rects = "";
         for (var i = 0; i < d; i++) {
-          rects += '<rect x="' + (i * segW) + '" y="0" width="' + (segW - 2) + '" height="' + h + '" rx="4" fill="' + (i < n ? color : "#e2e8f0") + '" />';
+          rects += '<rect x="' + (i * segW + 1) + '" y="0" width="' + (segW - 2) + '" height="' + h + '" rx="7" fill="' + (i < n ? color : EMPTY_FILL) + '" />';
         }
-        return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '">' + rects + "</svg>";
+        return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '" style="max-width:100%;" aria-hidden="true">' + rects + "</svg>";
       }
-
       function visualHtml(visual) {
         if (!visual) return "";
         if (visual.type === "split_area") {
-          var wTotal = 260, hTotal = 110;
-          var w1 = Math.max(56, Math.round((visual.tens / Math.max(1, visual.b)) * (wTotal - 70)));
-          var w2 = Math.max(44, wTotal - w1);
+          var wTotal = 440, hTotal = 150;
+          var w1 = Math.max(110, Math.round((visual.tens / Math.max(1, visual.b)) * (wTotal - 120)));
+          var w2 = Math.max(90, wTotal - w1);
           return (
-            '<div class="visual-box">' +
-            '<div style="font-size:12px;font-weight:800;color:#1d4ed8;text-transform:uppercase;margin-bottom:6px;">Oppervlaktemodel (splitsen)</div>' +
-            '<div class="area-model-svg-wrap">' +
-            '<svg width="' + wTotal + '" height="' + hTotal + '" viewBox="0 0 ' + wTotal + " " + hTotal + '">' +
-            '<rect x="0" y="0" width="' + w1 + '" height="' + hTotal + '" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" />' +
-            '<rect x="' + (w1 + 4) + '" y="0" width="' + (w2 - 4) + '" height="' + hTotal + '" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" />' +
-            '<text x="' + (w1 / 2) + '" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">' + visual.a + " × " + visual.tens + '</text>' +
-            '<text x="' + (w1 / 2) + '" y="68" text-anchor="middle" font-size="15" font-weight="900" fill="#1d4ed8">' + visual.part1 + '</text>' +
-            '<text x="' + (w1 + w2 / 2) + '" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#312e81">' + visual.a + " × " + visual.ones + '</text>' +
-            '<text x="' + (w1 + w2 / 2) + '" y="68" text-anchor="middle" font-size="15" font-weight="900" fill="#4338ca">' + visual.part2 + '</text>' +
-            "</svg>" +
-            "</div>" +
-            "</div>"
+            '<div class="visual-box cat-multiply"><div class="visual-title">Splitsmodel: eerst de tientallen, dan de eenheden</div>' +
+            '<svg width="' + wTotal + '" height="' + hTotal + '" viewBox="0 0 ' + wTotal + " " + hTotal + '" style="max-width:100%;height:auto;" role="img" aria-label="Splitsmodel van ' + visual.a + " keer " + visual.b + '">' +
+            '<rect x="2" y="2" width="' + (w1 - 4) + '" height="' + (hTotal - 4) + '" rx="18" fill="#2F6FED"/>' +
+            '<rect x="' + (w1 + 4) + '" y="2" width="' + (w2 - 6) + '" height="' + (hTotal - 4) + '" rx="18" fill="#8FB3FF"/>' +
+            '<text x="' + (w1 / 2) + '" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="ui-rounded,Arial Rounded MT Bold,system-ui,sans-serif">' + visual.a + " × " + visual.tens + "</text>" +
+            '<text x="' + (w1 / 2) + '" y="104" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" font-family="ui-rounded,Arial Rounded MT Bold,system-ui,sans-serif">' + visual.part1 + "</text>" +
+            '<text x="' + (w1 + w2 / 2) + '" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="#1B3F96" font-family="ui-rounded,Arial Rounded MT Bold,system-ui,sans-serif">' + visual.a + " × " + visual.ones + "</text>" +
+            '<text x="' + (w1 + w2 / 2) + '" y="104" text-anchor="middle" font-size="34" font-weight="900" fill="#1B3F96" font-family="ui-rounded,Arial Rounded MT Bold,system-ui,sans-serif">' + visual.part2 + "</text></svg></div>"
           );
         }
         if (visual.type === "fraction_bars") {
           return (
-            '<div class="visual-box">' +
-            '<div style="font-size:12px;font-weight:800;color:#047857;text-transform:uppercase;margin-bottom:6px;">Breukencirkels & Stroken</div>' +
-            circleSvgHtml(visual.n1, visual.d1, "#10b981", visual.n1 + "/" + visual.d1) +
-            '<span style="font-size:22px;font-weight:900;vertical-align:middle;margin:0 6px;">' + visual.op + "</span>" +
-            circleSvgHtml(visual.n2, visual.d2, "#0ea5e9", visual.n2 + "/" + visual.d2) +
-            '<div style="margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:6px;">' +
-            barSvgHtml(visual.n1, visual.d1, "#10b981") +
-            barSvgHtml(visual.n2, visual.d2, "#0ea5e9") +
-            "</div>" +
-            "</div>"
+            '<div class="visual-box cat-fractions_add"><div class="visual-title">Breukencirkels en -stroken</div><div class="vis-row">' +
+            circleSvgHtml(visual.n1, visual.d1, "#0B8A64", fracHtml(visual.n1, visual.d1)) +
+            '<span class="vis-op">' + escapeHtml(visual.op) + "</span>" +
+            circleSvgHtml(visual.n2, visual.d2, "#2F9BE0", fracHtml(visual.n2, visual.d2)) +
+            '</div><div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px;">' +
+            barSvgHtml(visual.n1, visual.d1, "#0B8A64") + barSvgHtml(visual.n2, visual.d2, "#2F9BE0") + "</div></div>"
           );
         }
         if (visual.type === "area") {
           var cells = "";
           for (var r = 0; r < visual.d1; r++) {
             for (var c = 0; c < visual.d2; c++) {
-              var bg = (r < visual.n1 && c < visual.n2) ? "#7e22ce" : (r < visual.n1 ? "#e9d5ff" : (c < visual.n2 ? "#dbeafe" : "#f1f5f9"));
-              cells += '<div style="height:24px;border-radius:3px;background:' + bg + ';"></div>';
+              var bg = (r < visual.n1 && c < visual.n2) ? "#8B4FE0" : (r < visual.n1 ? "#D5C2F7" : (c < visual.n2 ? "#BFD3FF" : "#fff"));
+              cells += '<div style="height:36px;border-radius:6px;background:' + bg + ';"></div>';
             }
           }
           return (
-            '<div class="visual-box">' +
-            '<div style="font-size:12px;font-weight:800;color:#6b21a8;text-transform:uppercase;">Rechthoekmodel (' + visual.rawN + " van " + visual.rawD + " vakjes)</div>" +
-            '<div style="display:grid;max-width:260px;margin:10px auto 0;gap:2px;background:#fff;padding:6px;border-radius:12px;border:1px solid #e9d5ff;grid-template-columns:repeat(' + visual.d2 + ', minmax(0, 1fr));">' + cells + "</div>" +
-            "</div>"
+            '<div class="visual-box cat-fractions_mul"><div class="visual-title">Rechthoekmodel: ' + visual.rawN + " van " + visual.rawD + ' vakjes</div>' +
+            '<div style="display:grid;max-width:340px;margin:0 auto;gap:4px;padding:8px;background:#fff;border-radius:16px;grid-template-columns:repeat(' + visual.d2 + ', minmax(0, 1fr));">' + cells + "</div></div>"
           );
         }
         if (visual.type === "circle") {
           return (
-            '<div class="visual-box">' +
-            circleSvgHtml(visual.n, visual.d, "#f59e0b", visual.label) +
-            '<div style="margin-top:6px;display:flex;justify-content:center;">' + barSvgHtml(visual.n, visual.d, "#f59e0b") + "</div>" +
-            "</div>"
+            '<div class="visual-box cat-word_problems"><div class="visual-title">Zo ziet het eruit</div><div class="vis-row">' +
+            circleSvgHtml(visual.n, visual.d, "#D6336C", fracHtml(visual.n, visual.d)) + "</div>" +
+            '<div style="margin-top:12px;display:flex;justify-content:center;">' + barSvgHtml(visual.n, visual.d, "#D6336C") + "</div></div>"
           );
         }
         return "";
@@ -1254,7 +1512,12 @@
         newRewardTitle: "",
         newRewardPrice: 200,
         newRewardEmoji: "🎁",
-        confirmReset: false
+        confirmReset: false,
+        pendingLevelUp: null,
+        levelUp: null,
+        stepsKey: null,
+        stepsShown: 1,
+        fly: null
       };
 
       function commitState(mutator, overwriteRemote) {
@@ -1271,6 +1534,7 @@
         return actual;
       }
 
+      var lastBadgeIds = [];
       function checkBadges() {
         var unlocked = {};
         for (var i = 0; i < state.badges.length; i++) unlocked[state.badges[i]] = true;
@@ -1294,9 +1558,11 @@
         if (state.recordBrokenOnce) unlocked.record_breaker = true;
 
         var newly = [];
+        lastBadgeIds = [];
         Object.keys(unlocked).forEach(function (id) {
           if (state.badges.indexOf(id) === -1) {
             state.badges.push(id);
+            lastBadgeIds.push(id);
             var meta = BADGES.find(function (b) { return b.id === id; });
             newly.push(meta ? meta.title : id);
           }
@@ -1431,7 +1697,7 @@
               s.streakMilestonesAwarded[mKey] = true;
               var mBonus = (s.dailyStreak % 20 === 0) ? 75 : (s.dailyStreak % 10 === 0 ? 50 : 25);
               gainedXp += mBonus;
-              bonusText = " 🔥 Dagstreak " + s.dailyStreak + ": +" + mBonus + " XP!";
+              bonusText = "Dagstreak " + s.dailyStreak + ": +" + mBonus + " XP!";
             }
           }
 
@@ -1484,188 +1750,301 @@
         }
 
         var newLevel = getLevelInfo(state.xp).level;
-        if (newBadges.length > 0) {
-          triggerConfetti();
-          playSound("mission", state.profile.soundEnabled);
-          showToast("Badge ontgrendeld: " + newBadges.join(", ") + "!");
-        } else if (newLevel > prevLevel) {
-          triggerConfetti();
-          playSound("mission", state.profile.soundEnabled);
-          showToast("LEVEL UP! Level " + newLevel + "! De Breuken-Draak staat klaar!");
-        }
-        return { gainedXp: gainedXp, gainedCoins: gainedCoins, bonusText: bonusText };
+        var newBadgeIds = lastBadgeIds.slice();
+        if (newLevel > prevLevel) ui.pendingLevelUp = { level: newLevel };
+        if (ui.session) ui.session.newBadges = (ui.session.newBadges || []).concat(newBadgeIds);
+        return { gainedXp: gainedXp, gainedCoins: gainedCoins, bonusText: bonusText, badges: newBadges };
+      }
+
+      function animOn() {
+        var reduced = false;
+        try { reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        return Boolean(state.profile.animationsEnabled) && !reduced;
+      }
+
+      // XP en munten vliegen zichtbaar naar de tellers bovenin
+      function flyRewards(f) {
+        if (!animOn() || !f) return;
+        var src = document.getElementById("talk-av") || document.getElementById("answer-form");
+        if (!src || !src.getBoundingClientRect || !src.animate) return;
+        var sr = src.getBoundingClientRect();
+        [["hud-xp", "star", f.xp, 0], ["hud-coins", "coin", f.coins, 160]].forEach(function (it) {
+          if (!it[2] || it[2] <= 0) return;
+          var tgt = document.getElementById(it[0]);
+          if (!tgt) return;
+          var tr = tgt.getBoundingClientRect();
+          var el = document.createElement("div");
+          el.className = "fly";
+          el.innerHTML = ico(it[1], 24) + "+" + it[2];
+          el.style.left = (sr.left + 20) + "px";
+          el.style.top = (sr.top + 10) + "px";
+          document.body.appendChild(el);
+          var dx = tr.left + tr.width / 2 - (sr.left + 50), dy = tr.top + tr.height / 2 - (sr.top + 24);
+          var a = el.animate([
+            { transform: "translate(0,0) scale(.8)", opacity: 0 },
+            { transform: "translate(" + (dx * 0.1) + "px," + (-34) + "px) scale(1.15)", opacity: 1, offset: 0.25 },
+            { transform: "translate(" + dx + "px," + dy + "px) scale(.55)", opacity: 0.15 }
+          ], { duration: 1000, delay: it[3], easing: "ease-in", fill: "forwards" });
+          a.onfinish = function () { el.remove(); };
+        });
       }
 
       // =====================================================================
       // RENDERING
       // =====================================================================
       function renderHeader() {
+        if (ui.screen === "parent" || ui.screen === "parent_pin") return renderParentHeader();
         var avail = Math.max(0, state.coins - state.reservedCoins);
         var pendingCount = state.rewardRequests.filter(function (r) { return r.status === "pending"; }).length;
+        var synced = String(ui.syncStatus).indexOf("☁") !== -1;
+        var rocket = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(40 12 12)"><path d="M12 2c4 3 4.500 10 0 15-4.500-5-4-12 0-15z" fill="#fff" stroke="#2B2340" stroke-width="1.600"/><circle cx="12" cy="9" r="2" fill="#2F6FED"/><path d="M8 13l-3 4 4-1zM16 13l3 4-4-1z" fill="#2B2340"/></g></svg>';
         return (
           '<header class="topbar"><div class="topbar-inner">' +
-          '<button type="button" data-action="go-dashboard" class="brand"><span class="brand-logo">🚀</span><span><span class="brand-title">RekenAvontuur</span><span class="brand-sub">Groep 7</span></span></button>' +
-          '<div class="hud-group">' +
-          '<span id="cloud-status-pill" class="pill cloud-pill">' + escapeHtml(ui.syncStatus) + "</span>" +
+          '<button type="button" data-action="go-dashboard" class="brand" aria-label="Naar de kaart"><span class="brand-logo">' + rocket + '</span><span class="brand-title">RekenAvontuur</span></button>' +
+          '<div class="hud">' +
           (currentUser || ui.screen !== "auth"
-            ? '<span class="pill pill-streak">🔥 ' + state.dailyStreak + "</span>" +
-              '<span class="pill pill-coins">🪙 ' + avail + "</span>" +
-              '<button type="button" data-action="go-shop" class="pill pill-shop">🛍️ Winkel</button>' +
-              '<button type="button" data-action="go-parent-pin" class="pill pill-parent">🔒 Ouders' + (pendingCount > 0 ? '<span class="notif-dot">' + pendingCount + "</span>" : "") + "</button>" +
-              (currentUser ? '<button type="button" data-action="logout" class="pill pill-logout">Uitloggen</button>' : "")
+            ? '<span id="hud-xp" class="pill" aria-label="' + state.xp + ' XP">' + ico("star", 26) + state.xp + "</span>" +
+              '<span id="hud-streak" class="pill pill-streak" aria-label="Streak ' + state.dailyStreak + '">' + ico("flame", 26) + state.dailyStreak + "</span>" +
+              '<span id="hud-coins" class="pill pill-coins" aria-label="' + avail + ' munten">' + ico("coin", 26) + avail + "</span>" +
+              '<button type="button" data-action="go-shop" class="pill pill-shop">' + ico("bag", 24) + "Winkel</button>" +
+              '<button type="button" data-action="toggle-sound" class="pill pill-icon" aria-label="Geluid ' + (state.profile.soundEnabled ? "uitzetten" : "aanzetten") + '" title="Geluid ' + (state.profile.soundEnabled ? "aan" : "uit") + '">' + ico(state.profile.soundEnabled ? "soundon" : "soundoff", 26) + "</button>" +
+              '<button type="button" data-action="go-parent-pin" class="pill pill-quiet">' + ico("lock", 22) + "Ouders" + (pendingCount > 0 ? '<span class="notif-dot" aria-label="' + pendingCount + ' aanvragen">' + pendingCount + "</span>" : "") + "</button>" +
+              '<span class="sync-dot" role="img" aria-label="' + (synced ? "Opgeslagen in de cloud" : "Alleen op deze computer opgeslagen") + '" title="' + (synced ? "Opgeslagen in de cloud" : "Alleen op deze computer opgeslagen") + '" style="color:' + (synced ? "#0B8A64" : "#8A819C") + '">' + ico("cloud", 24) + "</span>" +
+              (currentUser ? '<button type="button" data-action="logout" class="pill pill-quiet">Uitloggen</button>' : "")
             : "") +
           "</div></div></header>"
+        );
+      }
+
+      function renderParentHeader() {
+        return (
+          '<header class="ptop"><div class="ptop-inner"><h1>Ouderdashboard' + (ui.screen === "parent" ? ' <span class="ptag">' + escapeHtml(APP_VERSION) + "</span>" : "") + "</h1>" +
+          '<span id="cloud-status-pill" class="ptag">' + escapeHtml(ui.syncStatus) + "</span>" +
+          '<button type="button" data-action="go-dashboard" class="pbtn">Terug naar kind</button></div></header>'
         );
       }
 
       function renderAuth() {
         var isLogin = ui.authMode === "login";
         var notice = state.childDecisionNotice
-          ? '<div style="background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;padding:12px;border-radius:14px;font-size:13px;font-weight:800;margin-bottom:14px;">📬 ' + escapeHtml(state.childDecisionNotice) + "</div>"
+          ? '<div class="banner banner-good" style="text-align:left;">' + ico("check", 26) + "<span>" + escapeHtml(state.childDecisionNotice) + "</span></div>"
           : "";
         return (
           '<main class="container-narrow"><div class="card auth-card">' +
-          '<div style="font-size:52px;">🚀</div>' +
-          '<h1 style="margin:6px 0;font-size:26px;font-weight:900;">' + (isLogin ? "Welkom terug!" : "Account aanmaken") + "</h1>" +
+          '<div style="width:130px;margin:0 auto 6px;">' + avatarSvg({ mood: "happy" }) + "</div>" +
+          "<h1 style=\"font-size:34px;\">" + (isLogin ? "Welkom terug!" : "Account aanmaken") + "</h1>" +
           notice +
-          '<form id="auth-form" style="text-align:left;">' +
-          '<label style="display:block;font-size:13px;font-weight:800;margin-bottom:4px;">Naam</label>' +
+          '<form id="auth-form">' +
+          '<label for="auth-name">Naam</label>' +
           '<input id="auth-name" type="text" class="auth-input" placeholder="Bijv. Daan" value="' + escapeHtml(ui.authName) + '" required />' +
-          '<label style="display:block;font-size:13px;font-weight:800;margin-bottom:4px;">Wachtwoord (minimaal 6 tekens)</label>' +
+          '<label for="auth-pass">Wachtwoord (minimaal 6 tekens)</label>' +
           '<input id="auth-pass" type="password" class="auth-input" placeholder="••••••" value="' + escapeHtml(ui.authPassword) + '" required />' +
-          (ui.authError ? '<div style="color:#be123c;font-size:13px;font-weight:800;margin-bottom:12px;">' + escapeHtml(ui.authError) + "</div>" : "") +
-          '<button type="submit" class="btn-primary" style="width:100%;padding:14px;font-size:16px;" ' + (ui.authLoading ? "disabled" : "") + ">" + (ui.authLoading ? "Even geduld..." : (isLogin ? "Inloggen" : "Account maken")) + "</button>" +
+          (ui.authError ? '<div class="auth-err" role="alert">' + escapeHtml(ui.authError) + "</div>" : "") +
+          '<button type="submit" class="btn btn-primary" style="width:100%;margin-top:18px;" ' + (ui.authLoading ? "disabled" : "") + ">" + (ui.authLoading ? "Even geduld..." : (isLogin ? "Inloggen" : "Account maken")) + "</button>" +
           "</form>" +
-          '<div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;">' +
-          '<button type="button" data-action="toggle-auth-mode" style="color:#4f46e5;font-weight:900;text-decoration:underline;">' + (isLogin ? "Maak er een aan" : "Log in") + "</button>" +
-          '<button type="button" data-action="skip-auth-demo" style="color:#059669;font-weight:900;text-decoration:underline;">Start lokaal</button>' +
+          '<div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+          '<button type="button" data-action="toggle-auth-mode" class="linkbtn">' + (isLogin ? "Maak er een aan" : "Log in") + "</button>" +
+          '<button type="button" data-action="skip-auth-demo" class="linkbtn">Start lokaal</button>' +
           "</div></div></main>"
         );
       }
 
+      function noticeBanner() {
+        if (!state.childDecisionNotice) return "";
+        var decided = state.rewardRequests.filter(function (r) { return r.status !== "pending" && r.note; })[0];
+        return '<div class="banner banner-good" role="status">' + ico("check", 28) + "<span>" + escapeHtml(state.childDecisionNotice) + (decided ? " Toelichting: " + escapeHtml(decided.note) : "") + '</span><button type="button" data-action="dismiss-notice" class="btn btn-secondary btn-small">Gelezen</button></div>';
+      }
+
       function renderDashboard() {
         var lvl = getLevelInfo(state.xp);
-        var avail = Math.max(0, state.coins - state.reservedCoins);
-        var avatarObj = AVATARS.find(function (a) { return a.id === state.profile.avatar; }) || AVATARS[0];
-        var accObj = ACCESSORIES.find(function (a) { return a.id === state.profile.equippedAccessory; }) || ACCESSORIES[0];
+        var place = PLACES[placeIndexForLevel(lvl.level)];
         var dailyPct = Math.min(100, Math.round((state.dailyCount / Math.max(1, state.settings.missionLength)) * 100));
-
-        var routeNodes = "";
-        for (var r = 1; r <= 6; r++) {
-          var cls = r < lvl.level ? "done" : (r === lvl.level ? "current" : "");
-          routeNodes += '<div class="route-node ' + cls + '">' + r + "</div>";
-        }
+        var g = state.dailyGoals || {};
 
         var catCards = Object.keys(CATEGORIES).map(function (key) {
           var cat = CATEGORIES[key], st = state.categories[key];
           var pct = st.attempted > 0 ? Math.round(((st.correctIndependent + st.correctWithHint) / st.attempted) * 100) : 0;
-          return '<button type="button" data-action="start-cat" data-cat="' + cat.id + '" class="cat-card"><div><div class="cat-icon cat-icon-' + cat.id + '">' + cat.emoji + '</div><div style="font-size:18px;font-weight:900;">' + escapeHtml(cat.title) + '</div><div style="font-size:13px;color:#64748b;font-weight:600;">' + escapeHtml(cat.subtitle) + '</div></div><div class="cat-footer"><span>Niveau ' + st.level + '/6</span><span style="color:#059669;">' + (st.attempted > 0 ? pct + "% goed" : "Start!") + "</span></div></button>";
+          return '<button type="button" data-action="start-cat" data-cat="' + cat.id + '" class="cat-card cat-' + cat.id + '">' +
+            '<div class="cat-art">' + catArt(cat.id) + "</div>" +
+            '<div class="cat-title">' + escapeHtml(cat.title) + '</div><div class="cat-sub">' + escapeHtml(cat.subtitle) + "</div>" +
+            '<div class="cat-foot">' + starsHtml(st.level, 6) + '<span>' + (st.attempted > 0 ? pct + "% goed" : "Nieuw!") + "</span></div>" +
+            '<span class="cat-go" style="align-self:flex-start;">Start!</span></button>';
         }).join("");
 
         var badgeCards = BADGES.map(function (b) {
           var earned = state.badges.indexOf(b.id) !== -1;
-          return '<div class="badge-item ' + (earned ? "earned" : "locked") + '"><div style="font-size:24px;">' + b.emoji + '</div><div style="font-size:12px;font-weight:800;margin-top:4px;">' + escapeHtml(b.title) + "</div></div>";
+          return '<div class="badge ' + (earned ? "earned" : "locked") + '">' + badgeSvg(b.id, earned) + '<div><div class="badge-title">' + escapeHtml(b.title) + '</div><div class="badge-how">' + (earned ? "Behaald!" : escapeHtml(b.how || "")) + "</div></div></div>";
         }).join("");
 
-        var g = state.dailyGoals || {};
+        function goal(done, text, cur, max) {
+          var pct = max ? Math.round((Math.min(cur, max) / max) * 100) : (done ? 100 : 0);
+          return '<div class="goal' + (done ? " done" : "") + '"><div class="goal-tick">' + (done ? ico("check", 20) : "") + '</div><div><div class="goal-text"><span>' + text + "</span><span>" + (max ? Math.min(cur, max) + "/" + max : (done ? "Gehaald" : "Nog niet")) + '</span></div><div class="mini-bar"><div style="width:' + pct + '%"></div></div></div></div>';
+        }
         var goalsHtml =
-          '<div class="daily-goal-row"><span>✖️ 10 vermenigvuldigingen</span><span>' + Math.min(10, g.multiplyCount || 0) + "/10</span></div>" +
-          '<div class="daily-goal-row"><span>🍕 5 breuksommen</span><span>' + Math.min(5, g.fractionsCount || 0) + "/5</span></div>" +
-          '<div class="daily-goal-row"><span>🎯 Missie zonder hulp</span><span>' + (g.noHintMissionDone ? "✅ Gehaald" : "Nog niet") + "</span></div>";
+          goal((g.multiplyCount || 0) >= 10, "10 vermenigvuldigingen", g.multiplyCount || 0, 10) +
+          goal((g.fractionsCount || 0) >= 5, "5 breuksommen", g.fractionsCount || 0, 5) +
+          goal(Boolean(g.noHintMissionDone), "Een missie zonder hulp", 0, 0);
+
+        var chLabel = state.dailyChallengeDone ? "Uitdaging van de dag: gehaald!" : "Uitdaging van de dag: " + state.dailyChallengeTarget + " breuksommen";
+        var rvLabel = state.errorHistory.length > 0 ? "Herhaal " + state.errorHistory.length + " lastige sommen" : "Herhaalmodus: alles bijgewerkt!";
 
         return (
-          '<main class="container">' +
-          '<section class="hero">' +
-          '<div class="hero-left">' +
-          '<div class="avatar-box">' + avatarObj.emoji + (accObj.emoji ? '<span class="avatar-acc">' + accObj.emoji + "</span>" : "") + "</div>" +
-          "<div>" +
-          "<h1>Hoi " + escapeHtml(state.profile.name) + "! 👋</h1>" +
-          "<p>Level " + lvl.level + " Rekenheld • " + state.missionsCompleted + " missies voltooid • " + avail + " munten</p>" +
-          '<div class="route-track">' + routeNodes + "</div>" +
-          '<div class="progress-wrap"><div class="progress-meta"><span>XP: ' + state.xp + "</span><span>" + lvl.currentXp + "/" + lvl.nextThreshold + " tot Lv " + (lvl.level + 1) + '</span></div><div class="progress-track"><div class="progress-fill-amber" style="width:' + lvl.percent + '%;"></div></div></div>' +
+          '<main class="container">' + noticeBanner() +
+          '<section class="world" aria-label="Jouw route">' +
+          '<div class="world-top"><div><h1>Hoi ' + escapeHtml(state.profile.name) + "!</h1>" +
+          '<div class="world-sub">Je bent nu bij: ' + place.name + "</div></div>" +
+          '<div class="chips">' +
+          '<span class="chip chip-lvl">Level ' + lvl.level + "</span>" +
+          '<span class="chip"><span class="xpbar" role="img" aria-label="' + lvl.currentXp + " van " + lvl.nextThreshold + ' XP tot level ' + (lvl.level + 1) + '">' + ico("star", 26) + '<span class="track"><span class="fill" style="display:block;width:' + lvl.percent + '%"></span></span><span>' + lvl.currentXp + "/" + lvl.nextThreshold + " XP</span></span></span>" +
+          '<span class="chip">' + ico("check", 22).replace('aria-hidden="true"', 'aria-hidden="true" style="color:#0B8A64"') + state.missionsCompleted + " missies</span>" +
           "</div></div>" +
-          '<button type="button" data-action="start-mission" class="btn-mission">▶ Start mijn missie!</button>' +
+          sceneHtml(lvl.level, { mood: "idle" }) +
+          '<div class="start-row"><button type="button" data-action="start-mission" class="btn btn-primary btn-big btn-start">Start mijn missie!</button></div>' +
           "</section>" +
           (state.bossReady
-            ? '<div class="boss-banner" style="margin-top:20px;"><div><div style="font-size:12px;font-weight:900;text-transform:uppercase;color:#fde68a;">Level-eindbaas staat klaar!</div><div style="font-size:20px;font-weight:900;">🐉 Versla De Breuken-Draak (5 hartjes)</div></div><button type="button" data-action="start-boss" class="btn-mission" style="padding:12px 20px;font-size:15px;">Start gevecht!</button></div>'
+            ? '<div class="boss-card">' + ico("dragon", 52) + '<div><div class="t">De Breuken-Draak wacht op je!</div><div>Versla hem met 5 goede antwoorden.</div></div><button type="button" data-action="start-boss" class="btn btn-primary">Start gevecht!</button></div>'
             : "") +
           '<h2 class="section-title">Kies zelf wat je wilt oefenen</h2>' +
           '<div class="grid-4">' + catCards + "</div>" +
-          '<div class="grid-2" style="margin-top:20px;">' +
-          '<div class="card"><h3 style="margin:0 0 10px;font-size:17px;font-weight:900;">🎯 Dagdoelen van vandaag (' + state.dailyCount + "/" + state.settings.missionLength + ')</h3><div class="progress-track-light" style="margin-bottom:12px;"><div class="progress-fill-green" style="width:' + dailyPct + '%;"></div></div>' + goalsHtml + "</div>" +
-          '<div class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:center;">' +
-          '<button type="button" data-action="start-challenge" class="btn-primary" style="text-align:left;padding:14px 16px;">⚡ Uitdaging van de dag: ' + (state.dailyChallengeDone ? "Vandaag gehaald!" : "Los " + state.dailyChallengeTarget + " breuksommen op") + "</button>" +
-          '<button type="button" data-action="start-review" class="btn-secondary" style="text-align:left;padding:14px 16px;">🔁 Herhaalmodus: ' + (state.errorHistory.length > 0 ? state.errorHistory.length + " lastige sommen opnieuw" : "Alles bijgewerkt!") + "</button>" +
+          '<div class="grid-2" style="margin-top:22px;">' +
+          '<div class="card"><h2>Dagdoelen van vandaag</h2><div class="goal-text" style="margin-bottom:4px;"><span>Sommen vandaag</span><span>' + state.dailyCount + "/" + state.settings.missionLength + '</span></div><div class="mini-bar" style="height:14px;margin-bottom:8px;"><div style="width:' + dailyPct + '%"></div></div>' + goalsHtml + "</div>" +
+          '<div class="card" style="display:flex;flex-direction:column;gap:14px;justify-content:center;"><h2 style="margin-bottom:0;">Extra uitdagingen</h2>' +
+          '<button type="button" data-action="start-challenge" class="btn btn-soft" style="justify-content:flex-start;">' + ico("spark", 28) + chLabel + "</button>" +
+          '<button type="button" data-action="start-review" class="btn btn-secondary" style="justify-content:flex-start;">' + ico("clock", 26) + rvLabel + "</button>" +
           "</div></div>" +
-          '<div class="card" style="margin-top:20px;"><h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">⭐ Badges (' + state.badges.length + "/" + BADGES.length + ')</h3><div class="grid-4" style="margin-top:0;">' + badgeCards + "</div></div>" +
+          '<div class="card" style="margin-top:22px;"><h2>Badges (' + state.badges.length + "/" + BADGES.length + ')</h2><div class="badge-grid">' + badgeCards + "</div></div>" +
           "</main>"
         );
       }
+
+      var FINISH_LINES = [
+        "Wat een topronde! Je wordt elke keer sneller en slimmer.",
+        "Goed gedaan! Elke som maakt je sterker.",
+        "Je hebt hard gewerkt en dat zie je terug. Knap hoor!",
+        "Doorzetten loont. Jij bent echt op weg naar de volgende plek!"
+      ];
 
       function renderPractice() {
         var s = ui.session;
         if (!s) return renderDashboard();
         if (s.finished) {
+          var line = FINISH_LINES[(state.missionsCompleted + s.queue.length) % FINISH_LINES.length];
+          var newB = (s.newBadges || []).map(function (id) {
+            var meta = BADGES.find(function (b) { return b.id === id; });
+            return '<div class="newbadge">' + badgeSvg(id, true).replace('width="64" height="64"', 'width="44" height="44"') + escapeHtml(meta ? meta.title : id) + "</div>";
+          }).join("");
           return (
-            '<main class="container-narrow" style="text-align:center;"><div class="card" style="padding:36px;"><div style="font-size:56px;">🎉</div><h2 style="margin:12px 0 6px;font-size:28px;font-weight:900;">Missie voltooid!</h2><p style="color:#475569;font-weight:600;">Wat heb je dat goed gedaan, ' + escapeHtml(state.profile.name) + '!</p><div class="grid-2" style="margin:20px 0;"><div style="background:#eef2ff;padding:16px;border-radius:16px;"><div style="font-size:12px;font-weight:800;color:#4338ca;">XP</div><div style="font-size:28px;font-weight:900;">+' + s.earnedXp + '</div></div><div style="background:#fffbeb;padding:16px;border-radius:16px;"><div style="font-size:12px;font-weight:800;color:#b45309;">MUNTEN</div><div style="font-size:28px;font-weight:900;">+' + s.earnedCoins + '</div></div></div><button type="button" data-action="go-dashboard" class="btn-primary" style="width:100%;padding:15px;">Terug naar startscherm</button></div></main>'
+            '<main class="container-narrow"><section class="finish">' +
+            '<div style="width:120px;margin:0 auto;">' + avatarSvg({ mood: "party" }) + "</div>" +
+            "<h1>" + (s.mode === "boss" ? "De draak is verslagen!" : "Missie voltooid!") + "</h1>" +
+            '<p class="finish-line">' + line + " Goed gedaan, " + escapeHtml(state.profile.name) + "!</p>" +
+            '<div class="finish-stats"><div class="bigstat">' + ico("star", 44) + "<div>+" + s.earnedXp + "<small>XP</small></div></div>" +
+            '<div class="bigstat">' + ico("coin", 44) + "<div>+" + s.earnedCoins + "<small>munten</small></div></div></div>" +
+            (newB ? '<div class="round" style="font-size:22px;margin-bottom:8px;">Nieuwe badge' + (s.newBadges.length > 1 ? "s" : "") + "!</div>" : "") +
+            '<div class="finish-badges">' + newB + "</div>" +
+            '<button type="button" data-action="go-dashboard" class="btn btn-primary btn-big">Terug naar de kaart</button>' +
+            "</section></main>"
           );
         }
 
         var problem = s.queue[s.index];
         var cat = CATEGORIES[problem.category];
-        var pct = Math.round((s.index / Math.max(1, s.queue.length)) * 100);
         var isDone = Boolean(ui.feedback && ui.feedback.done);
-
-        var fbHtml = ui.feedback ? '<div class="feedback-box fb-' + (ui.feedback.tone || "warn") + '">' + escapeHtml(ui.feedback.text) + "</div>" : "";
-        var visualAtHint = (ui.attempt >= 2 && !isDone && problem.visual) ? visualHtml(problem.visual) : "";
-
-        var stepsHtml = "";
-        if (ui.attempt === "explained") {
-          var lis = problem.steps.map(function (st) { return "<li>" + escapeHtml(st) + "</li>"; }).join("");
-          stepsHtml =
-            '<div class="steps-box"><div style="font-size:12px;font-weight:900;color:#64748b;text-transform:uppercase;margin-bottom:6px;">Stapsgewijze uitleg</div><ol style="margin:0;padding-left:20px;font-size:14px;font-weight:700;color:#334155;">' + lis + "</ol>" +
-            (problem.whyRule ? '<div style="margin-top:8px;font-size:13px;color:#1e40af;font-weight:700;">Waarom werkt dit? ' + escapeHtml(problem.whyRule) + "</div>" : "") +
-            "</div>" + visualHtml(problem.visual) +
-            '<div style="margin-top:12px;text-align:right;"><button type="button" data-action="practice-similar" class="btn-secondary" style="background:#eef2ff;color:#4338ca;">🔁 Probeer een soortgelijke!</button></div>';
-        }
+        var pct = Math.round(((s.index + (isDone ? 1 : 0)) / Math.max(1, s.queue.length)) * 100);
+        var fb = ui.feedback;
+        var mood = !fb ? "neutral" : (fb.tone === "success" ? "happy" : (fb.tone === "warn" ? "neutral" : "encourage"));
 
         var bossBarHtml = "";
         if (s.mode === "boss") {
           var hearts = "";
-          for (var h = 0; h < s.bossMaxHearts; h++) hearts += h < s.bossHearts ? "❤️" : "🖤";
-          bossBarHtml = '<div class="boss-banner"><div style="font-weight:900;font-size:18px;">🐉 De Breuken-Draak</div><div style="font-size:20px;letter-spacing:3px;">' + hearts + "</div></div>";
+          for (var h = 0; h < s.bossMaxHearts; h++) hearts += ico(h < s.bossHearts ? "heart" : "heartempty", 30);
+          bossBarHtml = '<div class="boss-bar"><span>' + ico("dragon", 34) + " De Breuken-Draak</span><span class=\"hearts\" role=\"img\" aria-label=\"" + s.bossHearts + " van " + s.bossMaxHearts + " levens over\">" + hearts + "</span></div>";
         }
 
+        // route bovenaan met meebewegende avatar
+        var dots = "";
+        for (var d = 1; d < s.queue.length; d++) dots += '<span class="route-dot" style="left:' + ((d / s.queue.length) * 100) + '%"></span>';
+        var routeHtml =
+          '<div class="route cat-' + problem.category + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Voortgang van de missie">' +
+          '<div class="route-line"></div><div class="route-fill" style="width:' + pct + '%"></div>' + dots +
+          '<div class="route-me" style="left:' + pct + '%">' + avatarSvg({ mood: "static", head: true }) + "</div>" +
+          '<div class="route-flag">' + ico("flag", 34) + "</div></div>";
+
+        // de som: groot en gecentreerd, breuken gestapeld
+        var bodyHtml;
+        var m = /^Hoeveel is (.+)\?$/.exec(problem.prompt);
+        if (m) bodyHtml = '<div class="sum-label">Hoeveel is</div><div class="sum-big" aria-label="' + escapeHtml(problem.prompt) + '">' + richText(m[1]) + '<span class="eq">= ?</span></div>';
+        else bodyHtml = '<p class="story">' + richText(problem.prompt) + "</p>";
+
+        var dis = isDone ? "disabled" : "";
         var inputControlHtml = problem.type === "fraction"
-          ? '<div class="fraction-group"><input id="frac-whole" type="text" inputmode="numeric" class="whole-input" value="' + escapeHtml(ui.wholeVal) + '" ' + (isDone ? "disabled" : "") + ' placeholder="heel" /><div class="fraction-input-wrap"><input id="frac-num" type="text" inputmode="numeric" class="frac-box" value="' + escapeHtml(ui.fracNum) + '" ' + (isDone ? "disabled" : "") + ' placeholder="teller" /><div class="frac-line"></div><input id="frac-den" type="text" inputmode="numeric" class="frac-box" value="' + escapeHtml(ui.fracDen) + '" ' + (isDone ? "disabled" : "") + ' placeholder="noemer" /></div></div>'
-          : '<input id="answer-input" type="text" class="answer-input" value="' + escapeHtml(ui.inputVal) + '" ' + (isDone ? "disabled" : "") + ' placeholder="Typ je antwoord..." />';
+          ? '<div class="fraction-group"><input id="frac-whole" type="text" inputmode="numeric" class="whole-input" aria-label="Hele getallen (mag leeg)" value="' + escapeHtml(ui.wholeVal) + '" ' + dis + ' placeholder="heel" /><div class="fraction-input-wrap"><input id="frac-num" type="text" inputmode="numeric" class="frac-box" aria-label="Teller" value="' + escapeHtml(ui.fracNum) + '" ' + dis + ' placeholder="teller" /><div class="frac-line"></div><input id="frac-den" type="text" inputmode="numeric" class="frac-box" aria-label="Noemer" value="' + escapeHtml(ui.fracDen) + '" ' + dis + ' placeholder="noemer" /></div></div>'
+          : '<input id="answer-input" type="text" inputmode="decimal" class="answer-input" aria-label="Jouw antwoord" value="' + escapeHtml(ui.inputVal) + '" ' + dis + ' placeholder="Jouw antwoord" />';
+
+        var submitHtml = !isDone
+          ? '<button type="submit" class="btn btn-primary">Controleer</button>'
+          : '<button id="next-problem-btn" type="button" data-action="next-problem" class="btn btn-success">' + ((s.mode === "boss" ? s.bossHearts === 0 : s.index + 1 >= s.queue.length) ? "Afronden!" : "Volgende som →") + "</button>";
 
         var scratchpadHtml = "";
         if (problem.category === "multiply" && problem.visual && !isDone && ui.attempt >= 2) {
           var v = problem.visual;
           scratchpadHtml =
-            '<div style="margin-top:14px;"><button type="button" data-action="toggle-scratchpad" class="btn-secondary" style="font-size:13px;padding:8px 14px;">' + (ui.showScratchpad ? "✖ Verberg kladblok" : "📝 Hulp bij splitsen (onder elkaar)") + "</button>" +
+            '<div style="margin-top:16px;text-align:center;"><button type="button" data-action="toggle-scratchpad" class="btn btn-secondary btn-small">' + (ui.showScratchpad ? "Verberg kladblok" : "Hulp bij splitsen (onder elkaar)") + "</button></div>" +
             (ui.showScratchpad
-              ? '<div class="scratchpad-box"><div class="stacked-mul"><div>' + v.a + "</div><div>× " + v.b + '</div><div class="stacked-mul-line"></div></div>' +
-                '<div class="split-row"><span>' + v.a + " × " + v.tens + ' =</span><input type="text" inputmode="numeric" data-split="p1" class="split-mini-input" value="' + escapeHtml(ui.splitVals.p1) + '" /></div>' +
-                '<div class="split-row"><span>' + v.a + " × " + v.ones + ' =</span><input type="text" inputmode="numeric" data-split="p2" class="split-mini-input" value="' + escapeHtml(ui.splitVals.p2) + '" /></div>' +
-                '<div class="split-row" style="border-top:2px solid #cbd5e1;padding-top:8px;"><span>Samen =</span><input type="text" inputmode="numeric" data-split="sum" class="split-mini-input" value="' + escapeHtml(ui.splitVals.sum) + '" /></div></div>'
-              : "") + "</div>";
+              ? '<div class="scratch"><div class="stacked-mul"><div>' + v.a + "</div><div>× " + v.b + '</div><div class="stacked-mul-line"></div></div>' +
+                '<div class="split-row"><span>' + v.a + " × " + v.tens + ' =</span><input type="text" inputmode="numeric" aria-label="' + v.a + " keer " + v.tens + '" data-split="p1" class="split-mini-input" value="' + escapeHtml(ui.splitVals.p1) + '" /></div>' +
+                '<div class="split-row"><span>' + v.a + " × " + v.ones + ' =</span><input type="text" inputmode="numeric" aria-label="' + v.a + " keer " + v.ones + '" data-split="p2" class="split-mini-input" value="' + escapeHtml(ui.splitVals.p2) + '" /></div>' +
+                '<div class="split-row" style="border-top:3px solid #D9CFE6;padding-top:8px;"><span>Samen =</span><input type="text" inputmode="numeric" aria-label="Samen" data-split="sum" class="split-mini-input" value="' + escapeHtml(ui.splitVals.sum) + '" /></div></div>'
+              : "");
+        }
+
+        // vriendelijke tekstballon met de avatar
+        var talkHtml = "";
+        if (fb) {
+          var titles = { success: ["check", fb.text], hint: ["bulb", fb.text], explain: ["bulb", fb.text], warn: ["info", fb.text] };
+          var tt = titles[fb.tone] || titles.warn;
+          var rew = "";
+          if (fb.tone === "success" || (fb.tone === "explain" && fb.xp)) {
+            rew = '<div class="rewards">' + (fb.xp ? '<span class="rchip xp">' + ico("star", 24) + "+" + fb.xp + " XP</span>" : "") + (fb.coins ? '<span class="rchip">' + ico("coin", 24) + "+" + fb.coins + " munten</span>" : "") + "</div>";
+          }
+          var badgeNote = (fb.badges || []).map(function (t) { return '<div class="newbadge" style="margin-top:8px;">' + ico("spark", 22) + "Nieuwe badge: " + escapeHtml(t) + "</div>"; }).join("");
+          talkHtml =
+            '<div class="talk"><div id="talk-av">' + avatarSvg({ mood: mood }) + "</div>" +
+            '<div class="bubble bubble-' + (fb.tone || "warn") + '" role="status"><div class="b-title">' + ico(tt[0], 28) + "<span>" + richText(tt[1]) + "</span></div>" +
+            (fb.body ? "<div>" + richText(fb.body) + "</div>" : "") + (fb.bonus ? "<div>" + escapeHtml(fb.bonus) + "</div>" : "") + (fb.note ? "<div>" + richText(fb.note) + "</div>" : "") + rew + badgeNote + "</div></div>";
+        }
+
+        var visualAtHint = (ui.attempt >= 2 && ui.attempt !== "explained" && !isDone && problem.visual) ? visualHtml(problem.visual) : "";
+
+        var stepsHtml = "";
+        if (ui.attempt === "explained") {
+          if (ui.stepsKey !== problem.id) { ui.stepsKey = problem.id; ui.stepsShown = 1; }
+          var total = problem.steps.length;
+          var shown = Math.min(total, ui.stepsShown || 1);
+          var lis = "";
+          for (var si = 0; si < shown; si++) lis += '<div class="step"><div class="step-n">' + (si + 1) + '</div><div class="step-text">' + richText(problem.steps[si]) + "</div></div>";
+          var more = shown < total;
+          stepsHtml =
+            '<div class="steps"><h3>Zo kun je het aanpakken</h3>' + lis +
+            (!more && problem.whyRule ? '<div class="why"><b>Waarom werkt dit?</b> ' + richText(problem.whyRule) + "</div>" : "") +
+            '<div class="steps-actions">' + (more
+              ? '<button type="button" data-action="next-step" class="btn btn-primary btn-small">Volgende stap</button>'
+              : '<button type="button" data-action="practice-similar" class="btn btn-soft btn-small">Probeer een soortgelijke!</button>') + "</div></div>" +
+            visualHtml(problem.visual);
         }
 
         return (
-          '<main class="container-narrow">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><button type="button" data-action="go-dashboard" class="btn-secondary">← Stoppen</button><span style="font-size:12px;font-weight:900;background:#e2e8f0;padding:5px 12px;border-radius:999px;">Som ' + (s.index + 1) + " van " + s.queue.length + "</span></div>" +
-          bossBarHtml +
-          '<div class="progress-track-light" style="margin-bottom:20px;"><div class="progress-fill-indigo" style="width:' + pct + '%;"></div></div>' +
-          '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="font-size:12px;font-weight:900;background:#f1f5f9;padding:5px 12px;border-radius:999px;">' + cat.emoji + " " + escapeHtml(cat.title) + " • Niveau " + problem.difficulty + "/6</span>" + (problem.type === "fraction" ? '<span style="font-size:12px;color:#64748b;font-weight:700;">Gemengd getal mag (bijv. 1 1/4)</span>' : "") + "</div>" +
-          '<h2 style="margin:0;font-size:26px;font-weight:900;">' + escapeHtml(problem.prompt) + "</h2>" +
+          '<main class="container-narrow cat-' + problem.category + '">' +
+          '<div class="practice-top"><button type="button" data-action="go-dashboard" class="btn btn-secondary btn-small">← Stoppen</button><span class="som-count">Som ' + (s.index + 1) + " van " + s.queue.length + "</span></div>" +
+          bossBarHtml + routeHtml +
+          '<section class="q-card">' +
+          '<span class="q-chip"><span class="ci">' + catArt(problem.category) + "</span>" + escapeHtml(cat.title) + " · Niveau " + problem.difficulty + "/6</span>" +
+          '<div class="q-body">' + bodyHtml + "</div>" +
           scratchpadHtml +
-          '<form id="answer-form" class="practice-row" style="align-items:center;">' + inputControlHtml +
-          (!isDone
-            ? '<button type="submit" class="btn-primary" style="padding:14px 24px;font-size:16px;">Controleren</button>'
-            : '<button id="next-problem-btn" type="button" data-action="next-problem" class="btn-success" style="padding:14px 24px;font-size:16px;">' + ((s.mode === "boss" ? s.bossHearts === 0 : s.index + 1 >= s.queue.length) ? "Afronden!" : "Volgende som →") + "</button>") +
-          "</form>" + fbHtml + visualAtHint + stepsHtml + "</div></main>"
+          '<form id="answer-form" class="answer-row">' + inputControlHtml + submitHtml + "</form>" +
+          (problem.type === "fraction" && !fb ? '<div class="hint-small">Een gemengd getal mag ook, bijvoorbeeld 1 en ' + fracHtml(1, 4) + ".</div>" : "") +
+          talkHtml + visualAtHint + stepsHtml +
+          "</section></main>"
         );
       }
 
@@ -1676,59 +2055,89 @@
         return "Afgewezen";
       }
 
+      function swatch(action, key, val, color, name, on) {
+        return '<button type="button" class="swatch' + (on ? " on" : "") + '" style="background:' + color + ';" data-action="set-av" data-key="' + key + '" data-val="' + val + '" aria-pressed="' + on + '" aria-label="' + name + (on ? " (gekozen)" : "") + '" title="' + name + '">' + (on ? ico("check", 22) : "") + "</button>";
+      }
+
       function renderShop() {
         var avail = Math.max(0, state.coins - state.reservedCoins);
         var body = "";
         if (ui.shopTab === "rewards") {
-          var items = state.rewards.filter(function (r) { return r.active; }).map(function (r) {
+          var bgs = ["#FFF1E2", "#E4EDFF", "#DDF5EA", "#EFE6FF", "#FFE3EE", "#FFF6D6"];
+          var items = state.rewards.filter(function (r) { return r.active; }).map(function (r, i) {
             var ok = avail >= r.price;
-            return '<div class="card" style="display:flex;flex-direction:column;justify-content:space-between;"><div><div style="font-size:36px;">' + r.emoji + '</div><div style="font-size:17px;font-weight:900;margin-top:8px;">' + escapeHtml(r.title) + '</div><div style="font-size:14px;font-weight:800;color:#b45309;margin-top:4px;">🪙 ' + r.price + ' munten</div></div><button type="button" data-action="buy-reward" data-reward-id="' + r.id + '" class="' + (ok ? "btn-success" : "btn-secondary") + '" style="margin-top:16px;width:100%;">' + (ok ? "Aanvragen" : "Nog even sparen") + "</button></div>";
+            var pctSave = Math.min(100, Math.round((avail / Math.max(1, r.price)) * 100));
+            return '<div class="card reward"><div class="reward-pic" style="--r-bg:' + bgs[i % bgs.length] + ';" aria-hidden="true">' + escapeHtml(r.emoji) + '</div><div class="reward-body"><div class="reward-title">' + escapeHtml(r.title) + '</div><div class="price">' + ico("coin", 30) + r.price + '</div>' +
+              '<div class="save-bar" role="img" aria-label="' + pctSave + ' procent gespaard"><div style="width:' + pctSave + '%"></div></div><div class="save-note">' + (ok ? "Je hebt genoeg munten!" : "Nog " + (r.price - avail) + " munten sparen") + "</div></div>" +
+              '<button type="button" data-action="buy-reward" data-reward-id="' + r.id + '" class="btn ' + (ok ? "btn-success" : "btn-secondary") + '">' + (ok ? "Aanvragen" : "Nog even sparen") + "</button></div>";
           }).join("");
           var reqsHtml = state.rewardRequests.length > 0
-            ? '<div class="card" style="margin-top:20px;"><h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">Mijn aanvragen</h3>' + state.rewardRequests.map(function (req) {
-                return '<div style="padding:10px 12px;background:#f8fafc;border-radius:12px;margin-bottom:8px;font-size:14px;font-weight:700;"><div style="display:flex;justify-content:space-between;align-items:center;"><span>' + req.emoji + " " + escapeHtml(req.title) + " (" + req.price + ' munten)</span><span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:999px;font-size:12px;">' + statusLabelNl(req.status) + "</span></div>" + (req.note ? '<div style="font-size:12px;color:#475569;margin-top:4px;">Toelichting: ' + escapeHtml(req.note) + "</div>" : "") + "</div>";
+            ? '<div class="card" style="margin-top:22px;"><h2>Mijn aanvragen</h2>' + state.rewardRequests.map(function (req) {
+                var iconName = req.status === "pending" ? "clock" : "check";
+                var msg = req.status === "pending" ? "Een ouder kijkt ernaar. Je munten staan voor je klaar."
+                  : (req.status === "rejected" ? "Deze keer niet. Je munten zijn terug."
+                  : (req.status === "fulfilled" ? "Dit is geregeld. Veel plezier!" : "Yes! Dit mag. Je ouder regelt het met je."));
+                return '<div class="req ' + req.status + '"><div class="req-pic" aria-hidden="true">' + escapeHtml(req.emoji) + '</div><div><div class="req-state">' + ico(iconName, 26) + statusLabelNl(req.status) + " · " + escapeHtml(req.title) + " (" + req.price + ' munten)</div><div class="req-note">' + msg + "</div>" + (req.note ? '<div class="req-note"><b>Toelichting van je ouder:</b> ' + escapeHtml(req.note) + "</div>" : "") + "</div></div>";
               }).join("") + "</div>"
             : "";
           body = '<div class="grid-3">' + items + "</div>" + reqsHtml;
         } else {
-          var avBtns = AVATARS.map(function (a) {
-            var active = state.profile.avatar === a.id;
-            return '<button type="button" data-action="pick-avatar" data-avatar="' + a.id + '" style="font-size:36px;padding:12px 16px;border-radius:16px;border:2px solid ' + (active ? "#4f46e5" : "#e2e8f0") + ";background:" + (active ? "#eef2ff" : "#fff") + ';">' + a.emoji + "</button>";
-          }).join("");
+          var p = state.profile;
+          var cur = function (k, dflt) { return p[k] != null ? p[k] : dflt; };
+          var skinB = SKINS.map(function (c, i) { return swatch("set-av", "skin", i, c, SKIN_NAMES[i], cur("skin", 1) === i); }).join("");
+          var hairB = HAIR_STYLES.map(function (hs) { var on = cur("hairStyle", 0) === hs.id; return '<button type="button" class="opt' + (on ? " on" : "") + '" data-action="set-av" data-key="hairStyle" data-val="' + hs.id + '" aria-pressed="' + on + '">' + (on ? ico("check", 20) : "") + hs.label + "</button>"; }).join("");
+          var hairC = HAIR_COLORS.map(function (c, i) { return swatch("set-av", "hairColor", i, c, HAIR_NAMES[i], cur("hairColor", 1) === i); }).join("");
+          var outB = OUTFITS.map(function (c, i) { return swatch("set-av", "outfit", i, c, OUTFIT_NAMES[i], cur("outfit", 0) === i); }).join("");
+          var accNames = { none: "Geen", sunglasses: "Coole bril", crown: "Gouden kroon", lightning: "Bliksem", rocket: "Raket", diamond: "Diamant", trophy: "Beker" };
           var accBtns = ACCESSORIES.map(function (ac) {
-            var unlocked = state.xp >= ac.xpRequired, equipped = state.profile.equippedAccessory === ac.id;
-            return '<button type="button" ' + (!unlocked ? "disabled" : "") + ' data-action="pick-acc" data-acc="' + ac.id + '" style="padding:14px;border-radius:16px;border:2px solid ' + (equipped ? "#4f46e5" : "#e2e8f0") + ";background:" + (equipped ? "#eef2ff" : "#fff") + ';text-align:center;"><div style="font-size:28px;">' + (ac.emoji || "—") + '</div><div style="font-size:12px;font-weight:800;">' + escapeHtml(ac.label) + '</div><div style="font-size:11px;color:#64748b;">' + (unlocked ? (equipped ? "Aan" : "Vrijgespeeld") : ac.xpRequired + " XP") + "</div></button>";
+            var unlocked = state.xp >= ac.xpRequired, equipped = p.equippedAccessory === ac.id;
+            return '<button type="button" ' + (!unlocked ? "disabled" : "") + ' data-action="pick-acc" data-acc="' + ac.id + '" class="acc' + (equipped ? " on" : "") + '" aria-pressed="' + equipped + '"><div style="width:70px;">' + avatarSvg({ acc: ac.id, mood: "static", head: true }) + "</div><span>" + escapeHtml(ac.label) + "</span><small>" + (unlocked ? (equipped ? "Aan" : "Vrijgespeeld") : ico("lock", 18) + " " + ac.xpRequired + " XP") + "</small></button>";
           }).join("");
-          body = '<div class="card" style="margin-bottom:16px;"><h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">Kies je avatar</h3><div style="display:flex;flex-wrap:wrap;gap:10px;">' + avBtns + '</div></div><div class="card"><h3 style="margin:0 0 12px;font-size:17px;font-weight:900;">Accessoires (met XP)</h3><div class="grid-4" style="margin-top:0;">' + accBtns + "</div></div>";
+          body =
+            '<div class="card"><div class="av-editor"><div class="av-preview"><div style="width:210px;">' + avatarSvg({ mood: "happy" }) + '</div></div><div>' +
+            '<div class="opt-title">Huidskleur</div><div class="opts">' + skinB + "</div>" +
+            '<div class="opt-title">Haarstijl</div><div class="opts">' + hairB + "</div>" +
+            '<div class="opt-title">Haarkleur</div><div class="opts">' + hairC + "</div>" +
+            '<div class="opt-title">Kleur van je shirt</div><div class="opts">' + outB + "</div>" +
+            '<div class="opt-title">Accessoires (ontgrendel je met XP)</div><div class="acc-grid">' + accBtns + "</div></div></div></div>";
         }
-        return '<main class="container"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;"><div><h1 style="margin:0;font-size:24px;font-weight:900;">Beloningenwinkel 🛍️</h1><div style="font-size:14px;color:#475569;font-weight:700;">Beschikbaar: ' + avail + ' munten</div></div><div style="display:flex;gap:8px;"><button type="button" data-action="shop-tab" data-tab="rewards" class="' + (ui.shopTab === "rewards" ? "btn-primary" : "btn-secondary") + '">Beloningen</button><button type="button" data-action="shop-tab" data-tab="avatar" class="' + (ui.shopTab === "avatar" ? "btn-primary" : "btn-secondary") + '">Avatar</button></div></div>' + body + "</main>";
+        return '<main class="container">' + noticeBanner() + '<div class="shop-head"><div><h1>Beloningenwinkel</h1><div class="price" style="font-size:22px;margin-top:6px;">' + ico("coin", 28) + "Je hebt " + avail + ' munten</div></div><div class="tabs"><button type="button" data-action="shop-tab" data-tab="rewards" class="btn ' + (ui.shopTab === "rewards" ? "btn-primary" : "btn-secondary") + '">Beloningen</button><button type="button" data-action="shop-tab" data-tab="avatar" class="btn ' + (ui.shopTab === "avatar" ? "btn-primary" : "btn-secondary") + '">Mijn figuur</button></div></div>' + body + "</main>";
+      }
+
+      function renderLevelUp() {
+        var lu = ui.levelUp;
+        if (!lu) return "";
+        var place = PLACES[placeIndexForLevel(lu.level)];
+        return (
+          '<div class="overlay" role="dialog" aria-modal="true" aria-label="Level omhoog"><div class="levelup">' +
+          '<div style="width:150px;margin:0 auto;">' + avatarSvg({ mood: "party" }) + "</div>" +
+          "<h1>Level " + lu.level + "!</h1>" +
+          '<p class="finish-line" style="margin-bottom:0;">Nieuwe plek op je route: <b>' + place.name + "</b>. Je rijdt steeds verder van huis!</p>" +
+          sceneHtml(lu.level, { mood: "party" }) +
+          '<button type="button" data-action="close-levelup" class="btn btn-primary btn-big">Door naar ' + place.name + "</button></div></div>"
+        );
       }
 
       function renderParentPin() {
         var now = Date.now();
         var locked = ui.pinLockUntil > now;
         var needsSetup = !state.profile.pinHash;
-
         if (needsSetup) {
           return (
-            '<main class="container-narrow" style="max-width:460px;"><div class="card" style="text-align:center;padding:32px;"><div style="font-size:40px;">🔐</div><h2 style="margin:10px 0 6px;font-size:22px;font-weight:900;">Pincode instellen</h2><p style="font-size:12px;color:#64748b;margin-bottom:16px;">Kies een eigen pincode van 4 tot 8 cijfers. Deze wordt alleen als gehashte waarde met salt opgeslagen. Let op: een pincode in de browser is geen sterke beveiliging tegen technische toegang tot browseropslag.</p>' +
-            '<form id="pin-setup-form" style="display:flex;flex-direction:column;gap:10px;">' +
-            '<input id="setup-pin-1" type="password" inputmode="numeric" maxlength="8" class="field-input" style="text-align:center;font-size:20px;font-weight:900;" placeholder="Nieuwe pincode (4-8 cijfers)" />' +
-            '<input id="setup-pin-2" type="password" inputmode="numeric" maxlength="8" class="field-input" style="text-align:center;font-size:20px;font-weight:900;" placeholder="Herhaal pincode" />' +
-            (ui.pinError ? '<div style="color:#be123c;font-size:13px;font-weight:800;">' + escapeHtml(ui.pinError) + "</div>" : "") +
-            '<button type="submit" class="btn-primary" style="padding:13px;">Pincode opslaan</button>' +
-            '<button type="button" data-action="go-dashboard" class="btn-secondary">Annuleren</button></form></div></main>'
+            '<main class="container-narrow"><div class="pcard pin-card"><h2>Pincode instellen</h2><p class="pnote">Kies een eigen pincode van 4 tot 8 cijfers. Deze wordt alleen als gehashte waarde met salt opgeslagen. Let op: een pincode in de browser is geen sterke beveiliging tegen technische toegang tot browseropslag.</p>' +
+            '<form id="pin-setup-form">' +
+            '<input id="setup-pin-1" type="password" inputmode="numeric" maxlength="8" class="pfield" aria-label="Nieuwe pincode" placeholder="Nieuwe pincode (4-8 cijfers)" />' +
+            '<input id="setup-pin-2" type="password" inputmode="numeric" maxlength="8" class="pfield" aria-label="Herhaal pincode" placeholder="Herhaal pincode" />' +
+            (ui.pinError ? '<div class="perr" role="alert">' + escapeHtml(ui.pinError) + "</div>" : "") +
+            '<div style="display:flex;gap:10px;"><button type="submit" class="pbtn pbtn-primary" style="flex:1;">Pincode opslaan</button><button type="button" data-action="go-dashboard" class="pbtn">Annuleren</button></div></form></div></main>'
           );
         }
-
         return (
-          '<main class="container-narrow" style="max-width:460px;"><div class="card" style="text-align:center;padding:32px;"><div style="font-size:40px;">🔒</div><h2 style="margin:10px 0 6px;font-size:22px;font-weight:900;">Ouder-dashboard</h2><p style="font-size:12px;color:#64748b;margin-bottom:16px;">Let op: een pincode in de browser biedt geen sterke beveiliging tegen iemand met technische toegang tot browseropslag.</p>' +
-          (locked ? '<div style="background:#fff1f2;color:#be123c;padding:12px;border-radius:12px;font-weight:800;margin-bottom:12px;">Te veel foute pogingen. Wacht ' + Math.ceil((ui.pinLockUntil - now) / 1000) + ' seconden.</div>' : "") +
-          '<form id="pin-form" style="display:flex;flex-direction:column;gap:12px;">' +
-          '<input id="pin-input" type="password" inputmode="numeric" maxlength="8" ' + (locked ? "disabled" : "") + ' class="field-input" style="text-align:center;font-size:22px;font-weight:900;letter-spacing:6px;" placeholder="Pincode" />' +
-          (ui.pinError ? '<div style="color:#be123c;font-size:13px;font-weight:800;">' + escapeHtml(ui.pinError) + "</div>" : "") +
-          '<button type="submit" ' + (locked ? "disabled" : "") + ' class="btn-primary" style="padding:13px;">Openen</button>' +
-          '<button type="button" data-action="go-dashboard" class="btn-secondary">Annuleren</button></form></div></main>'
+          '<main class="container-narrow"><div class="pcard pin-card"><h2>Toegang voor ouders</h2><p class="pnote">Let op: een pincode in de browser biedt geen sterke beveiliging tegen iemand met technische toegang tot browseropslag.</p>' +
+          (locked ? '<div class="perr" role="alert">Te veel foute pogingen. Wacht ' + Math.ceil((ui.pinLockUntil - now) / 1000) + " seconden.</div>" : "") +
+          '<form id="pin-form"><input id="pin-input" type="password" inputmode="numeric" maxlength="8" ' + (locked ? "disabled" : "") + ' class="pfield" aria-label="Pincode" placeholder="Pincode" />' +
+          (ui.pinError ? '<div class="perr" role="alert">' + escapeHtml(ui.pinError) + "</div>" : "") +
+          '<div style="display:flex;gap:10px;"><button type="submit" ' + (locked ? "disabled" : "") + ' class="pbtn pbtn-primary" style="flex:1;">Openen</button><button type="button" data-action="go-dashboard" class="pbtn">Annuleren</button></div></form></div></main>'
         );
       }
 
@@ -1742,78 +2151,91 @@
         });
         var pctAll = totalAtt > 0 ? Math.round((totalCorr / totalAtt) * 100) : 0;
         var minsAll = (totalMs / 60000).toFixed(1);
+        var avail = Math.max(0, state.coins - state.reservedCoins);
 
-        // Eenvoudige SVG-staafgrafiek per onderdeel
-        var svgBars = Object.keys(CATEGORIES).map(function (key, idx) {
+        // Staafgrafiek met assen, één rustige kleur
+        var keys = Object.keys(CATEGORIES);
+        var svgBars = '<line x1="44" y1="20" x2="44" y2="170" stroke="#B7C2CF"/>';
+        [0, 50, 100].forEach(function (g) {
+          var y = 170 - (g / 100) * 150;
+          svgBars += '<line x1="44" y1="' + y + '" x2="520" y2="' + y + '" stroke="#E4E9EF"/><text x="38" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#5B6775">' + g + "%</text>";
+        });
+        keys.forEach(function (key, idx) {
           var c = state.categories[key];
           var p = c.attempted > 0 ? Math.round(((c.correctIndependent + c.correctWithHint) / c.attempted) * 100) : 0;
-          var h = Math.max(6, Math.round((p / 100) * 90));
-          var x = 26 + idx * 110;
-          return '<rect x="' + x + '" y="' + (105 - h) + '" width="56" height="' + h + '" rx="8" fill="#4f46e5" /><text x="' + (x + 28) + '" y="98" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + p + '%</text><text x="' + (x + 28) + '" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">' + CATEGORIES[key].emoji + " Lv" + c.level + "</text>";
-        }).join("");
+          var h = Math.round((p / 100) * 150);
+          var x = 70 + idx * 115;
+          svgBars += '<rect x="' + x + '" y="' + (170 - h) + '" width="64" height="' + h + '" rx="3" fill="#2F5D9E"/><text x="' + (x + 32) + '" y="' + (164 - h) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#1F2933">' + (c.attempted > 0 ? p + "%" : "–") + '</text><text x="' + (x + 32) + '" y="188" text-anchor="middle" font-size="12" fill="#3E4A59">' + escapeHtml(CATEGORIES[key].title) + '</text><text x="' + (x + 32) + '" y="203" text-anchor="middle" font-size="12" fill="#5B6775">niveau ' + c.level + "</text>";
+        });
 
-        var catRows = Object.keys(CATEGORIES).map(function (key) {
+        var catRows = keys.map(function (key) {
           var cat = CATEGORIES[key], c = state.categories[key];
           var p = c.attempted > 0 ? Math.round(((c.correctIndependent + c.correctWithHint) / c.attempted) * 100) : 0;
           var avgSec = c.attempted > 0 ? ((c.totalTimeMs || 0) / c.attempted / 1000).toFixed(1) : "0.0";
           var errKeys = Object.keys(c.errorTypes || {});
           var errSummary = errKeys.length > 0 ? errKeys.map(function (ek) { return ek + ": " + c.errorTypes[ek]; }).join(", ") : "Geen";
-          var summaryText = c.attempted < 4 ? "Nog weinig data." : (p >= 75 ? "Gaat goed (" + p + "%)." : "Extra oefening aanbevolen (" + p + "%).");
+          var summaryText = c.attempted < 4 ? "Nog weinig data." : (p >= 75 ? "Gaat goed." : "Extra oefening aanbevolen.");
           var opts = [1, 2, 3, 4, 5, 6].map(function (lv) { return '<option value="' + lv + '"' + (c.level === lv ? " selected" : "") + ">" + lv + "</option>"; }).join("");
-          return (
-            '<div style="padding:14px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:10px;">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><span style="font-weight:900;">' + cat.emoji + " " + escapeHtml(cat.title) + '</span><div style="display:flex;gap:12px;font-size:12px;font-weight:800;align-items:center;"><span>' + c.attempted + " sommen</span><span>" + p + "% goed</span><span>Gem. " + avgSec + "s</span><span>Hints: " + c.hintsUsed + '</span><label>Niveau: <select data-action="set-cat-level" data-cat="' + key + '" class="field-select" style="padding:4px 8px;">' + opts + "</select></label></div></div>" +
-            '<div style="font-size:12px;color:#475569;margin-top:6px;">' + escapeHtml(summaryText) + " • Foutsoorten: " + escapeHtml(errSummary) + "</div></div>"
-          );
+          return "<tr><td><b>" + escapeHtml(cat.title) + "</b></td><td>" + c.attempted + "</td><td>" + p + "%</td><td>" + avgSec + " s</td><td>" + c.hintsUsed + '</td><td><select data-action="set-cat-level" data-cat="' + key + '" class="pfield" aria-label="Niveau ' + escapeHtml(cat.title) + '">' + opts + "</select></td><td>" + escapeHtml(summaryText) + '<div class="pnote">Foutsoorten: ' + escapeHtml(errSummary) + "</div></td></tr>";
         }).join("");
 
         var reqRows = state.rewardRequests.length === 0
-          ? '<p style="font-size:14px;color:#64748b;margin:0;">Geen beloningsaanvragen.</p>'
-          : state.rewardRequests.map(function (req) {
+          ? '<p class="pnote" style="margin:0;">Geen beloningsaanvragen.</p>'
+          : '<table class="ptable"><thead><tr><th>Beloning</th><th>Prijs</th><th>Status</th><th>Toelichting voor het kind</th><th>Actie</th></tr></thead><tbody>' + state.rewardRequests.map(function (req) {
               var noteVal = ui.requestNotes[req.id] || req.note || "";
               var btns = "";
-              if (req.status === "pending") {
-                btns = '<button type="button" data-action="req-approve" data-req="' + req.id + '" class="btn-success" style="padding:6px 12px;font-size:12px;">Goedkeuren</button> <button type="button" data-action="req-reject" data-req="' + req.id + '" class="btn-danger" style="padding:6px 12px;font-size:12px;">Afwijzen</button>';
-              } else if (req.status === "approved") {
-                btns = '<button type="button" data-action="req-fulfill" data-req="' + req.id + '" class="btn-primary" style="padding:6px 12px;font-size:12px;">Uitgevoerd</button>';
-              }
-              return '<div style="padding:12px;background:#f8fafc;border-radius:12px;margin-bottom:8px;font-size:13px;"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:800;"><span>' + req.emoji + " " + escapeHtml(req.title) + " (" + req.price + " munten) — " + statusLabelNl(req.status) + "</span><div>" + btns + '</div></div><input type="text" data-req-note="' + req.id + '" class="field-input" style="width:100%;margin-top:8px;" value="' + escapeHtml(noteVal) + '" placeholder="Toelichting voor het kind..." /></div>';
-            }).join("");
+              if (req.status === "pending") btns = '<button type="button" data-action="req-approve" data-req="' + req.id + '" class="pbtn pbtn-good">Goedkeuren</button> <button type="button" data-action="req-reject" data-req="' + req.id + '" class="pbtn pbtn-danger">Afwijzen</button>';
+              else if (req.status === "approved") btns = '<button type="button" data-action="req-fulfill" data-req="' + req.id + '" class="pbtn pbtn-primary">Uitgevoerd</button>';
+              return "<tr><td>" + escapeHtml(req.title) + "</td><td>" + req.price + '</td><td><span class="pstatus ' + req.status + '">' + statusLabelNl(req.status) + '</span></td><td><input type="text" data-req-note="' + req.id + '" class="pfield" style="width:100%;" aria-label="Toelichting" value="' + escapeHtml(noteVal) + '" placeholder="Toelichting voor het kind..." /></td><td style="white-space:nowrap;">' + btns + "</td></tr>";
+            }).join("") + "</tbody></table>";
 
-        var rewardCatalogHtml = state.rewards.map(function (r) {
-          return '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;background:#f8fafc;border-radius:12px;margin-bottom:6px;"><input type="text" data-rew-emoji="' + r.id + '" class="field-input" style="width:62px;text-align:center;" value="' + escapeHtml(r.emoji) + '" /><input type="text" data-rew-title="' + r.id + '" class="field-input" style="flex:1;min-width:160px;" value="' + escapeHtml(r.title) + '" /><input type="number" data-rew-price="' + r.id + '" class="field-input" style="width:96px;" value="' + r.price + '" /><button type="button" data-action="toggle-reward" data-reward-id="' + r.id + '" class="btn-secondary" style="font-size:12px;">' + (r.active ? "Actief" : "Uit") + '</button><button type="button" data-action="del-reward" data-reward-id="' + r.id + '" class="btn-danger" style="font-size:12px;">Verwijder</button></div>';
-        }).join("");
+        var rewardCatalogHtml = '<table class="ptable"><thead><tr><th>Icoon</th><th>Titel</th><th>Prijs</th><th>Status</th><th></th></tr></thead><tbody>' + state.rewards.map(function (r) {
+          return '<tr><td><input type="text" data-rew-emoji="' + r.id + '" class="pfield" style="width:70px;text-align:center;" aria-label="Icoon" value="' + escapeHtml(r.emoji) + '" /></td><td><input type="text" data-rew-title="' + r.id + '" class="pfield" style="width:100%;min-width:180px;" aria-label="Titel" value="' + escapeHtml(r.title) + '" /></td><td><input type="number" data-rew-price="' + r.id + '" class="pfield" style="width:100px;" aria-label="Prijs" value="' + r.price + '" /></td><td><button type="button" data-action="toggle-reward" data-reward-id="' + r.id + '" class="pbtn">' + (r.active ? "Actief" : "Uit") + '</button></td><td><button type="button" data-action="del-reward" data-reward-id="' + r.id + '" class="pbtn pbtn-danger">Verwijder</button></td></tr>';
+        }).join("") + "</tbody></table>";
 
         var calDaysHtml = "";
         var tDate = new Date(), tStr = localDateKey(tDate);
         for (var dOff = 13; dOff >= 0; dOff--) {
           var dt = new Date(tDate.getTime() - dOff * 86400000);
           var dKey = localDateKey(dt), cnt = (state.activityDays && state.activityDays[dKey]) || 0;
-          calDaysHtml += '<div class="cal-day' + (cnt > 0 ? " active" : "") + (dKey === tStr ? " today" : "") + '"><div>' + dt.getDate() + "/" + (dt.getMonth() + 1) + '</div><div style="font-size:13px;font-weight:900;">' + (cnt > 0 ? cnt : "—") + "</div></div>";
+          calDaysHtml += '<div class="cal-day' + (cnt > 0 ? " active" : "") + (dKey === tStr ? " today" : "") + '"><div>' + dt.getDate() + "/" + (dt.getMonth() + 1) + '</div><div style="font-size:14px;font-weight:700;">' + (cnt > 0 ? cnt : "–") + "</div></div>";
         }
 
+        var mistakes = (state.recentMistakes || []).length === 0 ? '<p class="pnote" style="margin:0;">Nog geen fouten vastgelegd.</p>'
+          : '<table class="ptable"><thead><tr><th>Datum</th><th>Som</th><th>Antwoord kind</th><th>Juist antwoord</th></tr></thead><tbody>' + state.recentMistakes.map(function (m) { return "<tr><td>" + escapeHtml(m.date || "") + "</td><td>" + escapeHtml(m.prompt) + "</td><td>" + escapeHtml(m.userAnswer) + "</td><td>" + escapeHtml(m.correctAnswer) + "</td></tr>"; }).join("") + "</tbody></table>";
+
         var releaseHtml = RELEASE_NOTES.map(function (rn) {
-          return '<div style="padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px;"><div style="font-weight:900;">' + escapeHtml(rn.version) + " (" + escapeHtml(rn.date) + ')</div><ul style="margin:4px 0 0;padding-left:18px;font-size:13px;">' + rn.items.map(function (it) { return "<li>" + escapeHtml(it) + "</li>"; }).join("") + "</ul></div>";
+          return '<div style="margin-bottom:12px;"><b>' + escapeHtml(rn.version) + "</b> <span class=\"pnote\">(" + escapeHtml(rn.date) + ')</span><ul style="margin:4px 0 0;padding-left:20px;">' + rn.items.map(function (it) { return "<li>" + escapeHtml(it) + "</li>"; }).join("") + "</ul></div>";
         }).join("");
 
         var confirmModal = ui.confirmReset
-          ? '<div style="position:fixed;inset:0;z-index:80;background:rgba(15,23,42,0.5);display:grid;place-items:center;padding:16px;"><div class="card" style="max-width:400px;width:100%;"><h3 style="margin:0 0 8px;font-weight:900;">Voortgang wissen?</h3><p style="font-size:14px;color:#475569;">Pincode, naam en beloningen blijven behouden. In Firestore wordt het document overschreven.</p><div style="display:flex;gap:10px;margin-top:16px;"><button type="button" data-action="cancel-reset" class="btn-secondary" style="flex:1;">Annuleren</button><button type="button" data-action="do-reset" class="btn-danger" style="flex:1;">Resetten</button></div></div></div>'
+          ? '<div class="pmodal" role="dialog" aria-modal="true"><div class="pcard"><h2>Voortgang wissen?</h2><p>Pincode, naam en beloningen blijven behouden. In Firestore wordt het document overschreven.</p><div style="display:flex;gap:10px;justify-content:flex-end;"><button type="button" data-action="cancel-reset" class="pbtn">Annuleren</button><button type="button" data-action="do-reset" class="pbtn pbtn-danger">Resetten</button></div></div></div>'
           : "";
 
         return (
           '<main class="container">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;"><div><h1 style="margin:0;font-size:24px;font-weight:900;">Ouder-dashboard <span class="version-badge">' + APP_VERSION + '</span></h1><div style="font-size:14px;color:#64748b;">' + totalAtt + " sommen • " + pctAll + "% goed • " + minsAll + " oefenminuten • 🪙 " + state.coins + '</div></div><button type="button" data-action="go-dashboard" class="btn-secondary">Terug naar kind</button></div>' +
-          '<div class="grid-2" style="margin-bottom:20px;"><div class="card"><h2 style="margin:0 0 8px;font-size:17px;font-weight:900;">📊 Nauwkeurigheid per onderdeel</h2><svg width="460" height="135" viewBox="0 0 460 135" style="max-width:100%;">' + svgBars + '</svg></div><div class="card"><h2 style="margin:0 0 8px;font-size:17px;font-weight:900;">📅 Activiteitenkalender (14 dagen)</h2><div class="calendar-grid">' + calDaysHtml + '</div></div></div>' +
-          '<div class="card" style="margin-bottom:20px;"><h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">Analyse & 4 didactische pijlers (uitrekenen, begrijpen, strategie, verhaalsom)</h2>' + catRows + '</div>' +
-          '<div class="card" style="margin-bottom:20px;"><h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">Beloningsaanvragen</h2>' + reqRows + '</div>' +
-          '<div class="card" style="margin-bottom:20px;"><h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">Beloningen beheren</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><input id="new-reward-emoji" class="field-input" style="width:68px;text-align:center;" value="' + escapeHtml(ui.newRewardEmoji) + '" /><input id="new-reward-title" class="field-input" style="flex:1;min-width:180px;" value="' + escapeHtml(ui.newRewardTitle) + '" placeholder="Nieuwe beloning..." /><input id="new-reward-price" type="number" class="field-input" style="width:100px;" value="' + Number(ui.newRewardPrice) + '" /><button type="button" data-action="add-reward" class="btn-primary">+ Toevoegen</button></div>' + rewardCatalogHtml + '</div>' +
-          '<div class="card" style="margin-bottom:20px;"><h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">Instellingen, Pincode & Back-up</h2>' +
-          '<div class="grid-2" style="margin-bottom:12px;"><label style="font-size:13px;font-weight:800;">Naam kind<input id="cfg-name" class="field-input" style="width:100%;margin-top:4px;" value="' + escapeHtml(state.profile.name) + '" /></label><label style="font-size:13px;font-weight:800;">E-mail voor wachtwoordherstel (Firebase)<input id="cfg-email" class="field-input" style="width:100%;margin-top:4px;" value="' + escapeHtml(state.profile.parentEmail) + '" placeholder="ouder@voorbeeld.nl" /></label></div>' +
-          '<div class="grid-4" style="margin-top:0;margin-bottom:12px;"><label style="font-size:12px;font-weight:800;">Sommen/missie<input id="cfg-mission-len" type="number" class="field-input" style="width:100%;" value="' + state.settings.missionLength + '" /></label><label style="font-size:12px;font-weight:800;">Munten/som<input id="cfg-coins-ok" type="number" class="field-input" style="width:100%;" value="' + state.settings.coinsPerCorrect + '" /></label><label style="font-size:12px;font-weight:800;">Missiebonus<input id="cfg-coins-mis" type="number" class="field-input" style="width:100%;" value="' + state.settings.coinsMissionBonus + '" /></label><label style="font-size:12px;font-weight:800;">Dagplafond munten<input id="cfg-coin-cap" type="number" class="field-input" style="width:100%;" value="' + state.settings.dailyCoinCap + '" /></label></div>' +
-          '<form id="change-pin-form" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><input id="pin-old" type="password" inputmode="numeric" class="field-input" placeholder="Huidige pincode" /><input id="pin-new" type="password" inputmode="numeric" maxlength="8" class="field-input" placeholder="Nieuwe pincode (4-8 cijfers)" /><button type="submit" class="btn-secondary">Wijzig pincode</button>' + (fbAuth && state.profile.parentEmail ? '<button type="button" data-action="send-reset-email" class="btn-secondary">Stuur herstelmail</button>' : '') + '</form>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" data-action="toggle-sound" class="btn-secondary">Geluid: ' + (state.profile.soundEnabled ? "Aan" : "Uit") + '</button><button type="button" data-action="toggle-anim" class="btn-secondary">Animaties: ' + (state.profile.animationsEnabled ? "Aan" : "Uit") + '</button><button type="button" data-action="export-json" class="btn-secondary">Export JSON</button><label class="btn-secondary" style="cursor:pointer;">Import JSON<input id="import-json-input" type="file" accept="application/json" style="display:none;" /></label><button type="button" data-action="ask-reset" class="btn-danger">Voortgang resetten</button></div></div>' +
-          '<div class="card"><h2 style="margin:0 0 12px;font-size:18px;font-weight:900;">📝 Release Notes</h2>' + releaseHtml + '</div>' + confirmModal + '</main>'
+          '<div class="kpis"><div class="kpi"><b>' + totalAtt + "</b><span>sommen gemaakt</span></div><div class=\"kpi\"><b>" + pctAll + "%</b><span>goed</span></div><div class=\"kpi\"><b>" + minsAll + "</b><span>oefenminuten</span></div><div class=\"kpi\"><b>" + avail + "</b><span>munten beschikbaar (" + state.reservedCoins + " gereserveerd)</span></div><div class=\"kpi\"><b>" + state.missionsCompleted + "</b><span>missies voltooid</span></div></div>" +
+          '<div class="pgrid"><div class="pcard"><h2>Nauwkeurigheid per onderdeel</h2><svg viewBox="0 0 540 212" width="100%" role="img" aria-label="Staafgrafiek met het percentage goed per onderdeel">' + svgBars + '</svg></div><div class="pcard"><h2>Activiteit (laatste 14 dagen, aantal sommen)</h2><div class="calendar-grid">' + calDaysHtml + "</div></div></div>" +
+          '<div class="pcard"><h2>Analyse per onderdeel</h2><table class="ptable"><thead><tr><th>Onderdeel</th><th>Sommen</th><th>Goed</th><th>Gem. tijd</th><th>Hints</th><th>Niveau</th><th>Advies</th></tr></thead><tbody>' + catRows + "</tbody></table></div>" +
+          '<div class="pcard"><h2>Recente fouten</h2>' + mistakes + "</div>" +
+          '<div class="pcard"><h2>Beloningsaanvragen</h2>' + reqRows + "</div>" +
+          '<div class="pcard"><h2>Beloningen beheren</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><input id="new-reward-emoji" class="pfield" style="width:70px;text-align:center;" aria-label="Icoon" value="' + escapeHtml(ui.newRewardEmoji) + '" /><input id="new-reward-title" class="pfield" style="flex:1;min-width:200px;" aria-label="Titel" value="' + escapeHtml(ui.newRewardTitle) + '" placeholder="Nieuwe beloning..." /><input id="new-reward-price" type="number" class="pfield" style="width:110px;" aria-label="Prijs" value="' + Number(ui.newRewardPrice) + '" /><button type="button" data-action="add-reward" class="pbtn pbtn-primary">Toevoegen</button></div>' + rewardCatalogHtml + "</div>" +
+          '<div class="pcard"><h2>Instellingen, pincode en back-up</h2>' +
+          '<div class="pgrid" style="margin-bottom:12px;"><label class="plabel">Naam kind<input id="cfg-name" class="pfield" value="' + escapeHtml(state.profile.name) + '" /></label><label class="plabel">E-mail voor wachtwoordherstel (Firebase)<input id="cfg-email" class="pfield" value="' + escapeHtml(state.profile.parentEmail) + '" placeholder="ouder@voorbeeld.nl" /></label></div>' +
+          '<div class="kpis" style="margin-bottom:12px;"><label class="plabel">Sommen per missie<input id="cfg-mission-len" type="number" class="pfield" value="' + state.settings.missionLength + '" /></label><label class="plabel">Munten per som<input id="cfg-coins-ok" type="number" class="pfield" value="' + state.settings.coinsPerCorrect + '" /></label><label class="plabel">Missiebonus (munten)<input id="cfg-coins-mis" type="number" class="pfield" value="' + state.settings.coinsMissionBonus + '" /></label><label class="plabel">Dagplafond munten<input id="cfg-coin-cap" type="number" class="pfield" value="' + state.settings.dailyCoinCap + '" /></label></div>' +
+          '<form id="change-pin-form" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"><input id="pin-old" type="password" inputmode="numeric" class="pfield" aria-label="Huidige pincode" placeholder="Huidige pincode" /><input id="pin-new" type="password" inputmode="numeric" maxlength="8" class="pfield" aria-label="Nieuwe pincode" placeholder="Nieuwe pincode (4-8 cijfers)" /><button type="submit" class="pbtn">Wijzig pincode</button>' + (fbAuth && state.profile.parentEmail ? '<button type="button" data-action="send-reset-email" class="pbtn">Stuur herstelmail</button>' : "") + "</form>" +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" data-action="toggle-sound" class="pbtn">Geluid: ' + (state.profile.soundEnabled ? "aan" : "uit") + '</button><button type="button" data-action="toggle-anim" class="pbtn">Animaties: ' + (state.profile.animationsEnabled ? "aan" : "uit") + '</button><button type="button" data-action="export-json" class="pbtn">Export JSON</button><label class="pbtn">Import JSON<input id="import-json-input" type="file" accept="application/json" style="display:none;" /></label><button type="button" data-action="ask-reset" class="pbtn pbtn-danger">Voortgang resetten</button></div></div>' +
+          '<div class="pcard"><h2>Versie en release notes</h2>' + releaseHtml + "</div>" + confirmModal + "</main>"
         );
+      }
+
+      function showPendingLevelUp() {
+        Array.prototype.forEach.call(document.querySelectorAll(".fly"), function (n) { n.remove(); });
+        ui.levelUp = ui.pendingLevelUp;
+        ui.pendingLevelUp = null;
+        render();
+        triggerConfetti();
+        playSound("levelup", state.profile.soundEnabled);
       }
 
       function render() {
@@ -1825,7 +2247,22 @@
         else if (ui.screen === "shop") mainHtml = renderShop();
         else if (ui.screen === "parent_pin") mainHtml = renderParentPin();
         else if (ui.screen === "parent") mainHtml = renderParent();
-        appEl.innerHTML = renderHeader() + mainHtml;
+        var parentScreen = ui.screen === "parent" || ui.screen === "parent_pin";
+        document.body.classList.toggle("mode-parent", parentScreen);
+        document.documentElement.classList.toggle("no-anim", !state.profile.animationsEnabled);
+        appEl.innerHTML = renderHeader() + mainHtml + renderLevelUp();
+
+        // focus: rustig doorgaan met typen of met Enter naar de volgende som
+        var target = null;
+        if (ui.levelUp) target = appEl.querySelector('[data-action="close-levelup"]');
+        else if (ui.screen === "practice" && ui.session && !ui.session.finished) {
+          if (ui.feedback && ui.feedback.done) target = document.getElementById("next-problem-btn");
+          else if (document.getElementById("answer-input")) target = document.getElementById("answer-input");
+          else if (document.getElementById("frac-num")) target = (ui.fracNum && !ui.fracDen) ? document.getElementById("frac-den") : document.getElementById("frac-num");
+        }
+        if (target && (!document.activeElement || document.activeElement === document.body)) { try { target.focus({ preventScroll: true }); } catch (e) {} }
+        if (ui.screen === "practice" && ui.feedback && !ui.levelUp) { var tk = appEl.querySelector(".talk"); if (tk && tk.scrollIntoView) tk.scrollIntoView({ block: "nearest" }); }
+        if (ui.fly) { var f = ui.fly; ui.fly = null; flyRewards(f); }
       }
 
       // FASE 1.1: Live invoer bewaren zonder render() aan te roepen
@@ -1856,13 +2293,19 @@
         if (!t || t === appEl) return;
         var action = t.getAttribute("data-action");
 
-        if (action === "toggle-auth-mode") { ui.authMode = ui.authMode === "login" ? "register" : "login"; ui.authError = ""; render(); }
+        if (action === "set-av") {
+          var avk = t.getAttribute("data-key"), avv = Number(t.getAttribute("data-val"));
+          if (["skin", "hairStyle", "hairColor", "outfit"].indexOf(avk) !== -1) { commitState(function (st) { st.profile[avk] = avv; }); render(); }
+        } else if (action === "next-step") { ui.stepsShown = (ui.stepsShown || 1) + 1; render(); }
+        else if (action === "dismiss-notice") { commitState(function (st) { st.childDecisionNotice = ""; }); render(); }
+        else if (action === "close-levelup") { ui.levelUp = null; render(); }
+        else if (action === "toggle-auth-mode") { ui.authMode = ui.authMode === "login" ? "register" : "login"; ui.authError = ""; render(); }
         else if (action === "skip-auth-demo") { ui.screen = "dashboard"; render(); }
         else if (action === "logout") {
           if (fbAuth && fbApi.signOut) fbApi.signOut(fbAuth).then(function () { currentUser = null; ui.screen = "auth"; render(); });
           else { currentUser = null; ui.screen = "auth"; render(); }
-        } else if (action === "go-dashboard") { ui.screen = "dashboard"; render(); }
-        else if (action === "go-shop") { commitState(function (s) { s.childDecisionNotice = ""; }); ui.screen = "shop"; render(); }
+        } else if (action === "go-dashboard") { ui.screen = "dashboard"; if (ui.pendingLevelUp) showPendingLevelUp(); else render(); }
+        else if (action === "go-shop") { ui.screen = "shop"; render(); }
         else if (action === "go-parent-pin") { ui.pinInput = ""; ui.pinError = ""; ui.screen = "parent_pin"; render(); }
         else if (action === "start-mission") startSession("mission");
         else if (action === "start-cat") startSession("category", t.getAttribute("data-cat"));
@@ -1877,6 +2320,7 @@
           sCur.index += 1; ui.inputVal = ""; ui.wholeVal = ""; ui.fracNum = ""; ui.fracDen = ""; ui.showScratchpad = false; ui.attempt = 1; ui.problemStartMs = Date.now(); ui.feedback = null; render();
         } else if (action === "next-problem") {
           var s = ui.session; if (!s) return;
+          if (ui.pendingLevelUp) { showPendingLevelUp(); return; }
           if (s.mode === "boss" && s.bossHearts > 0 && s.index + 1 >= s.queue.length) {
             s.queue.push(generateProblem(pick(["multiply", "fractions_add", "fractions_mul", "word_problems"]), 3));
           }
@@ -1885,7 +2329,7 @@
             var rawCoins = s.mode === "mission"
               ? (state.dailyMissionsCompleted === 0 ? state.settings.coinsMissionBonus : state.settings.coinsExtraMissionBonus)
               : (s.mode === "challenge" ? state.settings.coinsChallengeBonus : (s.mode === "boss" ? state.settings.coinsBossBonus : 5));
-            var actualCoins = 0;
+            var actualCoins = 0, finishIds = [], lvBefore = getLevelInfo(state.xp).level;
             commitState(function (st) {
               st.xp += bXp;
               actualCoins = awardCoinsCapped(st, rawCoins || 0);
@@ -1896,10 +2340,12 @@
               }
               if (s.mode === "challenge") { st.dailyChallengeDone = true; st.dailyGoals.challengeDone = true; }
               if (s.mode === "boss") { st.bossReady = false; st.bossWins = (st.bossWins || 0) + 1; }
-              var nb = checkBadges();
-              if (nb.length > 0) showToast("Badge ontgrendeld: " + nb.join(", ") + "!");
+              checkBadges();
+              finishIds = lastBadgeIds.slice();
             });
             s.earnedXp += bXp; s.earnedCoins += actualCoins; s.finished = true;
+            s.newBadges = (s.newBadges || []).concat(finishIds);
+            if (getLevelInfo(state.xp).level > lvBefore) ui.pendingLevelUp = { level: getLevelInfo(state.xp).level };
             triggerConfetti(); playSound("mission", state.profile.soundEnabled); render();
           } else {
             s.index += 1; ui.inputVal = ""; ui.wholeVal = ""; ui.fracNum = ""; ui.fracDen = ""; ui.showScratchpad = false; ui.attempt = 1; ui.problemStartMs = Date.now(); ui.feedback = null; render();
@@ -1916,7 +2362,7 @@
             st.reservedCoins += reward.price;
             st.rewardRequests = [{ id: "req_" + Date.now(), rewardId: reward.id, title: reward.title, emoji: reward.emoji, price: reward.price, status: "pending", note: "" }].concat(st.rewardRequests);
           });
-          showToast("Aanvraag verstuurd!");
+          showToast("Aanvraag verstuurd!"); render();
         } else if (action === "req-approve" || action === "req-reject" || action === "req-fulfill") {
           var reqId = t.getAttribute("data-req");
           var noteText = ui.requestNotes[reqId] || "";
@@ -1933,7 +2379,7 @@
           var titleEl = document.getElementById("new-reward-title"), priceEl = document.getElementById("new-reward-price"), emojiEl = document.getElementById("new-reward-emoji");
           if (!titleEl || !titleEl.value.trim()) return;
           commitState(function (st) { st.rewards.push({ id: "r_" + Date.now(), title: titleEl.value.trim(), price: Math.max(10, Number(priceEl && priceEl.value) || 100), emoji: (emojiEl && emojiEl.value.trim()) || "🎁", active: true }); });
-          ui.newRewardTitle = ""; showToast("Beloning toegevoegd!");
+          ui.newRewardTitle = ""; showToast("Beloning toegevoegd!"); render();
         } else if (action === "toggle-reward") {
           var rid = t.getAttribute("data-reward-id");
           commitState(function (st) { st.rewards.forEach(function (x) { if (x.id === rid) x.active = !x.active; }); }); render();
@@ -1953,7 +2399,7 @@
         else if (action === "do-reset") {
           // FASE 1.4: Overschrijf Firestore (geen merge) en behoud pincode, naam en beloningen
           commitState(function (st) {
-            var keepProfile = { name: st.profile.name, parentEmail: st.profile.parentEmail, avatar: st.profile.avatar, equippedAccessory: st.profile.equippedAccessory, pinHash: st.profile.pinHash, pinSalt: st.profile.pinSalt, soundEnabled: st.profile.soundEnabled, animationsEnabled: st.profile.animationsEnabled };
+            var keepProfile = { name: st.profile.name, parentEmail: st.profile.parentEmail, avatar: st.profile.avatar, skin: st.profile.skin, hairStyle: st.profile.hairStyle, hairColor: st.profile.hairColor, outfit: st.profile.outfit, equippedAccessory: st.profile.equippedAccessory, pinHash: st.profile.pinHash, pinSalt: st.profile.pinSalt, soundEnabled: st.profile.soundEnabled, animationsEnabled: st.profile.animationsEnabled };
             var keepRewards = JSON.parse(JSON.stringify(st.rewards));
             var keepSettings = JSON.parse(JSON.stringify(st.settings));
             var fresh = createInitialState();
@@ -2022,7 +2468,7 @@
           }
           var chk = checkAnswer(prob, rawAns);
           if (!chk.valid) {
-            ui.feedback = { tone: "warn", text: "Dat ziet er nog niet als een getal of breuk uit. Probeer bijvoorbeeld 1494 of 3/4." };
+            ui.feedback = { tone: "warn", text: "Dat ziet er nog niet als een getal of breuk uit.", body: "Probeer bijvoorbeeld 1494 of 3/4." };
             render();
             return;
           }
@@ -2030,16 +2476,18 @@
             var type = ui.attempt === 1 ? "independent" : "hint";
             var out = applyAnswerOutcome(prob, type, ui.attempt > 1, rawAns, null);
             playSound("correct", state.profile.soundEnabled);
-            ui.feedback = { tone: "success", text: pick(POSITIVE_MSGS) + " +" + out.gainedXp + " XP, +" + out.gainedCoins + " munten." + out.bonusText + (chk.needsSimplify ? " Vereenvoudigd: " + prob.answerDisplay + "." : ""), done: true };
+            ui.feedback = { tone: "success", text: pick(POSITIVE_MSGS), xp: out.gainedXp, coins: out.gainedCoins, bonus: out.bonusText, note: chk.needsSimplify ? "Vereenvoudigd: " + prob.answerDisplay + "." : "", badges: out.badges, done: true };
+            ui.fly = { xp: out.gainedXp, coins: out.gainedCoins };
           } else if (ui.attempt === 1) {
             playSound("hint", state.profile.soundEnabled);
             ui.attempt = 2;
-            ui.feedback = { tone: "hint", text: pick(HINT_MSGS) + " Hint: " + prob.hint };
+            ui.feedback = { tone: "hint", text: pick(HINT_MSGS), body: "Tip: " + prob.hint };
           } else {
             playSound("hint", state.profile.soundEnabled);
             var wOut = applyAnswerOutcome(prob, "wrong", true, rawAns, chk.errorType);
             ui.attempt = "explained";
-            ui.feedback = { tone: "explain", text: "Goed geprobeerd! +" + wOut.gainedXp + " XP voor je inzet. Bekijk de uitleg:", done: true };
+            ui.feedback = { tone: "explain", text: "Goed geprobeerd!", body: "Zullen we samen kijken? Voor je inzet krijg je XP.", xp: wOut.gainedXp, done: true };
+            ui.fly = { xp: wOut.gainedXp, coins: 0 };
           }
           render();
         } else if (form.id === "pin-setup-form") {
@@ -2159,12 +2607,10 @@
             });
           }).catch(function () {
             ui.syncStatus = "⚠️ Offline / Lokaal";
-            showToast("Firebase niet bereikbaar; de app draait lokaal verder.");
             render();
           });
         } catch (err) {
           ui.syncStatus = "⚠️ Offline / Lokaal";
-          showToast("Firebase niet bereikbaar; de app draait lokaal verder.");
           render();
         }
       }
