@@ -699,12 +699,12 @@
 
       var ACCESSORIES = [
         { id: "none", emoji: "", label: "Geen", xpRequired: 0 },
-        { id: "headset", emoji: "", label: "Headset", xpRequired: 100 },
-        { id: "cap", emoji: "", label: "Pet", xpRequired: 250 },
-        { id: "sunglasses", emoji: "", label: "Shades", xpRequired: 450 },
-        { id: "chain", emoji: "", label: "Gouden ketting", xpRequired: 700 },
-        { id: "controller", emoji: "", label: "Controller", xpRequired: 1000 },
-        { id: "crown", emoji: "", label: "Kroon", xpRequired: 1500 }
+        { id: "headset", emoji: "", label: "Headset", xpRequired: 300 },
+        { id: "cap", emoji: "", label: "Pet", xpRequired: 1000 },
+        { id: "sunglasses", emoji: "", label: "Shades", xpRequired: 2500 },
+        { id: "chain", emoji: "", label: "Gouden ketting", xpRequired: 5000 },
+        { id: "controller", emoji: "", label: "Controller", xpRequired: 8000 },
+        { id: "crown", emoji: "", label: "Kroon", xpRequired: 15000 }
       ];
 
       var BADGES = [
@@ -737,6 +737,7 @@
           items: [
             "Nieuwe naam en thema: Reken Challenge, een neon-donkere gamer-look.",
             "Levels zijn nu ranks (Rookie t/m Legend), missies heten matches, de winkel is de Item Shop en de eindbaas is de Breuken-Boss.",
+            "Veel lagere XP per som en een dagplafond van 300 XP: Legend is de eindrang (15.000 XP) en vraagt maanden oefenen.",
             "Nieuwe avatar met hoodie; gear (headset, pet, shades, ketting, controller, kroon) ontgrendel je met XP.",
             "Rustig vraagscherm met gestapelde breuken; XP en munten vliegen naar de tellers; level-up en eindscherm hebben een eigen scherm.",
             "Ouderdashboard apart in een zakelijke stijl, met versie en release notes."
@@ -786,18 +787,21 @@
             missionLength: 18,
             targetMinutes: 15,
             missionCategories: ["multiply", "fractions_add", "fractions_mul", "word_problems"],
-            xpPerIndependent: 20,
-            xpPerHint: 12,
-            xpMissionBonus: 60,
+            xpPerIndependent: 5,
+            xpPerHint: 3,
+            xpMissionBonus: 15,
             coinsPerCorrect: 5,
             coinsMissionBonus: 10,
             coinsExtraMissionBonus: 3,
             coinsChallengeBonus: 40,
             coinsBossBonus: 100,
-            xpBossBonus: 120,
+            xpBossBonus: 30,
             dailyCoinCap: 120
           },
           xp: 0,
+          xpEconomy: 2,
+          dailyXp: 0,
+          dailyXpDate: "",
           coins: 0,
           reservedCoins: 0,
           dailyDate: today,
@@ -879,7 +883,37 @@
         }
       }
 
+      // XP-economie v2: rank-drempels (Legend = eindrang), lage XP per som, dagplafond
+      var RANK_STARTS = [0, 1000, 3000, 6500, 10500, 15000];
+      var DAILY_XP_CAP = 300;
+      function capXp(st, amount) {
+        var key = localDateKey();
+        if (st.dailyXpDate !== key) { st.dailyXpDate = key; st.dailyXp = 0; }
+        var give = Math.max(0, Math.min(amount, DAILY_XP_CAP - (st.dailyXp || 0)));
+        st.dailyXp = (st.dailyXp || 0) + give;
+        return give;
+      }
+      function migrateXpEconomy(raw) {
+        if (raw && typeof raw === "object" && raw.xpEconomy !== 2) {
+          raw.xp = 0;
+          raw.bossReady = false;
+          raw.xpEconomy = 2;
+          raw.dailyXp = 0;
+          if (raw.profile) raw.profile.equippedAccessory = "none";
+          if (raw.settings) { delete raw.settings.xpPerIndependent; delete raw.settings.xpPerHint; delete raw.settings.xpMissionBonus; delete raw.settings.xpBossBonus; }
+        }
+        return raw;
+      }
+
       function getLevelInfo(xp) {
+        xp = Math.max(0, Number(xp) || 0);
+        var level = 1;
+        for (var i = 1; i < RANK_STARTS.length; i++) if (xp >= RANK_STARTS[i]) level = i + 1;
+        if (level >= RANK_STARTS.length) return { level: level, currentXp: xp - RANK_STARTS[level - 1], nextThreshold: 0, percent: 100, max: true };
+        var span = RANK_STARTS[level] - RANK_STARTS[level - 1], cur = xp - RANK_STARTS[level - 1];
+        return { level: level, currentXp: cur, nextThreshold: span, percent: Math.min(100, Math.round((cur / span) * 100)) };
+      }
+      function getLevelInfoOld(xp) {
         var level = 1;
         var threshold = 100;
         var rem = Math.max(0, Number(xp) || 0);
@@ -1572,7 +1606,7 @@
       // =====================================================================
       var state = (function () {
         var base = createInitialState();
-        var saved = readStorage();
+        var saved = migrateXpEconomy(readStorage());
         if (saved && typeof saved === "object") {
           var merged = Object.assign({}, base, saved);
           merged.profile = Object.assign({}, base.profile, saved.profile || {});
@@ -1787,20 +1821,20 @@
             c.correctIndependent += 1;
             c.recent = c.recent.slice(-9).concat(1);
             s.dailyStreak += 1;
-            gainedXp = (s.settings.xpPerIndependent || 20) + problem.difficulty * 4;
+            gainedXp = 5 + problem.difficulty;
             gainedCoins = awardCoinsCapped(s, s.settings.coinsPerCorrect || 5);
           } else if (outcomeType === "hint") {
             c.correctWithHint += 1;
             c.recent = c.recent.slice(-9).concat(0.55);
             s.dailyStreak += 1;
-            gainedXp = (s.settings.xpPerHint || 12) + problem.difficulty * 2;
+            gainedXp = 3 + Math.floor(problem.difficulty / 2);
             gainedCoins = awardCoinsCapped(s, s.settings.coinsPerCorrect || 5);
           } else {
             c.wrongAfterExplain += 1;
             c.recent = c.recent.slice(-9).concat(0);
             var et = errorType || "wrong_calc";
             c.errorTypes[et] = (c.errorTypes[et] || 0) + 1;
-            gainedXp = 5;
+            gainedXp = 1;
             gainedCoins = 0;
             if (!s.errorHistory.some(function (item) { return item.prompt === problem.prompt; })) {
               s.errorHistory = [problem].concat(s.errorHistory).slice(0, 30);
@@ -1816,7 +1850,7 @@
             var mKey = tKey + "_" + s.dailyStreak;
             if (!s.streakMilestonesAwarded[mKey]) {
               s.streakMilestonesAwarded[mKey] = true;
-              var mBonus = (s.dailyStreak % 20 === 0) ? 75 : (s.dailyStreak % 10 === 0 ? 50 : 25);
+              var mBonus = (s.dailyStreak % 20 === 0) ? 15 : (s.dailyStreak % 10 === 0 ? 10 : 5);
               gainedXp += mBonus;
               bonusText = "Dagstreak " + s.dailyStreak + ": +" + mBonus + " XP!";
             }
@@ -1832,6 +1866,7 @@
             s.mostProblemsInDay = s.dailyCount;
             s.recordBrokenOnce = true;
           }
+          gainedXp = capXp(s, gainedXp);
           s.xp += gainedXp;
           s.currentSessionXp += gainedXp;
           if (s.currentSessionXp > s.sessionBestXp) {
@@ -2016,7 +2051,7 @@
           '<div class="world-sub">Jouw rank: ' + rankNow + "</div></div>" +
           '<div class="chips">' +
           '<span class="chip chip-lvl">Level ' + lvl.level + "</span>" +
-          '<span class="chip"><span class="xpbar" role="img" aria-label="' + lvl.currentXp + " van " + lvl.nextThreshold + ' XP tot level ' + (lvl.level + 1) + '">' + ico("star", 26) + '<span class="track"><span class="fill" style="display:block;width:' + lvl.percent + '%"></span></span><span>' + lvl.currentXp + "/" + lvl.nextThreshold + " XP</span></span></span>" +
+          '<span class="chip"><span class="xpbar" role="img" aria-label="' + (lvl.max ? "Hoogste rank bereikt" : lvl.currentXp + " van " + lvl.nextThreshold + " XP tot de volgende rank") + '">' + ico("star", 26) + '<span class="track"><span class="fill" style="display:block;width:' + lvl.percent + '%"></span></span><span>' + (lvl.max ? "MAX RANK" : lvl.currentXp + "/" + lvl.nextThreshold + " XP") + "</span></span></span>" +
           '<span class="chip">' + ico("check", 22).replace('aria-hidden="true"', 'aria-hidden="true" style="color:#0B8A64"') + state.missionsCompleted + " matches</span>" +
           "</div></div>" +
           sceneHtml(lvl.level, { mood: "idle" }) +
@@ -2446,12 +2481,13 @@
             s.queue.push(generateProblem(pick(["multiply", "fractions_add", "fractions_mul", "word_problems"]), 3));
           }
           if (s.mode === "boss" ? s.bossHearts === 0 : s.index + 1 >= s.queue.length) {
-            var bXp = s.mode === "mission" ? (state.settings.xpMissionBonus || 60) : (s.mode === "boss" ? state.settings.xpBossBonus : 40);
+            var bXp = s.mode === "mission" ? 15 : (s.mode === "boss" ? 30 : 10);
             var rawCoins = s.mode === "mission"
               ? (state.dailyMissionsCompleted === 0 ? state.settings.coinsMissionBonus : state.settings.coinsExtraMissionBonus)
               : (s.mode === "challenge" ? state.settings.coinsChallengeBonus : (s.mode === "boss" ? state.settings.coinsBossBonus : 5));
             var actualCoins = 0, finishIds = [], lvBefore = getLevelInfo(state.xp).level;
             commitState(function (st) {
+              bXp = capXp(st, bXp);
               st.xp += bXp;
               actualCoins = awardCoinsCapped(st, rawCoins || 0);
               if (s.mode === "mission") {
@@ -2541,7 +2577,7 @@
           var reader = new FileReader();
           reader.onload = function () {
             try {
-              var imp = JSON.parse(String(reader.result));
+              var imp = migrateXpEconomy(JSON.parse(String(reader.result)));
               var base = createInitialState();
               state = Object.assign({}, base, imp);
               writeStorage(state, true);
@@ -2681,7 +2717,7 @@
         var ref = fbApi.doc(fbDb, "users", uid);
         fbApi.getDoc(ref).then(function (snap) {
           if (snap.exists()) {
-            var remote = snap.data(), base = createInitialState();
+            var remote = migrateXpEconomy(snap.data()), base = createInitialState();
             state = Object.assign({}, base, remote);
             state.profile = Object.assign({}, base.profile, remote.profile || {});
             state.settings = Object.assign({}, base.settings, remote.settings || {});
